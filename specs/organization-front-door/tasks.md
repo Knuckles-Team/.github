@@ -27,3 +27,4 @@ Audit source: `5e674839fb10e1aea4e3f11468fe804636fdd8b6`. See [complete evidence
 - [ ] T008 [P] [US1] ORG-FRONT-R010.2 Evidence. The upload step publishes `architecture/export/rows.json` and `architecture/export/rows.md` with the page. Bound to tests/test_architecture_explorer_site.py::test_workflow_verifies_the_export_files_before_upload.
 - [ ] T009 [P] [US1] ORG-FRONT-R010.3 Behavior. `site/llms.txt` names the export URLs and the Canopy hash forms `#row=`, `#part=`, `#mode=`, `#filter=` and `#release=`. Bound to tests/test_front_door.py::test_site_llms_txt_names_the_canopy_export_and_hash_forms.
 - [ ] T010 [P] [US1] ORG-FRONT-R011 Behavior. The `ci-required` job is named `CI required`, runs always and needs `pytest`. Bound to tests/test_front_door.py::test_tests_workflow_emits_the_single_required_check.
+- [ ] T011 [P] [US1] ORG-FRONT-R012 Behavior. The front door lists one install line per harness plugin.
