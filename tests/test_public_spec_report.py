@@ -249,6 +249,28 @@ def test_a_shallow_checkout_fails_the_render_with_status_uncomputable(
     assert not (tmp_path / "page.html").exists()
 
 
+# spec: ORG-FRONT-R009.5
+def test_page_states_computed_head_and_generator_commit_and_no_missing_manifest_text(
+    tmp_path: Path,
+):
+    from scripts.public_spec_report import generator_commit
+
+    repo = git_source_fixture(tmp_path)
+    revision, _ = committed_specs(repo, REPO)
+    assert isinstance(revision, tuple)
+    assert revision[0] == head_of(repo)
+    assert revision[1] == generator_commit()
+
+    generator = "b" * 40
+    page = render({REPO: (SHA, generator)}, [])
+    assert f"{REPO} @ {SHA[:12]}" in page
+    assert generator[:12] in page
+    assert "Missing or unsupported status metadata" not in page
+    # A bare revision string keeps rendering for callers that carry no generator.
+    page = render({REPO: SHA}, [])
+    assert f"{REPO} @ {SHA[:12]}" in page
+
+
 def test_every_reported_repo_is_checked_out_by_the_pages_workflow():
     """A repo in REPOS but not checked out (or the reverse) drops off the page."""
     from scripts.public_spec_report import REPOS

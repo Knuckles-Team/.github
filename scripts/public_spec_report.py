@@ -9,6 +9,7 @@ needed. The output is a point-in-time snapshot, not a live CI status feed.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import re
 import subprocess
@@ -130,13 +131,32 @@ def read_status_documents(repo: Path, head: str) -> dict[str, dict]:
     return generate_at(str(repo), head)
 
 
-def committed_specs(repo: Path, owner_repo: str) -> tuple[str, list[dict[str, Any]]]:
+@functools.lru_cache(maxsize=None)
+def generator_commit() -> str:
+    """The pipelines checkout HEAD the status documents were computed with.
+
+    Empty when the generator package is not importable or its checkout
+    carries no Git metadata; the page then states only the computed head.
+    """
+    try:
+        import pipelines_hooks
+
+        root = Path(pipelines_hooks.__file__).resolve().parents[1]
+        return git(root, "rev-parse", "HEAD").strip()
+    except (ImportError, OSError, TypeError, subprocess.CalledProcessError):
+        return ""
+
+
+def committed_specs(
+    repo: Path, owner_repo: str
+) -> tuple[tuple[str, str], list[dict[str, Any]]]:
     """Read HEAD blobs only, so dirty worktrees cannot create false claims.
 
     The manifests are computed at read time by the pipelines generator at
     the repository's HEAD; a committed status.json is never read. A spec
     directory without requirements rows produces no document and stays off
-    the page.
+    the page. The revision names the computed head and the generator
+    commit used, so every claim on the page carries its evidence.
     """
     revision = git(repo, "rev-parse", "HEAD").strip()
     try:
@@ -159,7 +179,7 @@ def committed_specs(repo: Path, owner_repo: str) -> tuple[str, list[dict[str, An
         if document.get("schema_version") == 2:
             demote_v2(row)
         rows.append(row)
-    return revision, rows
+    return (revision, generator_commit()), rows
 
 
 def demote_v2(row: dict[str, Any]) -> None:
@@ -394,7 +414,7 @@ def committed_register() -> list[dict[str, Any]]:
 
 
 def render(
-    revisions: dict[str, str],
+    revisions: dict[str, str | tuple[str, str]],
     rows: list[dict[str, Any]],
     source_time: str = "unknown",
     register: list[dict[str, Any]] | None = None,
@@ -424,10 +444,22 @@ def render(
             f"<td>{badge(row['delivery'])}</td><td>{badge(row['acceptance'])}</td>"
             f"<td>{progress_cell(row)}</td><td>{proof}{issue}</td></tr>"
         )
+    def revision_item(repo: str, revision: str | tuple[str, str]) -> str:
+        head, generator = revision if isinstance(revision, tuple) else (revision, "")
+        item = (
+            f'<li><a href="https://github.com/Knuckles-Team/{escape(repo)}'
+            f'/commit/{escape(head[:12])}">{escape(repo)} @ {escape(head[:12])}</a>'
+        )
+        if generator:
+            item += (
+                " computed with "
+                f'<a href="https://github.com/Knuckles-Team/pipelines/commit/'
+                f'{escape(generator[:12])}">generator {escape(generator[:12])}</a>'
+            )
+        return f"{item}</li>"
+
     source_rows = "".join(
-        f'<li><a href="https://github.com/Knuckles-Team/{escape(repo)}/commit/{escape(sha)}">'
-        f"{escape(repo)} @ {escape(sha[:12])}</a></li>"
-        for repo, sha in revisions.items()
+        revision_item(repo, revision) for repo, revision in revisions.items()
     )
     count_text = ", ".join(
         f"{state}: {delivery_counts[state]}"
@@ -459,7 +491,7 @@ th {{ position: sticky; top: 0; background: Canvas; }} .badge {{ border: 1px sol
 progress {{ width: 6rem; }} details ul {{ margin: .3rem 0; padding-left: 1.1rem; }} label {{ display: inline-block; margin: .3rem 1rem .3rem 0; }} input,select {{ font: inherit; padding: .3rem; }}
 </style></head><body>
 <main><p><a href="./">Arbora ecosystem</a> · <a href="https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md">Contribute</a></p><h1>Arbora public specification status</h1>
-<p>Snapshot through {escape(source_time)} from the committed <code>specs/</code> revisions listed below in the public repositories. The repository specs and linked CI results are the evidence; source presence alone cannot establish completion. Missing or unsupported status metadata is shown as UNKNOWN / NOT AUDITED.</p>
+<p>Snapshot through {escape(source_time)} from the committed <code>specs/</code> revisions listed below in the public repositories. The repository specs and linked CI results are the evidence; source presence alone cannot establish completion.</p>
 <p><strong>{len(rows)} specs</strong> · Delivery: {escape(count_text)} · Acceptance: {escape(accept_text)}</p>
 <h2>Requirement delivery</h2>
 <p>A requirement counts as delivered (LANDED or VERIFIED) only when its status entry cites an implementing commit in <code>landed_in</code> that is on the owner repository's default branch; VERIFIED also needs <code>verified_by</code> test ids. RETIRED requirements are closed and leave the percentage. Everything else is still open, whatever its label.</p>
@@ -525,7 +557,7 @@ def main() -> int:
         paths[name] = Path(path)
     if set(paths) != set(REPOS):
         parser.error(f"provide --checkouts-root or all {len(REPOS)} --repo NAME=PATH values")
-    revisions: dict[str, str] = {}
+    revisions: dict[str, tuple[str, str]] = {}
     source_times: list[datetime] = []
     rows: list[dict[str, Any]] = []
     for name in REPOS:
