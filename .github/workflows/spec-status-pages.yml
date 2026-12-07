@@ -40,6 +40,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: hub
+          fetch-depth: 0
           persist-credentials: false
       - name: Checkout medulla
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -132,18 +133,6 @@ jobs:
           path: sources/geniusbot
           fetch-depth: 0
           persist-credentials: false
-      - name: Render from public committed specs
-        run: |
-          python hub/scripts/public_spec_report.py \
-            --checkouts-root sources \
-            --repo .github=hub \
-            --repo medulla=sources/epistemic-graph \
-            --repo meristem=sources/agent-utilities \
-            --repo scion-sdk=sources/agent-connector-sdk \
-            --repo overstory=sources/agent-webui \
-            --repo tuig=sources/agent-terminal-ui \
-            --repo axil=sources/geniusbot \
-            --output hub/site/spec-status.html
       - name: Checkout architecture explorer generator
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -157,6 +146,20 @@ jobs:
             pipelines_hooks
             releases
             .specify/templates
+      - name: Render from public committed specs
+        env:
+          PYTHONPATH: generator
+        run: |
+          python hub/scripts/public_spec_report.py \
+            --checkouts-root sources \
+            --repo .github=hub \
+            --repo medulla=sources/epistemic-graph \
+            --repo meristem=sources/agent-utilities \
+            --repo scion-sdk=sources/agent-connector-sdk \
+            --repo overstory=sources/agent-webui \
+            --repo tuig=sources/agent-terminal-ui \
+            --repo axil=sources/geniusbot \
+            --output hub/site/spec-status.html
       - name: Install pinned architecture scoring dependency
         run: python3 -m pip install --disable-pip-version-check networkx==3.6.1
       - name: Validate architecture explorer imports

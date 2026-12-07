@@ -86,3 +86,18 @@ def test_canonical_build_requires_same_capture_source_chart_before_upload():
     assert text.index("      - name: Build architecture explorer\n") < text.index(
         "      - name: Upload Pages artifact\n"
     )
+
+
+# spec: ORG-FRONT-R009.3
+def test_render_step_follows_the_generator_checkout_and_sets_pythonpath():
+    """The render imports the generator package, and the hub clone is full depth."""
+    text = WORKFLOW.read_text()
+    checkout = "      - name: Checkout architecture explorer generator\n"
+    render = "      - name: Render from public committed specs\n"
+    assert text.index(checkout) < text.index(render)
+    render_block = text.split(render, 1)[1].split("      - name:", 1)[0]
+    assert "          PYTHONPATH: generator\n" in render_block
+    hub = text.split("      - name: Checkout organization hub\n", 1)[1].split(
+        "      - name:", 1
+    )[0]
+    assert "          fetch-depth: 0\n" in hub
