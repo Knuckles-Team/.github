@@ -117,45 +117,26 @@ def read_status_documents(repo: Path, head: str) -> dict[str, dict]:
 
 
 def committed_specs(repo: Path, owner_repo: str) -> tuple[str, list[dict[str, Any]]]:
-    """Read HEAD blobs only, so dirty worktrees cannot create false claims."""
+    """Read HEAD blobs only, so dirty worktrees cannot create false claims.
+
+    The manifests are computed at read time by the pipelines generator at
+    the repository's HEAD; a committed status.json is never read. A spec
+    directory without requirements rows produces no document and stays off
+    the page.
+    """
     revision = git(repo, "rev-parse", "HEAD").strip()
-    paths = set(
-        git(repo, "ls-tree", "-r", "--name-only", "HEAD", "--", "specs").splitlines()
-    )
+    documents = read_status_documents(repo, revision)
     rows: list[dict[str, Any]] = []
-    for spec_path in sorted(
-        p for p in paths if re.fullmatch(r"specs/[^/]+/spec\.md", p)
-    ):
-        slug = Path(spec_path).parent.name
+    for key in sorted(documents):
+        slug = Path(key).parent.name
         if slug.startswith("_"):
             continue
-        manifest_path = f"specs/{slug}/status.json"
-        manifest: dict[str, Any] | None = None
-        problem = ""
-        if manifest_path in paths:
-            try:
-                raw = json.loads(git(repo, "show", f"HEAD:{manifest_path}"))
-                if not isinstance(raw, dict):
-                    raise ValueError("status.json is not an object")
-                manifest = raw
-            except (json.JSONDecodeError, ValueError) as error:
-                problem = f"Invalid status.json: {error}"
-        else:
-            problem = "No committed status.json"
-        row = evaluate_status(owner_repo, slug, spec_path, manifest, problem)
-        v2 = isinstance(manifest, dict) and manifest.get("schema_version") == 2
-        if not v2 and row["delivery"] in {"LANDED", "CLOSED"}:
-            merged = next(
-                item for item in row["evidence"] if item["kind"] == "merged_head"
-            )
-            if not on_main(repo, merged["commit"]):
-                row["delivery"] = "UNKNOWN"
-                row["acceptance"] = "NOT_AUDITED"
-                row["problem"] = "Claimed merged head is not reachable from origin/main"
+        document = documents[key]
+        row = evaluate_status(owner_repo, slug, key, document)
         row["requirements"] = requirement_rows(
-            owner_repo, manifest, valid_evidence, lambda sha: on_main(repo, sha)
+            owner_repo, document, valid_evidence, lambda sha: on_main(repo, sha)
         )
-        if v2:
+        if document.get("schema_version") == 2:
             demote_v2(row)
         rows.append(row)
     return revision, rows

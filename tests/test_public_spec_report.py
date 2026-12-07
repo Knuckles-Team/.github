@@ -77,24 +77,16 @@ def test_report_escapes_spec_metadata():
 
 
 def test_uncommitted_manifest_cannot_advance_status(tmp_path: Path):
-    repo = tmp_path / REPO
-    repo.mkdir()
-    subprocess.run(["git", "init", "-q", str(repo)], check=True)
-    subprocess.run(
-        ["git", "-C", str(repo), "config", "user.email", "test@example.com"], check=True
+    # Migrated for read-time status: the fixture carries requirements rows and
+    # no committed manifest, and a dirty status.json must not advance the
+    # computed state.
+    repo = git_source_fixture(tmp_path, land=False)
+    (repo / "specs/s/status.json").write_text(
+        '{"schema_version": 2, "delivery_state": "VERIFIED"}', encoding="utf-8"
     )
-    subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test"], check=True)
-    spec = repo / "specs" / "one"
-    spec.mkdir(parents=True)
-    (spec / "spec.md").write_text("# one\n", encoding="utf-8")
-    subprocess.run(
-        ["git", "-C", str(repo), "add", "--", "specs/one/spec.md"], check=True
-    )
-    subprocess.run(["git", "-C", str(repo), "commit", "-qm", "add spec"], check=True)
-    (spec / "status.json").write_text('{"delivery_state":"LANDED"}', encoding="utf-8")
     _, rows = committed_specs(repo, REPO)
     assert len(rows) == 1
-    assert (rows[0]["delivery"], rows[0]["acceptance"]) == ("UNKNOWN", "NOT_AUDITED")
+    assert (rows[0]["delivery"], rows[0]["acceptance"]) == ("SPECIFIED", "NOT_AUDITED")
 
 
 def v2_manifest(**changes):
@@ -119,28 +111,6 @@ def test_v2_manifest_is_read_natively():
                            v2_manifest(delivery_state="BUILT"))["delivery"] == "UNKNOWN"
 
 
-def git_repo(tmp_path: Path, manifest: dict) -> Path:
-    import json
-    repo = tmp_path / REPO
-    (repo / "specs" / "s").mkdir(parents=True)
-    run = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
-    run("init", "-q", "-b", "main")
-    run("config", "user.email", "t@example.com")
-    run("config", "user.name", "Test")
-    (repo / "specs/s/spec.md").write_text("# s\n")
-    run("add", "--", "specs/s/spec.md")
-    run("commit", "-qm", "spec")
-    sha = run("rev-parse", "--short", "HEAD").stdout.decode().strip()
-    for r in manifest["requirements"]:
-        if r["landed_in"]:
-            r["landed_in"] = [sha]
-    (repo / "specs/s/status.json").write_text(json.dumps(manifest))
-    run("add", "--", "specs/s/status.json")
-    run("commit", "-qm", "status")
-    run("update-ref", "refs/remotes/origin/main", "HEAD")
-    return repo
-
-
 REQUIREMENTS = (
     "# S requirements\n"
     "\n"
@@ -151,7 +121,7 @@ REQUIREMENTS = (
 )
 
 
-def git_source_fixture(tmp_path: Path, land: bool = True) -> Path:
+def git_source_fixture(tmp_path: Path, land: bool = True, bind: bool = False) -> Path:
     """A real temporary repository: specs, origin, a landing trailer, no status.json."""
     repo = tmp_path / "source"
     (repo / "specs" / "s").mkdir(parents=True)
@@ -168,6 +138,13 @@ def git_source_fixture(tmp_path: Path, land: bool = True) -> Path:
         (repo / "tool.py").write_text("VALUE = 1\n", encoding="utf-8")
         run("add", "--", "tool.py")
         run("commit", "-qm", "land first row", "-m", "Spec: S-R001")
+    if bind:
+        (repo / "tests").mkdir()
+        (repo / "tests/test_s.py").write_text(
+            "# spec: S-R001\ndef test_first_row():\n    assert True\n", encoding="utf-8"
+        )
+        run("add", "--", "tests/test_s.py")
+        run("commit", "-qm", "bind first row test")
     run("update-ref", "refs/remotes/origin/main", "HEAD")
     return repo
 
@@ -198,28 +175,40 @@ def test_status_documents_are_generated_from_the_head_commit(tmp_path: Path):
 
 
 def test_v2_committed_specs_counts_verified_and_demotes_off_main(tmp_path: Path):
+    # Migrated for read-time status: the same claims now come from a landing
+    # trailer and a bound test in the fixture's own history, and the off-main
+    # demotion comes from a landing commit left off the default branch.
     from scripts.requirement_progress import progress
-    _, rows = committed_specs(git_repo(tmp_path, v2_manifest()), REPO)
+    _, rows = committed_specs(git_source_fixture(tmp_path, bind=True), REPO)
     assert rows[0]["delivery"] == "VERIFIED" and rows[0]["acceptance"] == "ACCEPTED"
     done = progress(rows[0]["requirements"])
     assert (done["verified"], done["retired"], done["percent"]) == (1, 1, 100)
     page = render({REPO: SHA}, rows)
     assert "VERIFIED 1" in page and "RETIRED 1" in page and "1/1 (100%)" in page
 
-    bad = v2_manifest()
-    bad["requirements"][0]["landed_in"] = ["deadbee"]
     other = tmp_path / "other"
-    other.mkdir()
-    repo = git_repo(other, bad)
-    import json
-    m = json.loads((repo / "specs/s/status.json").read_text())
-    m["requirements"][0]["landed_in"] = ["deadbee"]
-    (repo / "specs/s/status.json").write_text(json.dumps(m))
-    subprocess.run(["git", "-C", str(repo), "add", "--", "specs/s/status.json"], check=True)
-    subprocess.run(["git", "-C", str(repo), "commit", "-qm", "bad"], check=True)
-    subprocess.run(["git", "-C", str(repo), "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
+    repo = git_source_fixture(other)
+    subprocess.run(
+        ["git", "-C", str(repo), "update-ref", "refs/remotes/origin/main", "HEAD~1"],
+        check=True,
+        capture_output=True,
+    )
     _, rows = committed_specs(repo, REPO)
     assert rows[0]["delivery"] == "UNKNOWN" and "default branch" in rows[0]["problem"]
+
+
+# spec: ORG-FRONT-R009.2
+def test_spec_without_a_committed_manifest_is_evaluated_from_generated_status(
+    tmp_path: Path,
+):
+    repo = git_source_fixture(tmp_path)
+    assert not (repo / "specs/s/status.json").exists()
+    _, rows = committed_specs(repo, REPO)
+    assert len(rows) == 1
+    assert rows[0]["delivery"] == "LANDED"
+    assert rows[0]["problem"] == ""
+    states = {item["id"]: item["state"] for item in rows[0]["requirements"]}
+    assert states == {"S-R001": "LANDED", "S-R002": "RETIRED"}
 
 
 def test_every_reported_repo_is_checked_out_by_the_pages_workflow():
