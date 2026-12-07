@@ -171,6 +171,26 @@ def test_site_llms_txt_names_the_canopy_export_and_hash_forms():
     assert len(re.findall(r"^\d+\. ", text, re.M)) == 10
 
 
+# spec: ORG-FRONT-R003.3
+def test_link_evidence_covers_the_explorer():
+    """The committed evidence passes the explorer URL against the current profile."""
+    import hashlib
+    import json
+
+    evidence = json.loads(
+        (ROOT / "specs/organization-front-door/evidence/links.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    digest = hashlib.sha256((ROOT / "profile/README.md").read_bytes()).hexdigest()
+    assert evidence["source_sha256"]["profile/README.md"] == digest
+    rows = [item for item in evidence["http"] if item["url"] == EXPLORER]
+    assert rows, "the explorer URL is not checked"
+    assert all(item["status"] == 200 and item["result"] == "passed" for item in rows)
+    assert any("profile/README.md" in item["sources"] for item in rows)
+    assert evidence["result"] == "passed"
+
+
 # Verifies ORG-FRONT-R002 and ORG-FRONT-R006.
 @pytest.mark.parametrize("name", [*PAGES, "AGENTS.md"])
 def test_product_display_names_keep_repository_links(name):
