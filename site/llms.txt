@@ -4,6 +4,9 @@ Architecture explorer: https://knuckles-team.github.io/.github/architecture/
 Contribution guide: https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md
 Skills: https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills
 Spec details JSON: https://knuckles-team.github.io/.github/architecture/spec-details/<repo>/<family>.json
+Export rows JSON: https://knuckles-team.github.io/.github/architecture/export/rows.json
+Export rows Markdown: https://knuckles-team.github.io/.github/architecture/export/rows.md
+Canopy deep-link forms: #row=, #part=, #mode=, #filter=, #release= (append to the explorer URL); a row's artifact paths are in the export.
 
 Projects and roles:
 - Medulla (formerly epistemic-graph): the knowledge engine. One engine, one server executable (medulla-server), package medulla. No synced second database; external stores are connector sources read as virtual graphs.

@@ -154,6 +154,23 @@ def test_site_llms_txt_points_agents_at_the_front_door_and_contribution_path():
     assert (ROOT / "CONTRIBUTING.md").is_file()
 
 
+# spec: ORG-FRONT-R010.3
+def test_site_llms_txt_names_the_canopy_export_and_hash_forms():
+    text = (ROOT / "site" / "llms.txt").read_text()
+    for needle in (
+        f"{EXPLORER}export/rows.json",
+        f"{EXPLORER}export/rows.md",
+        "#row=",
+        "#part=",
+        "#mode=",
+        "#filter=",
+        "#release=",
+        "artifact paths",
+    ):
+        assert needle in text, needle
+    assert len(re.findall(r"^\d+\. ", text, re.M)) == 10
+
+
 # Verifies ORG-FRONT-R002 and ORG-FRONT-R006.
 @pytest.mark.parametrize("name", [*PAGES, "AGENTS.md"])
 def test_product_display_names_keep_repository_links(name):
