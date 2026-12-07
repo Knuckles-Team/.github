@@ -271,6 +271,34 @@ def test_page_states_computed_head_and_generator_commit_and_no_missing_manifest_
     assert f"{REPO} @ {SHA[:12]}" in page
 
 
+# spec: ORG-FRONT-R009.6
+def test_cli_renders_landed_state_for_a_repository_without_committed_status(
+    tmp_path: Path,
+):
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    repo = git_source_fixture(tmp_path)
+    out = tmp_path / "page.html"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "scripts/public_spec_report.py",
+            "--repo",
+            f"{REPO}={repo}",
+            "--output",
+            str(out),
+        ],
+        capture_output=True,
+        text=True,
+        cwd=root,
+    )
+    assert result.returncode == 0, result.stderr
+    page = out.read_text(encoding="utf-8")
+    assert 'data-delivery="LANDED"' in page
+    assert "No committed status.json" not in page
+
+
 def test_every_reported_repo_is_checked_out_by_the_pages_workflow():
     """A repo in REPOS but not checked out (or the reverse) drops off the page."""
     from scripts.public_spec_report import REPOS

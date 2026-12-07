@@ -536,7 +536,7 @@ def main() -> int:
         action="append",
         default=[],
         metavar="NAME=PATH",
-        help="Explicit public checkout; repeat for all repositories",
+        help="Explicit public checkout; repeat for each repository",
     )
     parser.add_argument(
         "--output",
@@ -555,12 +555,14 @@ def main() -> int:
         if name not in REPOS:
             parser.error(f"unknown repository {name}")
         paths[name] = Path(path)
-    if set(paths) != set(REPOS):
-        parser.error(f"provide --checkouts-root or all {len(REPOS)} --repo NAME=PATH values")
+    if not paths:
+        parser.error("provide --checkouts-root or at least one --repo NAME=PATH")
     revisions: dict[str, tuple[str, str]] = {}
     source_times: list[datetime] = []
     rows: list[dict[str, Any]] = []
     for name in REPOS:
+        if name not in paths:
+            continue
         path = paths[name]
         if not (path / ".git").exists():
             parser.error(f"not a Git checkout: {path}")
