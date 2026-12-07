@@ -103,6 +103,19 @@ def on_main(repo: Path, commit: str) -> bool:
     )
 
 
+def read_status_documents(repo: Path, head: str) -> dict[str, dict]:
+    """Schema version 2 status documents at ``head``, computed at read time.
+
+    The map comes from ``generate_at`` in the pipelines repository: it clones
+    the source into a throwaway directory and never writes the source. The
+    import stays inside the function so test collection and ``--help`` never
+    need the pipelines package. A path key with no spec directory is absent.
+    """
+    from pipelines_hooks.specs.generator import generate_at
+
+    return generate_at(str(repo), head)
+
+
 def committed_specs(repo: Path, owner_repo: str) -> tuple[str, list[dict[str, Any]]]:
     """Read HEAD blobs only, so dirty worktrees cannot create false claims."""
     revision = git(repo, "rev-parse", "HEAD").strip()

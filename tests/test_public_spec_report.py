@@ -141,6 +141,62 @@ def git_repo(tmp_path: Path, manifest: dict) -> Path:
     return repo
 
 
+REQUIREMENTS = (
+    "# S requirements\n"
+    "\n"
+    "| ID | Requirement | Verification |\n"
+    "|---|---|---|\n"
+    "| `S-R001` | **first row** | x |\n"
+    "| `S-R002` | **RETIRED: replaced** | x |\n"
+)
+
+
+def git_source_fixture(tmp_path: Path, land: bool = True) -> Path:
+    """A real temporary repository: specs, origin, a landing trailer, no status.json."""
+    repo = tmp_path / "source"
+    (repo / "specs" / "s").mkdir(parents=True)
+    run = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
+    run("init", "-q", "-b", "main")
+    run("config", "user.email", "t@example.com")
+    run("config", "user.name", "Test")
+    (repo / "specs/s/requirements.md").write_text(REQUIREMENTS, encoding="utf-8")
+    (repo / "specs/s/spec.md").write_text("# S — Fixture spec\n", encoding="utf-8")
+    run("add", "--", "specs/s")
+    run("commit", "-qm", "spec")
+    run("remote", "add", "origin", f"https://github.com/Knuckles-Team/{REPO}.git")
+    if land:
+        (repo / "tool.py").write_text("VALUE = 1\n", encoding="utf-8")
+        run("add", "--", "tool.py")
+        run("commit", "-qm", "land first row", "-m", "Spec: S-R001")
+    run("update-ref", "refs/remotes/origin/main", "HEAD")
+    return repo
+
+
+def head_of(repo: Path) -> str:
+    process = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+    )
+    return process.stdout.strip()
+
+
+# spec: ORG-FRONT-R009.1
+def test_status_documents_are_generated_from_the_head_commit(tmp_path: Path):
+    """The seam returns the pipelines generator map for one commit, unchanged."""
+    from pipelines_hooks.specs.generator import generate_at
+    from scripts.public_spec_report import read_status_documents
+
+    repo = git_source_fixture(tmp_path)
+    head = head_of(repo)
+    documents = read_status_documents(repo, head)
+    assert documents == generate_at(str(repo), head)
+    assert set(documents) == {"specs/s/status.json"}
+    document = documents["specs/s/status.json"]
+    assert document["schema_version"] == 2
+    assert document["owner_repo"] == REPO
+    assert document["spec_id"] == "S"
+
+
+
 def test_v2_committed_specs_counts_verified_and_demotes_off_main(tmp_path: Path):
     from scripts.requirement_progress import progress
     _, rows = committed_specs(git_repo(tmp_path, v2_manifest()), REPO)
