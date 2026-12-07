@@ -211,6 +211,44 @@ def test_spec_without_a_committed_manifest_is_evaluated_from_generated_status(
     assert states == {"S-R001": "LANDED", "S-R002": "RETIRED"}
 
 
+# spec: ORG-FRONT-R009.4
+def test_a_shallow_checkout_fails_the_render_with_status_uncomputable(
+    tmp_path: Path, monkeypatch, capsys
+):
+    """A shallow source clone is a tooling fault, never a whole-repo UNKNOWN."""
+    import sys
+
+    import pytest
+    from scripts import public_spec_report as report
+
+    repo = git_source_fixture(tmp_path)
+    shallow = tmp_path / "shallow"
+    subprocess.run(
+        ["git", "clone", "--depth", "1", f"file://{repo}", str(shallow)],
+        check=True,
+        capture_output=True,
+    )
+    with pytest.raises(report.StatusUncomputable) as raised:
+        report.committed_specs(shallow, REPO)
+    assert "status-uncomputable" in str(raised.value)
+    assert REPO in str(raised.value)
+    monkeypatch.setattr(report, "REPOS", (REPO,))
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "public_spec_report.py",
+            "--repo",
+            f"{REPO}={shallow}",
+            "--output",
+            str(tmp_path / "page.html"),
+        ],
+    )
+    assert report.main() == 1
+    assert "status-uncomputable" in capsys.readouterr().err
+    assert not (tmp_path / "page.html").exists()
+
+
 def test_every_reported_repo_is_checked_out_by_the_pages_workflow():
     """A repo in REPOS but not checked out (or the reverse) drops off the page."""
     from scripts.public_spec_report import REPOS

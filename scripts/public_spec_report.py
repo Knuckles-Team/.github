@@ -73,6 +73,20 @@ PUBLIC_URL = re.compile(
 )
 
 
+class StatusUncomputable(Exception):
+    """The spec-status generator could not compute a repository's status.
+
+    A tooling fault is reported as this typed finding and fails the render;
+    it never becomes UNKNOWN for a whole repository, so the workflow keeps
+    the last deployed page instead of publishing a guess.
+    """
+
+    def __init__(self, repo: str, reason: str) -> None:
+        super().__init__(f"status-uncomputable: {repo}: {reason}")
+        self.repo = repo
+        self.reason = reason
+
+
 def git(repo: Path, *args: str) -> str:
     process = subprocess.run(
         ["git", "-C", str(repo), *args],
@@ -125,7 +139,13 @@ def committed_specs(repo: Path, owner_repo: str) -> tuple[str, list[dict[str, An
     the page.
     """
     revision = git(repo, "rev-parse", "HEAD").strip()
-    documents = read_status_documents(repo, revision)
+    try:
+        documents = read_status_documents(repo, revision)
+    except Exception as error:
+        # read_status_documents only imports and invokes the generator; every
+        # failure there (missing package, shallow history, git errors) is a
+        # tooling fault, reported as a typed finding instead of a traceback.
+        raise StatusUncomputable(owner_repo, str(error)) from error
     rows: list[dict[str, Any]] = []
     for key in sorted(documents):
         slug = Path(key).parent.name
@@ -512,7 +532,11 @@ def main() -> int:
         path = paths[name]
         if not (path / ".git").exists():
             parser.error(f"not a Git checkout: {path}")
-        revision, found = committed_specs(path, name)
+        try:
+            revision, found = committed_specs(path, name)
+        except StatusUncomputable as finding:
+            print(f"error: {finding}", file=sys.stderr)
+            return 1
         revisions[name] = revision
         source_times.append(
             datetime.fromisoformat(
