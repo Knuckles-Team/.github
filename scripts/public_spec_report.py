@@ -21,8 +21,10 @@ from typing import Any
 
 try:
     from .requirement_progress import progress, requirement_rows
+    from .authority_register import register_summary
 except ImportError:  # direct script invocation from the workflow
     from requirement_progress import progress, requirement_rows
+    from authority_register import register_summary
 
 REPOS = (
     ".github",
@@ -361,8 +363,27 @@ def repo_summary(rows: list[dict[str, Any]]) -> str:
     )
 
 
+def committed_register() -> list[dict[str, Any]]:
+    """The committed duplicate-authority register entries; absent means empty."""
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "specs/crossrepo-authority-governance/authority-register.json"
+    )
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    entries = document.get("entries") if isinstance(document, dict) else None
+    if not isinstance(entries, list):
+        return []
+    return [entry for entry in entries if isinstance(entry, dict)]
+
+
 def render(
-    revisions: dict[str, str], rows: list[dict[str, Any]], source_time: str = "unknown"
+    revisions: dict[str, str],
+    rows: list[dict[str, Any]],
+    source_time: str = "unknown",
+    register: list[dict[str, Any]] | None = None,
 ) -> str:
     delivery_counts = Counter(row["delivery"] for row in rows)
     acceptance_counts = Counter(row["acceptance"] for row in rows)
@@ -404,6 +425,15 @@ def render(
         for state in sorted(ACCEPTANCE)
         if acceptance_counts[state]
     )
+    register_section = ""
+    if register is not None:
+        register_section = (
+            "<h2>Authority register</h2>"
+            "<p>Cross-repository duplicate-authority decisions from the "
+            "organization register. An entry with no authority yet is shown "
+            "as unresolved and never as accepted.</p>"
+            f"{register_summary(register)}"
+        )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arbora public specification status</title>
@@ -432,6 +462,7 @@ progress {{ width: 6rem; }} details ul {{ margin: .3rem 0; padding-left: 1.1rem;
 <label>Acceptance <select id="acceptance"><option value="">All</option>{"".join(f"<option>{escape(s)}</option>" for s in sorted(ACCEPTANCE))}</select></label>
 <p id="visible" aria-live="polite"></p>
 <table><thead><tr><th>Specification</th><th>Owner</th><th>Delivery</th><th>Acceptance</th><th>Requirements delivered</th><th>Public evidence / issue</th></tr></thead><tbody>{"".join(body)}</tbody></table>
+{register_section}
 <details><summary>Source revisions</summary><ul>{source_rows}</ul></details></main>
 <script>
 const controls = ['search','repo','delivery','acceptance'].map(id => document.getElementById(id));
@@ -497,7 +528,10 @@ def main() -> int:
         rows.extend(found)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     source_time = max(source_times).astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC")
-    args.output.write_text(render(revisions, rows, source_time), encoding="utf-8")
+    args.output.write_text(
+        render(revisions, rows, source_time, register=committed_register()),
+        encoding="utf-8",
+    )
     print(f"Wrote {args.output}: {len(rows)} committed public specs", file=sys.stderr)
     return 0
 

@@ -10,8 +10,10 @@ from pathlib import Path
 from scripts.authority_register import (
     DECISION_STATES,
     RECEIPT_KINDS,
+    register_summary,
     validate_register,
 )
+from scripts.public_spec_report import render
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTER = ROOT / "specs/crossrepo-authority-governance/authority-register.json"
@@ -160,3 +162,17 @@ def test_register_rejects_non_public_urls_and_short_shas():
     findings = validate_register(register(short))
     assert any("full 40-character SHA" in text for text in findings)
     assert any("merged implementation receipt" in text for text in findings)
+
+
+# spec: ORG-AUTH-R005
+def test_proposed_entry_without_owner_is_accepted_and_shown_unresolved():
+    proposed = entry(capability="orphan obligation", consumer_repos=["arbora", "tuig"])
+    assert validate_register(register(proposed)) == []
+    summary = register_summary([proposed])
+    assert "orphan obligation" in summary
+    assert "unresolved" in summary
+    assert "accepted" not in summary.lower()
+    page = render({}, [], register=[proposed])
+    assert "Authority register" in page
+    assert "orphan obligation" in page
+    assert "unresolved" in page
