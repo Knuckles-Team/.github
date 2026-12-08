@@ -9,6 +9,7 @@ needed. The output is a point-in-time snapshot, not a live CI status feed.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import re
 import subprocess
@@ -21,8 +22,10 @@ from typing import Any
 
 try:
     from .requirement_progress import progress, requirement_rows
+    from .authority_register import register_summary
 except ImportError:  # direct script invocation from the workflow
     from requirement_progress import progress, requirement_rows
+    from authority_register import register_summary
 
 REPOS = (
     ".github",
@@ -71,6 +74,20 @@ PUBLIC_URL = re.compile(
 )
 
 
+class StatusUncomputable(Exception):
+    """The spec-status generator could not compute a repository's status.
+
+    A tooling fault is reported as this typed finding and fails the render;
+    it never becomes UNKNOWN for a whole repository, so the workflow keeps
+    the last deployed page instead of publishing a guess.
+    """
+
+    def __init__(self, repo: str, reason: str) -> None:
+        super().__init__(f"status-uncomputable: {repo}: {reason}")
+        self.repo = repo
+        self.reason = reason
+
+
 def git(repo: Path, *args: str) -> str:
     process = subprocess.run(
         ["git", "-C", str(repo), *args],
@@ -101,49 +118,68 @@ def on_main(repo: Path, commit: str) -> bool:
     )
 
 
-def committed_specs(repo: Path, owner_repo: str) -> tuple[str, list[dict[str, Any]]]:
-    """Read HEAD blobs only, so dirty worktrees cannot create false claims."""
+def read_status_documents(repo: Path, head: str) -> dict[str, dict]:
+    """Schema version 2 status documents at ``head``, computed at read time.
+
+    The map comes from ``generate_at`` in the pipelines repository: it clones
+    the source into a throwaway directory and never writes the source. The
+    import stays inside the function so test collection and ``--help`` never
+    need the pipelines package. A path key with no spec directory is absent.
+    """
+    from pipelines_hooks.specs.generator import generate_at
+
+    return generate_at(str(repo), head)
+
+
+@functools.lru_cache(maxsize=None)
+def generator_commit() -> str:
+    """The pipelines checkout HEAD the status documents were computed with.
+
+    Empty when the generator package is not importable or its checkout
+    carries no Git metadata; the page then states only the computed head.
+    """
+    try:
+        import pipelines_hooks
+
+        root = Path(pipelines_hooks.__file__).resolve().parents[1]
+        return git(root, "rev-parse", "HEAD").strip()
+    except (ImportError, OSError, TypeError, subprocess.CalledProcessError):
+        return ""
+
+
+def committed_specs(
+    repo: Path, owner_repo: str
+) -> tuple[tuple[str, str], list[dict[str, Any]]]:
+    """Read HEAD blobs only, so dirty worktrees cannot create false claims.
+
+    The manifests are computed at read time by the pipelines generator at
+    the repository's HEAD; a committed status.json is never read. A spec
+    directory without requirements rows produces no document and stays off
+    the page. The revision names the computed head and the generator
+    commit used, so every claim on the page carries its evidence.
+    """
     revision = git(repo, "rev-parse", "HEAD").strip()
-    paths = set(
-        git(repo, "ls-tree", "-r", "--name-only", "HEAD", "--", "specs").splitlines()
-    )
+    try:
+        documents = read_status_documents(repo, revision)
+    except Exception as error:
+        # read_status_documents only imports and invokes the generator; every
+        # failure there (missing package, shallow history, git errors) is a
+        # tooling fault, reported as a typed finding instead of a traceback.
+        raise StatusUncomputable(owner_repo, str(error)) from error
     rows: list[dict[str, Any]] = []
-    for spec_path in sorted(
-        p for p in paths if re.fullmatch(r"specs/[^/]+/spec\.md", p)
-    ):
-        slug = Path(spec_path).parent.name
+    for key in sorted(documents):
+        slug = Path(key).parent.name
         if slug.startswith("_"):
             continue
-        manifest_path = f"specs/{slug}/status.json"
-        manifest: dict[str, Any] | None = None
-        problem = ""
-        if manifest_path in paths:
-            try:
-                raw = json.loads(git(repo, "show", f"HEAD:{manifest_path}"))
-                if not isinstance(raw, dict):
-                    raise ValueError("status.json is not an object")
-                manifest = raw
-            except (json.JSONDecodeError, ValueError) as error:
-                problem = f"Invalid status.json: {error}"
-        else:
-            problem = "No committed status.json"
-        row = evaluate_status(owner_repo, slug, spec_path, manifest, problem)
-        v2 = isinstance(manifest, dict) and manifest.get("schema_version") == 2
-        if not v2 and row["delivery"] in {"LANDED", "CLOSED"}:
-            merged = next(
-                item for item in row["evidence"] if item["kind"] == "merged_head"
-            )
-            if not on_main(repo, merged["commit"]):
-                row["delivery"] = "UNKNOWN"
-                row["acceptance"] = "NOT_AUDITED"
-                row["problem"] = "Claimed merged head is not reachable from origin/main"
+        document = documents[key]
+        row = evaluate_status(owner_repo, slug, key, document)
         row["requirements"] = requirement_rows(
-            owner_repo, manifest, valid_evidence, lambda sha: on_main(repo, sha)
+            owner_repo, document, valid_evidence, lambda sha: on_main(repo, sha)
         )
-        if v2:
+        if document.get("schema_version") == 2:
             demote_v2(row)
         rows.append(row)
-    return revision, rows
+    return (revision, generator_commit()), rows
 
 
 def demote_v2(row: dict[str, Any]) -> None:
@@ -361,8 +397,27 @@ def repo_summary(rows: list[dict[str, Any]]) -> str:
     )
 
 
+def committed_register() -> list[dict[str, Any]]:
+    """The committed duplicate-authority register entries; absent means empty."""
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "specs/crossrepo-authority-governance/authority-register.json"
+    )
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    entries = document.get("entries") if isinstance(document, dict) else None
+    if not isinstance(entries, list):
+        return []
+    return [entry for entry in entries if isinstance(entry, dict)]
+
+
 def render(
-    revisions: dict[str, str], rows: list[dict[str, Any]], source_time: str = "unknown"
+    revisions: dict[str, str | tuple[str, str]],
+    rows: list[dict[str, Any]],
+    source_time: str = "unknown",
+    register: list[dict[str, Any]] | None = None,
 ) -> str:
     delivery_counts = Counter(row["delivery"] for row in rows)
     acceptance_counts = Counter(row["acceptance"] for row in rows)
@@ -389,10 +444,22 @@ def render(
             f"<td>{badge(row['delivery'])}</td><td>{badge(row['acceptance'])}</td>"
             f"<td>{progress_cell(row)}</td><td>{proof}{issue}</td></tr>"
         )
+    def revision_item(repo: str, revision: str | tuple[str, str]) -> str:
+        head, generator = revision if isinstance(revision, tuple) else (revision, "")
+        item = (
+            f'<li><a href="https://github.com/Knuckles-Team/{escape(repo)}'
+            f'/commit/{escape(head[:12])}">{escape(repo)} @ {escape(head[:12])}</a>'
+        )
+        if generator:
+            item += (
+                " computed with "
+                f'<a href="https://github.com/Knuckles-Team/pipelines/commit/'
+                f'{escape(generator[:12])}">generator {escape(generator[:12])}</a>'
+            )
+        return f"{item}</li>"
+
     source_rows = "".join(
-        f'<li><a href="https://github.com/Knuckles-Team/{escape(repo)}/commit/{escape(sha)}">'
-        f"{escape(repo)} @ {escape(sha[:12])}</a></li>"
-        for repo, sha in revisions.items()
+        revision_item(repo, revision) for repo, revision in revisions.items()
     )
     count_text = ", ".join(
         f"{state}: {delivery_counts[state]}"
@@ -404,6 +471,15 @@ def render(
         for state in sorted(ACCEPTANCE)
         if acceptance_counts[state]
     )
+    register_section = ""
+    if register is not None:
+        register_section = (
+            "<h2>Authority register</h2>"
+            "<p>Cross-repository duplicate-authority decisions from the "
+            "organization register. An entry with no authority yet is shown "
+            "as unresolved and never as accepted.</p>"
+            f"{register_summary(register)}"
+        )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arbora public specification status</title>
@@ -415,7 +491,7 @@ th {{ position: sticky; top: 0; background: Canvas; }} .badge {{ border: 1px sol
 progress {{ width: 6rem; }} details ul {{ margin: .3rem 0; padding-left: 1.1rem; }} label {{ display: inline-block; margin: .3rem 1rem .3rem 0; }} input,select {{ font: inherit; padding: .3rem; }}
 </style></head><body>
 <main><p><a href="./">Arbora ecosystem</a> · <a href="https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md">Contribute</a></p><h1>Arbora public specification status</h1>
-<p>Snapshot through {escape(source_time)} from the committed <code>specs/</code> revisions listed below in the public repositories. The repository specs and linked CI results are the evidence; source presence alone cannot establish completion. Missing or unsupported status metadata is shown as UNKNOWN / NOT AUDITED.</p>
+<p>Snapshot through {escape(source_time)} from the committed <code>specs/</code> revisions listed below in the public repositories. The repository specs and linked CI results are the evidence; source presence alone cannot establish completion.</p>
 <p><strong>{len(rows)} specs</strong> · Delivery: {escape(count_text)} · Acceptance: {escape(accept_text)}</p>
 <h2>Requirement delivery</h2>
 <p>A requirement counts as delivered (LANDED or VERIFIED) only when its status entry cites an implementing commit in <code>landed_in</code> that is on the owner repository's default branch; VERIFIED also needs <code>verified_by</code> test ids. RETIRED requirements are closed and leave the percentage. Everything else is still open, whatever its label.</p>
@@ -432,6 +508,7 @@ progress {{ width: 6rem; }} details ul {{ margin: .3rem 0; padding-left: 1.1rem;
 <label>Acceptance <select id="acceptance"><option value="">All</option>{"".join(f"<option>{escape(s)}</option>" for s in sorted(ACCEPTANCE))}</select></label>
 <p id="visible" aria-live="polite"></p>
 <table><thead><tr><th>Specification</th><th>Owner</th><th>Delivery</th><th>Acceptance</th><th>Requirements delivered</th><th>Public evidence / issue</th></tr></thead><tbody>{"".join(body)}</tbody></table>
+{register_section}
 <details><summary>Source revisions</summary><ul>{source_rows}</ul></details></main>
 <script>
 const controls = ['search','repo','delivery','acceptance'].map(id => document.getElementById(id));
@@ -459,7 +536,7 @@ def main() -> int:
         action="append",
         default=[],
         metavar="NAME=PATH",
-        help="Explicit public checkout; repeat for all repositories",
+        help="Explicit public checkout; repeat for each repository",
     )
     parser.add_argument(
         "--output",
@@ -478,16 +555,22 @@ def main() -> int:
         if name not in REPOS:
             parser.error(f"unknown repository {name}")
         paths[name] = Path(path)
-    if set(paths) != set(REPOS):
-        parser.error(f"provide --checkouts-root or all {len(REPOS)} --repo NAME=PATH values")
-    revisions: dict[str, str] = {}
+    if not paths:
+        parser.error("provide --checkouts-root or at least one --repo NAME=PATH")
+    revisions: dict[str, tuple[str, str]] = {}
     source_times: list[datetime] = []
     rows: list[dict[str, Any]] = []
     for name in REPOS:
+        if name not in paths:
+            continue
         path = paths[name]
         if not (path / ".git").exists():
             parser.error(f"not a Git checkout: {path}")
-        revision, found = committed_specs(path, name)
+        try:
+            revision, found = committed_specs(path, name)
+        except StatusUncomputable as finding:
+            print(f"error: {finding}", file=sys.stderr)
+            return 1
         revisions[name] = revision
         source_times.append(
             datetime.fromisoformat(
@@ -497,7 +580,10 @@ def main() -> int:
         rows.extend(found)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     source_time = max(source_times).astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC")
-    args.output.write_text(render(revisions, rows, source_time), encoding="utf-8")
+    args.output.write_text(
+        render(revisions, rows, source_time, register=committed_register()),
+        encoding="utf-8",
+    )
     print(f"Wrote {args.output}: {len(rows)} committed public specs", file=sys.stderr)
     return 0
 

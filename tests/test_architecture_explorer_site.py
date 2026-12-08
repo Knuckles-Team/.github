@@ -86,3 +86,33 @@ def test_canonical_build_requires_same_capture_source_chart_before_upload():
     assert text.index("      - name: Build architecture explorer\n") < text.index(
         "      - name: Upload Pages artifact\n"
     )
+
+
+# spec: ORG-FRONT-R009.3
+def test_render_step_follows_the_generator_checkout_and_sets_pythonpath():
+    """The render imports the generator package, and the hub clone is full depth."""
+    text = WORKFLOW.read_text()
+    checkout = "      - name: Checkout architecture explorer generator\n"
+    render = "      - name: Render from public committed specs\n"
+    assert text.index(checkout) < text.index(render)
+    render_block = text.split(render, 1)[1].split("      - name:", 1)[0]
+    assert "          PYTHONPATH: generator\n" in render_block
+    hub = text.split("      - name: Checkout organization hub\n", 1)[1].split(
+        "      - name:", 1
+    )[0]
+    assert "          fetch-depth: 0\n" in hub
+
+
+# spec: ORG-FRONT-R010.2
+def test_workflow_verifies_the_export_files_before_upload():
+    """The Pages upload only happens after the export files prove their shape."""
+    text = WORKFLOW.read_text()
+    build = "      - name: Build architecture explorer\n"
+    verify = "      - name: Verify export\n"
+    upload = "      - name: Upload Pages artifact\n"
+    assert text.index(build) < text.index(verify) < text.index(upload)
+    block = text.split(verify, 1)[1].split("      - name:", 1)[0]
+    assert "set -euo pipefail" in block
+    assert "hub/site/architecture/export/rows.json" in block
+    assert "hub/site/architecture/export/rows.md" in block
+    assert "row_count" in block
