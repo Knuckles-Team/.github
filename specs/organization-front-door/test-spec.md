@@ -81,3 +81,18 @@ checks pass against the same merged commit; publishing this spec is not itself a
 - T-ORG-FRONT-R003.3: ORG-FRONT-R003.3 | Test: `tests/test_front_door.py::test_audit_never_hides_a_broken_destination`.
 - T-ORG-FRONT-R011: ORG-FRONT-R011 | Test: `tests/test_front_door.py::test_tests_workflow_emits_the_single_required_check`. The `ci-required` job is named `CI required`, runs always and needs `pytest`.
 - T-ORG-FRONT-R012: ORG-FRONT-R012 | Test: `tests/test_front_door.py::test_front_door_lists_each_harness_plugin` (planned). Each harness plugin has one line with its package, link and install command, and the local stdio default is stated.
+
+## Row test entries
+
+- `ORG-FRONT-R013.1`: `tests/formal/test_canopy_export_oracle.py::test_generator_equals_the_reference_model` (planned): the theorem checks against the current model content; a planted divergence is rejected with FORMAL_CHECK_FAILED.
+- `ORG-FRONT-R013.2`: `tests/formal/test_proof_state_rendering.py::test_a_stale_proof_shows_stale` (planned): the theorem checks against the current model content; a planted stale-as-current rendering is rejected with FORMAL_CHECK_FAILED.
+- `ORG-FRONT-R013.3`: `tests/formal/test_agent_text_fields.py::test_both_surfaces_agree_field_by_field` (planned): the theorem checks against the current model content; a planted field divergence is rejected with FORMAL_CHECK_FAILED.
+
+
+## Failure modes
+
+| Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
+|---|---|---|---|---|---|---|---|---|
+| `ORG-FRONT-R013.1` | n/a: malformed model content is refused by the toolchain pin before any theorem runs | n/a: the theorem has no row dependency; the rows it proves own their inputs | n/a: the comparison is a pure function of the two computations | n/a: a failed theorem fails the run; nothing partial lands | n/a: the export is generated at read time from one status snapshot | n/a: the check budget is set by the engine's formal-verification family | n/a: a page and export surface with no tenant scope | ORG-FRONT-R013.1 (a behaviour change stales the verdict through the content-hash binding) |
+| `ORG-FRONT-R013.2` | n/a: malformed model content is refused by the toolchain pin before any theorem runs | n/a: the theorem has no row dependency; the rows it proves own their inputs | n/a: the rendering reads one recorded-checks snapshot | n/a: a failed theorem fails the run; nothing partial lands | n/a: the export is regenerated at read time from the same checks | n/a: the check budget is set by the engine's formal-verification family | n/a: a page and export surface with no tenant scope | ORG-FRONT-R013.2 (a behaviour change stales the verdict through the content-hash binding) |
+| `ORG-FRONT-R013.3` | n/a: malformed model content is refused by the toolchain pin before any theorem runs | n/a: the theorem has no row dependency; the rows it proves own their inputs | n/a: both surfaces derive from one status snapshot | n/a: a failed theorem fails the run; nothing partial lands | n/a: the export is regenerated at read time from the same checks | n/a: the check budget is set by the engine's formal-verification family | n/a: a page and export surface with no tenant scope | ORG-FRONT-R013.3 (a behaviour change stales the verdict through the content-hash binding) |
