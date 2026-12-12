@@ -6,6 +6,8 @@ Skills: https://github.com/Knuckles-Team/universal-skills/tree/main/universal_sk
 Spec details JSON: https://knuckles-team.github.io/.github/architecture/spec-details/<repo>/<family>.json
 Export rows JSON: https://knuckles-team.github.io/.github/architecture/export/rows.json
 Export rows Markdown: https://knuckles-team.github.io/.github/architecture/export/rows.md
+Canopy agent summary: https://knuckles-team.github.io/.github/architecture/summary.md
+Canopy export summary JSON: https://knuckles-team.github.io/.github/architecture/export/summary.json
 Canopy deep-link forms: #row=, #part=, #mode=, #filter=, #release= (append to the explorer URL); a row's artifact paths are in the export.
 
 Projects and roles:

@@ -187,6 +187,10 @@ jobs:
           assert doc['rows']
           "
           test -s hub/site/architecture/export/rows.md
+      - name: Build the light Canopy shell and agent text
+        run: |
+          set -euo pipefail
+          python3 hub/scripts/build_canopy.py --architecture hub/site/architecture
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - name: Upload Pages artifact
