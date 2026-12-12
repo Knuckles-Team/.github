@@ -15,3 +15,6 @@ rules and track owner-native receipts; it cannot declare a component accepted on
   ORG-AUTH-R001–ORG-AUTH-R005, the duplicate-authority register.
 - [`organization-front-door`](organization-front-door/spec.md) — ORG-FRONT:
   ORG-FRONT-R001, the organization README and site front door.
+- [`usecase-catalogue`](usecase-catalogue/spec.md) — ORG-CATALOGUE:
+  ORG-CATALOGUE-R001–ORG-CATALOGUE-R005, the cross-domain use-case catalogue
+  (universe, join states, question bands, coverage, proposed gap rows).
