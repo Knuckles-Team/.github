@@ -3,6 +3,11 @@
 **Spec ID:** ORG-FRONT. **Requirements:** ORG-FRONT-R001, ORG-FRONT-R002. **Delivery:** landed.
 **Acceptance:** accepted.
 
+## Delivery mapping
+
+Component: front-door
+Part: pipelines.frontdoor — Organization front door
+
 ## User Scenarios and Testing
 
 ### User Story 1 - Understand the platform from the front door (Priority: P1)
