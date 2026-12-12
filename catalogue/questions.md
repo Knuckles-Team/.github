@@ -7,15 +7,23 @@ ends in a decision or an action, and marks every join **EXISTS** (a mapping is o
 it; a proposed, unfiled spec row in [gap-rows.md](gap-rows.md) closes it).
 
 The showcase questions (owner direction, 2026-12-11) are UC-Q1 to UC-Q9; UC-Q10 to
-UC-Q20 extend the catalogue until every universe entry is exercised (see
-[coverage.md](coverage.md)). Each question ends with a machine-readable metadata block
+UC-Q20 extend the catalogue until every universe entry is exercised; UC-Q21 to UC-Q30
+carry it across the fourteen catalogue domains — security, engineering, finance,
+enterprise architecture/privacy, earth and safety, science/research, home and family,
+making/hardware, land and cities, media, identity, data platforms, robotics, quantum
+(see [coverage.md](coverage.md)). Every question carries its `domains` tags and a
+competency-question form: the exact query an executable test runs against the fixture
+graph built from the question's own hop chain, so spec rows can bind to it. Overlapping
+connector sources are reviewed in [overlap.md](overlap.md); every missing data family
+is re-expressed as an extension of an existing or queued connector first (see
+[gap-rows.md](gap-rows.md)). Each question ends with a machine-readable metadata block
 the coverage test re-validates.
 
-**20 questions** — bands: 10 over 20 hops, 3 over 30 hops, showcase UC-Q9 at 34 hops (land development, full depth).
+**30 questions** — bands: 13 over 20 hops, 5 over 30 hops, showcase UC-Q9 at 39 hops (land development, full depth).
 
 ## UC-Q1 — Leaked deploy token: what can it reach, and close it
 
-**Role:** security lead · **Showcase:** 1 · **Hops:** 21
+**Role:** security lead · **Showcase:** 1 · **Domains:** security, identity, enterprise-architecture-privacy · **Hops:** 21
 
 > A deploy token was pushed to a public repository. What can it reach, who and what is exposed, which controls failed, and close it.
 
@@ -77,6 +85,12 @@ the coverage test re-validates.
 - `control-evidence-link` → proposed SCION-CONTROL-EVIDENCE-R001 (SCION-scion-sdk): control-to-evidence link
 - `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
 
+### Competency question (executable form)
+
+> Which joins are missing along the leaked-token reachability chain, and which proposed rows unblock them?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `join_ref`. Expected: 13 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
 ```json
 {
  "id": "UC-Q1",
@@ -91,7 +105,7 @@ the coverage test re-validates.
    "via": "the leak is a commit comment on a public pull request; the token author is a Person of the Organization",
    "join_state": "MISSING",
    "join_ref": "gap:secret-repo-reference",
-   "join_evidence": "One contract key links a code repository to the secret-store entry that holds its deploy credentials and to the scan findings raised on it, so a leak query walks repository to secret to scan in one graph."
+   "join_evidence": "No contract key links a repository to its secret-store entry or its scan findings; UC-Q1, UC-Q2 and UC-Q20 need the leak query to walk repository to secret to scan."
   },
   {
    "node": "openbao-mcp",
@@ -115,7 +129,7 @@ the coverage test re-validates.
    "via": "the token mints sessions for a Keycloak User inside a Realm",
    "join_state": "MISSING",
    "join_ref": "gap:identity-alias-links",
-   "join_evidence": "Connectors emit identity alias links (the aliasOf property) for the same person across their surfaces; a tenant that imports the identity-links module gets owl:sameAs merging by OWL reasoning. No connector emits alias links on main today."
+   "join_evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
   },
   {
    "node": "okta-agent",
@@ -131,7 +145,7 @@ the coverage test re-validates.
    "via": "the token's scopes authorize workload pushes; the cluster runs the affected Deployments",
    "join_state": "MISSING",
    "join_ref": "gap:workload-identity-link",
-   "join_evidence": "One contract key links an identity-provider application to the workloads, hosts and devices it protects, so an access question walks identity to workload in one hop."
+   "join_evidence": "No contract key links an identity-provider application to the workloads it protects; UC-Q1 and UC-Q4 need the access question to walk identity to workload."
   },
   {
    "node": "portainer-agent",
@@ -139,7 +153,7 @@ the coverage test re-validates.
    "via": "the platform inventory shows the same Containers on their Endpoints",
    "join_state": "MISSING",
    "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key."
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
   },
   {
    "node": "caddy-mcp",
@@ -147,7 +161,7 @@ the coverage test re-validates.
    "via": "the exposed hostnames are Caddy Routes to their Upstreams",
    "join_state": "MISSING",
    "join_ref": "gap:network-edge-link",
-   "join_evidence": "DNS zones and records, reverse-proxy routes, tunnels and edge operations declare the services and hostnames they expose under one contract key."
+   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
   },
   {
    "node": "cloudflare-mcp",
@@ -155,7 +169,7 @@ the coverage test re-validates.
    "via": "edge DNS and proxy records for the same hostnames are Cloudflare operations",
    "join_state": "MISSING",
    "join_ref": "gap:network-edge-link",
-   "join_evidence": "DNS zones and records, reverse-proxy routes, tunnels and edge operations declare the services and hostnames they expose under one contract key."
+   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
   },
   {
    "node": "technitium-dns-mcp",
@@ -163,7 +177,7 @@ the coverage test re-validates.
    "via": "the internal DNS zones resolve the same hostnames; a DnsAdminAccount may hold the token too",
    "join_state": "MISSING",
    "join_ref": "gap:network-edge-link",
-   "join_evidence": "DNS zones and records, reverse-proxy routes, tunnels and edge operations declare the services and hostnames they expose under one contract key."
+   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
   },
   {
    "node": "dockerhub-api",
@@ -179,7 +193,7 @@ the coverage test re-validates.
    "via": "the secret scan raised an Alert on the DataSource for the repository",
    "join_state": "MISSING",
    "join_ref": "gap:secret-repo-reference",
-   "join_evidence": "One contract key links a code repository to the secret-store entry that holds its deploy credentials and to the scan findings raised on it, so a leak query walks repository to secret to scan in one graph."
+   "join_evidence": "No contract key links a repository to its secret-store entry or its scan findings; UC-Q1, UC-Q2 and UC-Q20 need the leak query to walk repository to secret to scan."
   },
   {
    "node": "uptime-kuma-agent",
@@ -187,7 +201,7 @@ the coverage test re-validates.
    "via": "the exposed services are the ones the UptimeMonitors watch; HeartbeatStat shows what stayed up",
    "join_state": "MISSING",
    "join_ref": "gap:service-slo-link",
-   "join_evidence": "A service declares its monitors, SLO targets and dashboards under one contract key, so an impact question walks service to monitor to dashboard."
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
   },
   {
    "node": "ciso-assistant-api",
@@ -195,7 +209,7 @@ the coverage test re-validates.
    "via": "the failed controls are the secret-handling and access-review Controls of the Framework",
    "join_state": "MISSING",
    "join_ref": "gap:control-evidence-link",
-   "join_evidence": "A control, assessment or compliance issue links the assets, identities and incidents its evidence covers under one contract key."
+   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
   },
   {
    "node": "onetrust-api",
@@ -203,7 +217,7 @@ the coverage test re-validates.
    "via": "the exposed dataset decides whether personal data of DataSubjects is in scope",
    "join_state": "MISSING",
    "join_ref": "gap:control-evidence-link",
-   "join_evidence": "A control, assessment or compliance issue links the assets, identities and incidents its evidence covers under one contract key."
+   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
   },
   {
    "node": "servicenow-api",
@@ -211,7 +225,7 @@ the coverage test re-validates.
    "via": "the incident record opens a Change on the affected CmdbApplication",
    "join_state": "MISSING",
    "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "An incident or change record links the notification channels and the outreach surfaces that carry its timeline under one contract key."
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
   },
   {
    "node": "mattermost-mcp",
@@ -219,7 +233,7 @@ the coverage test re-validates.
    "via": "the incident timeline is posted to the response Channel of the Team",
    "join_state": "MISSING",
    "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "An incident or change record links the notification channels and the outreach surfaces that carry its timeline under one contract key."
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
   },
   {
    "node": "medulla-owl-reasoner",
@@ -303,13 +317,48 @@ the coverage test re-validates.
   "service-slo-link",
   "control-evidence-link",
   "incident-timeline-link"
- ]
+ ],
+ "domains": [
+  "security",
+  "identity",
+  "enterprise-architecture-privacy"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q1",
+  "question": "Which joins are missing along the leaked-token reachability chain, and which proposed rows unblock them?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "join_ref"
+  },
+  "expected": [
+   "gap:secret-repo-reference",
+   "gap:identity-alias-links",
+   "gap:workload-identity-link",
+   "gap:workload-inventory-link",
+   "gap:network-edge-link",
+   "gap:network-edge-link",
+   "gap:network-edge-link",
+   "gap:secret-repo-reference",
+   "gap:service-slo-link",
+   "gap:control-evidence-link",
+   "gap:control-evidence-link",
+   "gap:incident-timeline-link",
+   "gap:incident-timeline-link"
+  ]
+ }
 }
 ```
 
 ## UC-Q2 — Which customer commitments does this merge request put at risk
 
-**Role:** engineering manager · **Showcase:** 2 · **Hops:** 22
+**Role:** engineering manager · **Showcase:** 2 · **Domains:** engineering, finance · **Hops:** 22
 
 > Which customer commitments does this merge request put at risk before it ships?
 
@@ -367,6 +416,12 @@ the coverage test re-validates.
 - `customer-commitment-link` → proposed SCION-CUSTOMER-COMMITMENT-R001 (SCION-scion-sdk): commitment-to-service link
 - `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
 
+### Competency question (executable form)
+
+> Which nodes does the merge-request risk walk mark MISSING, and what do they gate?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 9 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
 ```json
 {
  "id": "UC-Q2",
@@ -413,7 +468,7 @@ the coverage test re-validates.
    "via": "the changed symbols read and write the tables of the service schemas",
    "join_state": "MISSING",
    "join_ref": "gap:code-data-link",
-   "join_evidence": "An indexed code entity links the database tables, topics and document collections it reads and writes under one contract key, extending the repository bridge to data."
+   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
   },
   {
    "node": "kafka-mcp",
@@ -421,7 +476,7 @@ the coverage test re-validates.
    "via": "the changed code also produces to the topics whose CdcConnector carries table changes",
    "join_state": "MISSING",
    "join_ref": "gap:cdc-table-link",
-   "join_evidence": "A database table links the change-data-capture topics that carry its changes under one contract key."
+   "join_evidence": "No contract key links a database table to the change-data-capture topics carrying its changes; UC-Q2 needs the table-to-stream walk."
   },
   {
    "node": "documentdb-mcp",
@@ -437,7 +492,7 @@ the coverage test re-validates.
    "via": "the static analysis gate reports Alerts and Traces for the changed files",
    "join_state": "MISSING",
    "join_ref": "gap:secret-repo-reference",
-   "join_evidence": "One contract key links a code repository to the secret-store entry that holds its deploy credentials and to the scan findings raised on it, so a leak query walks repository to secret to scan in one graph."
+   "join_evidence": "No contract key links a repository to its secret-store entry or its scan findings; UC-Q1, UC-Q2 and UC-Q20 need the leak query to walk repository to secret to scan."
   },
   {
    "node": "langfuse-agent",
@@ -445,7 +500,7 @@ the coverage test re-validates.
    "via": "the runtime behaviour of the touched services is observed as Generations and Scores",
    "join_state": "MISSING",
    "join_ref": "gap:service-slo-link",
-   "join_evidence": "A service declares its monitors, SLO targets and dashboards under one contract key, so an impact question walks service to monitor to dashboard."
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
   },
   {
    "node": "uptime-kuma-agent",
@@ -453,7 +508,7 @@ the coverage test re-validates.
    "via": "the SLO monitors of the touched services are UptimeMonitors with StatusPages",
    "join_state": "MISSING",
    "join_ref": "gap:service-slo-link",
-   "join_evidence": "A service declares its monitors, SLO targets and dashboards under one contract key, so an impact question walks service to monitor to dashboard."
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
   },
   {
    "node": "medulla-federation",
@@ -469,7 +524,7 @@ the coverage test re-validates.
    "via": "the accounts with contracted SLAs are the Contract and Account records",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "twenty-mcp",
@@ -477,7 +532,7 @@ the coverage test re-validates.
    "via": "open opportunities of the same accounts carry the commercial weight",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "servicenow-api",
@@ -493,7 +548,7 @@ the coverage test re-validates.
    "via": "the support runbooks and commitment pages are ConfluencePages with Comments",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "plane-agent",
@@ -509,7 +564,7 @@ the coverage test re-validates.
    "via": "the account owners are notified in the response channels",
    "join_state": "MISSING",
    "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "An incident or change record links the notification channels and the outreach surfaces that carry its timeline under one contract key."
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
   },
   {
    "node": "medulla-owl-reasoner",
@@ -590,13 +645,43 @@ the coverage test re-validates.
   "service-slo-link",
   "customer-commitment-link",
   "incident-timeline-link"
- ]
+ ],
+ "domains": [
+  "engineering",
+  "finance"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q2",
+  "question": "Which nodes does the merge-request risk walk mark MISSING, and what do they gate?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "node"
+  },
+  "expected": [
+   "sql-mcp",
+   "kafka-mcp",
+   "lgtm-mcp",
+   "langfuse-agent",
+   "uptime-kuma-agent",
+   "salesforce-agent",
+   "twenty-mcp",
+   "atlassian-agent",
+   "mattermost-mcp"
+  ]
+ }
 }
 ```
 
 ## UC-Q3 — Why did gross margin drop last quarter
 
-**Role:** CFO · **Showcase:** 3 · **Hops:** 21
+**Role:** CFO · **Showcase:** 3 · **Domains:** finance · **Hops:** 21
 
 > Why did gross margin drop last quarter — trace it to invoices, contracts, vendor price changes and project overruns, and fix what is wrong.
 
@@ -652,6 +737,12 @@ the coverage test re-validates.
 - `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
 - `process-instance-link` → proposed SCION-PROCESS-INSTANCE-R001 (SCION-scion-sdk): process-to-instance link
 
+### Competency question (executable form)
+
+> Which classes on the margin-decomposition chain lack a join on main?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `class`. Expected: 4 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
 ```json
 {
  "id": "UC-Q3",
@@ -698,7 +789,7 @@ the coverage test re-validates.
    "via": "the revenue contracts behind the invoices are Contracts of Accounts",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "twenty-mcp",
@@ -738,7 +829,7 @@ the coverage test re-validates.
    "via": "the usage analytics explain demand-side drops behind the margin",
    "join_state": "MISSING",
    "join_ref": "gap:service-slo-link",
-   "join_evidence": "A service declares its monitors, SLO targets and dashboards under one contract key, so an impact question walks service to monitor to dashboard."
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
   },
   {
    "node": "plane-agent",
@@ -754,7 +845,7 @@ the coverage test re-validates.
    "via": "the meeting and approval load behind the overruns is on the calendars",
    "join_state": "MISSING",
    "join_ref": "gap:process-instance-link",
-   "join_evidence": "A process model links its running instances, the calendar load behind them and the application fact sheets they depend on under one contract key."
+   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
   },
   {
    "node": "nextcloud-agent",
@@ -762,7 +853,7 @@ the coverage test re-validates.
    "via": "the shared budget files and versions are Nextcloud files",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "data-science-mcp",
@@ -869,13 +960,37 @@ the coverage test re-validates.
   "customer-commitment-link",
   "service-slo-link",
   "process-instance-link"
- ]
+ ],
+ "domains": [
+  "finance"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q3",
+  "question": "Which classes on the margin-decomposition chain lack a join on main?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "class"
+  },
+  "expected": [
+   "Contract",
+   "BehaviorInsight",
+   "Calendar",
+   "File"
+  ]
+ }
 }
 ```
 
 ## UC-Q4 — Retiring an application: what breaks
 
-**Role:** enterprise architect · **Showcase:** 4 · **Hops:** 17
+**Role:** enterprise architect · **Showcase:** 4 · **Domains:** enterprise-architecture-privacy, engineering, identity · **Hops:** 17
 
 > If we retire this application, which processes, personal-data flows, controls, contracts and people break?
 
@@ -926,6 +1041,12 @@ the coverage test re-validates.
 - `code-data-link` → proposed SCION-CODE-DATA-R001 (SCION-scion-sdk): code-to-data link
 - `workload-identity-link` → proposed SCION-WORKLOAD-IDENTITY-R001 (SCION-scion-sdk): identity-to-workload link
 
+### Competency question (executable form)
+
+> Which retirement-walk nodes are missing their links, and what breaks with them?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 7 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
 ```json
 {
  "id": "UC-Q4",
@@ -940,7 +1061,7 @@ the coverage test re-validates.
    "via": "the application to retire is a FactSheet with its ITComponents and Interfaces",
    "join_state": "MISSING",
    "join_ref": "gap:process-instance-link",
-   "join_evidence": "A process model links its running instances, the calendar load behind them and the application fact sheets they depend on under one contract key."
+   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
   },
   {
    "node": "archimate-mcp",
@@ -948,7 +1069,7 @@ the coverage test re-validates.
    "via": "the services it realizes are ArchiMate elements of the model",
    "join_state": "MISSING",
    "join_ref": "gap:process-instance-link",
-   "join_evidence": "A process model links its running instances, the calendar load behind them and the application fact sheets they depend on under one contract key."
+   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
   },
   {
    "node": "aris-mcp",
@@ -988,7 +1109,7 @@ the coverage test re-validates.
    "via": "the personal-data flows through it are Inventory records with DataElements and ConsentReceipts",
    "join_state": "MISSING",
    "join_ref": "gap:control-evidence-link",
-   "join_evidence": "A control, assessment or compliance issue links the assets, identities and incidents its evidence covers under one contract key."
+   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
   },
   {
    "node": "ciso-assistant-api",
@@ -996,7 +1117,7 @@ the coverage test re-validates.
    "via": "the controls that depend on it are Controls with their Evidence",
    "join_state": "MISSING",
    "join_ref": "gap:control-evidence-link",
-   "join_evidence": "A control, assessment or compliance issue links the assets, identities and incidents its evidence covers under one contract key."
+   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
   },
   {
    "node": "okta-agent",
@@ -1012,7 +1133,7 @@ the coverage test re-validates.
    "via": "the customer accounts served by it are Accounts with Cases",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "sql-mcp",
@@ -1020,7 +1141,7 @@ the coverage test re-validates.
    "via": "the schemas it owns are DatabaseSchemas with their tables and views",
    "join_state": "MISSING",
    "join_ref": "gap:code-data-link",
-   "join_evidence": "An indexed code entity links the database tables, topics and document collections it reads and writes under one contract key, extending the repository bridge to data."
+   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
   },
   {
    "node": "microsoft-agent",
@@ -1028,7 +1149,7 @@ the coverage test re-validates.
    "via": "the mailboxes, sites and shared accounts of its team are Microsoft accounts",
    "join_state": "MISSING",
    "join_ref": "gap:workload-identity-link",
-   "join_evidence": "One contract key links an identity-provider application to the workloads, hosts and devices it protects, so an access question walks identity to workload in one hop."
+   "join_evidence": "No contract key links an identity-provider application to the workloads it protects; UC-Q1 and UC-Q4 need the access question to walk identity to workload."
   },
   {
    "node": "plane-agent",
@@ -1104,13 +1225,42 @@ the coverage test re-validates.
   "customer-commitment-link",
   "code-data-link",
   "workload-identity-link"
- ]
+ ],
+ "domains": [
+  "enterprise-architecture-privacy",
+  "engineering",
+  "identity"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q4",
+  "question": "Which retirement-walk nodes are missing their links, and what breaks with them?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "node"
+  },
+  "expected": [
+   "leanix-agent",
+   "archimate-mcp",
+   "onetrust-api",
+   "ciso-assistant-api",
+   "salesforce-agent",
+   "sql-mcp",
+   "microsoft-agent"
+  ]
+ }
 }
 ```
 
 ## UC-Q5 — Wildfire approaching the sites
 
-**Role:** SRE · **Showcase:** 5 · **Hops:** 32
+**Role:** SRE · **Showcase:** 5 · **Domains:** earth-and-safety · **Hops:** 32
 
 > A wildfire is moving toward our sites. Who and what is in its path, which routes close, when can a satellite confirm it, and protect what we can.
 
@@ -1176,6 +1326,12 @@ the coverage test re-validates.
 
 - `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
 - `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+
+### Competency question (executable form)
+
+> Which joins are missing along the wildfire walk from detection to the sealed protection plan?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `join_ref`. Expected: 3 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -1351,7 +1507,7 @@ the coverage test re-validates.
    "via": "the building devices: air handling, alarms and shutters of the threatened Area",
    "join_state": "MISSING",
    "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key."
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
   },
   {
    "node": "systems-manager",
@@ -1359,7 +1515,7 @@ the coverage test re-validates.
    "via": "the workloads to move are HardwareNodes and SystemServices",
    "join_state": "MISSING",
    "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key."
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
   },
   {
    "node": "mattermost-mcp",
@@ -1367,7 +1523,7 @@ the coverage test re-validates.
    "via": "the affected-route notifications go to the response channels",
    "join_state": "MISSING",
    "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "An incident or change record links the notification channels and the outreach surfaces that carry its timeline under one contract key."
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
   },
   {
    "node": "plane-agent",
@@ -1482,13 +1638,36 @@ the coverage test re-validates.
  "missing": [
   "workload-inventory-link",
   "incident-timeline-link"
- ]
+ ],
+ "domains": [
+  "earth-and-safety"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q5",
+  "question": "Which joins are missing along the wildfire walk from detection to the sealed protection plan?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "join_ref"
+  },
+  "expected": [
+   "gap:workload-inventory-link",
+   "gap:workload-inventory-link",
+   "gap:incident-timeline-link"
+  ]
+ }
 }
 ```
 
 ## UC-Q6 — Does the paper's result hold, and does our code match it
 
-**Role:** researcher · **Showcase:** 6 · **Hops:** 22
+**Role:** researcher · **Showcase:** 6 · **Domains:** science-research, engineering · **Hops:** 22
 
 > Does this paper's main result hold, does our implementation match it, and where does our code disagree?
 
@@ -1541,6 +1720,12 @@ the coverage test re-validates.
 - `source-citation-link` → proposed SCION-SOURCE-CITATION-R001 (SCION-scion-sdk): citation-to-capture link
 - `code-data-link` → proposed SCION-CODE-DATA-R001 (SCION-scion-sdk): code-to-data link
 
+### Competency question (executable form)
+
+> Which classes on the paper-reproduction chain lack a join on main?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `class`. Expected: 3 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
 ```json
 {
  "id": "UC-Q6",
@@ -1579,7 +1764,7 @@ the coverage test re-validates.
    "via": "the primary web sources are captured with screenshots and link lists",
    "join_state": "MISSING",
    "join_ref": "gap:source-citation-link",
-   "join_evidence": "A source citation links the archived capture, the search result or the transcript it rests on under one contract key."
+   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
   },
   {
    "node": "freshrss-agent",
@@ -1595,7 +1780,7 @@ the coverage test re-validates.
    "via": "the durable captures are WebSnapshots of the ArchiveCrawl",
    "join_state": "MISSING",
    "join_ref": "gap:source-citation-link",
-   "join_evidence": "A source citation links the archived capture, the search result or the transcript it rests on under one contract key."
+   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
   },
   {
    "node": "lean-mcp",
@@ -1627,7 +1812,7 @@ the coverage test re-validates.
    "via": "the embeddings of the paper and the code comments are VectorChunks of a VectorCollection",
    "join_state": "MISSING",
    "join_ref": "gap:code-data-link",
-   "join_evidence": "An indexed code entity links the database tables, topics and document collections it reads and writes under one contract key, extending the repository bridge to data."
+   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
   },
   {
    "node": "data-science-mcp",
@@ -1756,13 +1941,37 @@ the coverage test re-validates.
  "missing": [
   "source-citation-link",
   "code-data-link"
- ]
+ ],
+ "domains": [
+  "science-research",
+  "engineering"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q6",
+  "question": "Which classes on the paper-reproduction chain lack a join on main?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "class"
+  },
+  "expected": [
+   "WebPageScreenshot",
+   "WebSnapshot",
+   "VectorChunk"
+  ]
+ }
 }
 ```
 
 ## UC-Q7 — Plan the family reunion
 
-**Role:** parent · **Showcase:** 7 · **Hops:** 15
+**Role:** parent · **Showcase:** 7 · **Domains:** home-and-family · **Hops:** 15
 
 > Plan the family reunion: who to invite, photos of them together, a menu for everyone's diet, and the trip.
 
@@ -1813,6 +2022,12 @@ the coverage test re-validates.
 - `media-library-link` → proposed SCION-MEDIA-LIBRARY-R001 (SCION-scion-sdk): media-item link
 - `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
 
+### Competency question (executable form)
+
+> Which nodes does the reunion-planning walk mark MISSING, and what do they gate?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 9 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
 ```json
 {
  "id": "UC-Q7",
@@ -1827,7 +2042,7 @@ the coverage test re-validates.
    "via": "the family tree gives the guests: Persons, Families and their Events and Places",
    "join_state": "MISSING",
    "join_ref": "gap:identity-alias-links",
-   "join_evidence": "Connectors emit identity alias links (the aliasOf property) for the same person across their surfaces; a tenant that imports the identity-links module gets owl:sameAs merging by OWL reasoning. No connector emits alias links on main today."
+   "join_evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
   },
   {
    "node": "immich-api",
@@ -1835,7 +2050,7 @@ the coverage test re-validates.
    "via": "the photos of them together are ImmichAssets tagged with ImmichPersonRecords",
    "join_state": "MISSING",
    "join_ref": "gap:identity-alias-links",
-   "join_evidence": "Connectors emit identity alias links (the aliasOf property) for the same person across their surfaces; a tenant that imports the identity-links module gets owl:sameAs merging by OWL reasoning. No connector emits alias links on main today."
+   "join_evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
   },
   {
    "node": "mealie-mcp",
@@ -1843,7 +2058,7 @@ the coverage test re-validates.
    "via": "the menu is a MealPlan of Recipes with their Ingredients",
    "join_state": "MISSING",
    "join_ref": "gap:meal-nutrition-link",
-   "join_evidence": "A recipe meal plan links the nutrient requirements it satisfies through the nutrition vocabulary's property chain; the recipe connector declares no core mapping today."
+   "join_evidence": "The recipe connector declares no core mapping yet, so no contract key links a recipe meal plan to the nutrient requirements it satisfies; UC-Q7 and UC-Q17 need the meal-to-nutrient walk."
   },
   {
    "node": "wger-agent",
@@ -1851,7 +2066,7 @@ the coverage test re-validates.
    "via": "everyone's diet limits are MealEntries against their NutrientProfiles",
    "join_state": "MISSING",
    "join_ref": "gap:meal-nutrition-link",
-   "join_evidence": "A recipe meal plan links the nutrient requirements it satisfies through the nutrition vocabulary's property chain; the recipe connector declares no core mapping today."
+   "join_evidence": "The recipe connector declares no core mapping yet, so no contract key links a recipe meal plan to the nutrient requirements it satisfies; UC-Q7 and UC-Q17 need the meal-to-nutrient walk."
   },
   {
    "node": "nextcloud-agent",
@@ -1859,7 +2074,7 @@ the coverage test re-validates.
    "via": "the contact lists are the AddressBooks and ContactCards",
    "join_state": "MISSING",
    "join_ref": "gap:identity-alias-links",
-   "join_evidence": "Connectors emit identity alias links (the aliasOf property) for the same person across their surfaces; a tenant that imports the identity-links module gets owl:sameAs merging by OWL reasoning. No connector emits alias links on main today."
+   "join_evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
   },
   {
    "node": "microsoft-agent",
@@ -1867,7 +2082,7 @@ the coverage test re-validates.
    "via": "the trip dates are checked against everyone's calendars",
    "join_state": "MISSING",
    "join_ref": "gap:process-instance-link",
-   "join_evidence": "A process model links its running instances, the calendar load behind them and the application fact sheets they depend on under one contract key."
+   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
   },
   {
    "node": "weather-observations-mcp",
@@ -1899,7 +2114,7 @@ the coverage test re-validates.
    "via": "the house prepares itself: the guest Area's devices and readings",
    "join_state": "MISSING",
    "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key."
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
   },
   {
    "node": "jellyfin-mcp",
@@ -1907,7 +2122,7 @@ the coverage test re-validates.
    "via": "the slideshow of old photos plays from the media library",
    "join_state": "MISSING",
    "join_ref": "gap:media-library-link",
-   "join_evidence": "Acquisition automation, transfer tools and serving libraries declare the same media item under one contract key."
+   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
   },
   {
    "node": "listmonk-api",
@@ -1915,7 +2130,7 @@ the coverage test re-validates.
    "via": "the invitations go out as a Campaign of the SubscriptionList",
    "join_state": "MISSING",
    "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "An incident or change record links the notification channels and the outreach surfaces that carry its timeline under one contract key."
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
   },
   {
    "node": "medulla-image",
@@ -1980,13 +2195,42 @@ the coverage test re-validates.
   "workload-inventory-link",
   "media-library-link",
   "incident-timeline-link"
- ]
+ ],
+ "domains": [
+  "home-and-family"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q7",
+  "question": "Which nodes does the reunion-planning walk mark MISSING, and what do they gate?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "node"
+  },
+  "expected": [
+   "gramps-mcp",
+   "immich-api",
+   "mealie-mcp",
+   "wger-agent",
+   "nextcloud-agent",
+   "microsoft-agent",
+   "home-assistant-agent",
+   "jellyfin-mcp",
+   "listmonk-api"
+  ]
+ }
 }
 ```
 
 ## UC-Q8 — Design the enclosure and board for this sensor (planned)
 
-**Role:** maker · **Showcase:** 8 · **Hops:** 7
+**Role:** maker · **Showcase:** 8 · **Domains:** making-hardware, engineering · **Hops:** 7
 
 > Design the enclosure and board for this sensor, check it fits and is buildable, and order the parts.
 
@@ -2019,8 +2263,14 @@ the coverage test re-validates.
 
 ### Missing joins this question exposes
 
-- `pcb-fabrication` → proposed CONN-PCB-FABRICATION-R001 (CONN-pcb-fabrication-mcp): PCB fabrication records
-- `firmware-toolchain` → proposed CONN-FIRMWARE-TOOLCHAIN-R001 (CONN-firmware-toolchain-mcp): firmware toolchain runs
+- `pcb-fabrication` → proposed CONN-TRACEWRIGHT-R001 (CONN-tracewright-connector): PCB fabrication records
+- `firmware-toolchain` → proposed CONN-FIRMWRIGHT-R001 (CONN-firmwright-connector): firmware toolchain runs
+
+### Competency question (executable form)
+
+> Can the sensor design chain be walked end to end, in order, over the fixture graph, and which classes does it traverse?
+
+Run against the fixture graph built from this question's own hop chain: walk contiguous subsequence craft-suite-api → blender-connector → medulla-shacl → medulla-document → emerald-exchange → medulla-finance-market → medulla-decision-rank; filter none; collect `class`. Expected: 7 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -2112,13 +2362,44 @@ the coverage test re-validates.
  "missing": [
   "pcb-fabrication",
   "firmware-toolchain"
- ]
+ ],
+ "domains": [
+  "making-hardware",
+  "engineering"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q8",
+  "question": "Can the sensor design chain be walked end to end, in order, over the fixture graph, and which classes does it traverse?",
+  "query": {
+   "fixture": "hop-chain",
+   "path": [
+    "craft-suite-api",
+    "blender-connector",
+    "medulla-shacl",
+    "medulla-document",
+    "emerald-exchange",
+    "medulla-finance-market",
+    "medulla-decision-rank"
+   ],
+   "where": [],
+   "collect": "class"
+  },
+  "expected": [
+   "CadDrawing",
+   "MediaItem",
+   "NodeShape",
+   "Document",
+   "Account",
+   "Quote",
+   "RankedOption"
+  ]
+ }
 }
 ```
 
 ## UC-Q9 — Fifteen thousand acres: which parcels become what, in what order (flagship)
 
-**Role:** city planner · **Showcase:** 9 · **Hops:** 34
+**Role:** city planner · **Showcase:** 9 · **Domains:** land-and-cities, earth-and-safety, finance, engineering · **Hops:** 39
 
 > We hold about 15,000 acres around three large metro areas in one state. Which parcels should become what — homes, commercial, solar, farmland, conservation — in what order, and what will it cost, earn and risk over 30 years?
 
@@ -2139,32 +2420,38 @@ the coverage test re-validates.
 | 11 | `orbital-catalog-mcp` | SpaceObject | the imagery revisit cadence gates how fast change is confirmed | EXISTS · engine grounding |
 | 12 | `medulla-geo` | Polygon | the parcel polygons, watersheds and flood overlays are the geometry base | EXISTS · engine grounding |
 | 13 | `medulla-tsdb` | TimeBucket | flood frequency, heat and growth trends are time buckets as-of the plan years | EXISTS · engine grounding |
-| 14 | `medulla-owl-reasoner` | ClassAssertion | OWL infers parcel to watershed to flood exposure to insurance and drainage cost | EXISTS · engine grounding |
-| 15 | `medulla-shacl` | NodeShape | every parcel has title, zoning, flood class and utility access or the shape rejects it | EXISTS · engine grounding |
-| 16 | `medulla-prover` | Claim | Lean proves the plan meets every zoning, setback, density and drainage constraint (checked through the lean-mcp transport) | EXISTS · engine grounding |
-| 17 | `medulla-quantum` | QuantumProgram | the quantum optimiser proposes parcel-to-use assignments (proposal only) | EXISTS · engine grounding |
-| 18 | `medulla-decision-rank` | RankedOption | statistical decisions rank the phases under flood, storm and price uncertainty | EXISTS · engine grounding |
-| 19 | `medulla-decision-policy` | HardConstraint | the capital budget, the conservation floor and the drainage limits are hard constraints | EXISTS · engine grounding |
-| 20 | `medulla-decision-outcomes` | Outcome | the 30-year outcomes and what re-ranks the phases are sealed per review | EXISTS · engine grounding |
-| 21 | `craft-suite-api` | CadDrawing | the site plans and the massing are CAD drawings | EXISTS · J068 |
-| 22 | `blender-connector` | MediaItem | the renders of the plan are media items | EXISTS · J021 |
-| 23 | `firefly-iii-mcp` | Budget | the capital plan of the holding is the budget spine | EXISTS · J070 |
-| 24 | `erpnext-agent` | DocumentLifecycle | the cost lines, materials and vendor documents carry their lifecycle | EXISTS · J021 |
-| 25 | `emerald-exchange` | Account | the land and material prices are quoted from the market side | EXISTS · J004 |
-| 26 | `salesforce-agent` | Opportunity | the buyers, builders and tenants are the CRM opportunities | MISSING · gap:customer-commitment-link |
-| 27 | `twenty-mcp` | Company | the same counterparties are tracked in the second CRM | MISSING · gap:customer-commitment-link |
-| 28 | `paperless-ngx-mcp` | PaperlessDocumentReference | the deeds, surveys and easements are archived references | EXISTS · J021 |
-| 29 | `stirlingpdf-agent` | PdfPipeline | the recorded deeds and plats are normalized through the PDF pipeline | EXISTS · J005 |
-| 30 | `nextcloud-agent` | File | the plan files and versions are shared from the file hub | MISSING · gap:customer-commitment-link |
-| 31 | `plane-agent` | Issue | the due-diligence tasks per parcel are plane Issues | EXISTS · J003 |
-| 32 | `listmonk-api` | Campaign | the buyer outreach runs as campaigns | MISSING · gap:incident-timeline-link |
-| 33 | `postiz-agent` | Message | the public progress posts are messages of the outreach | EXISTS · J034 |
-| 34 | `medulla-mining` | FrequentItemset | the growth and permitting patterns are mined from the change history to propose the next phases | EXISTS · engine grounding |
+| 14 | `medulla-virtual-graph` | VirtualMapping | the county, city and state parcel sources present one virtual graph over the holding | EXISTS · engine grounding |
+| 15 | `medulla-federation` | FederationPlan | the county assessor, the city GIS and the state regulators federate as linked source connections | EXISTS · engine grounding |
+| 16 | `medulla-owl-reasoner` | ClassAssertion | OWL infers parcel to watershed to flood exposure to insurance and drainage cost | EXISTS · engine grounding |
+| 17 | `medulla-shacl` | NodeShape | every parcel has title, zoning, flood class and utility access or the shape rejects it | EXISTS · engine grounding |
+| 18 | `medulla-shex` | ShapeExpression | the parcel and permit record shapes validate at the graph boundary before the plan is written | EXISTS · engine grounding |
+| 19 | `medulla-prover` | Claim | Lean proves the plan meets every zoning, setback, density and drainage constraint (checked through the lean-mcp transport) | EXISTS · engine grounding |
+| 20 | `medulla-quantum` | QuantumProgram | the quantum optimiser proposes parcel-to-use assignments (proposal only) | EXISTS · engine grounding |
+| 21 | `medulla-decision-rank` | RankedOption | statistical decisions rank the phases under flood, storm and price uncertainty | EXISTS · engine grounding |
+| 22 | `medulla-decision-policy` | HardConstraint | the capital budget, the conservation floor and the drainage limits are hard constraints | EXISTS · engine grounding |
+| 23 | `medulla-decision-outcomes` | Outcome | the 30-year outcomes and what re-ranks the phases are sealed per review | EXISTS · engine grounding |
+| 24 | `medulla-document` | Document | the deed corpus, the permit packets and the plan sheets are documents with pages and spans | EXISTS · J071 |
+| 25 | `medulla-image` | Image | the aerial imagery and the site photos carry regions and perceptual hashes for change confirmation | EXISTS · engine grounding |
+| 26 | `craft-suite-api` | CadDrawing | the site plans and the massing are CAD drawings | EXISTS · J068 |
+| 27 | `blender-connector` | MediaItem | the renders of the plan are media items | EXISTS · J021 |
+| 28 | `firefly-iii-mcp` | Budget | the capital plan of the holding is the budget spine | EXISTS · J070 |
+| 29 | `erpnext-agent` | DocumentLifecycle | the cost lines, materials and vendor documents carry their lifecycle | EXISTS · J021 |
+| 30 | `emerald-exchange` | Account | the land and material prices are quoted from the market side | EXISTS · J004 |
+| 31 | `salesforce-agent` | Opportunity | the buyers, builders and tenants are the CRM opportunities | MISSING · gap:customer-commitment-link |
+| 32 | `twenty-mcp` | Company | the same counterparties are tracked in the second CRM | MISSING · gap:customer-commitment-link |
+| 33 | `paperless-ngx-mcp` | PaperlessDocumentReference | the deeds, surveys and easements are archived references | EXISTS · J021 |
+| 34 | `stirlingpdf-agent` | PdfPipeline | the recorded deeds and plats are normalized through the PDF pipeline | EXISTS · J005 |
+| 35 | `nextcloud-agent` | File | the plan files and versions are shared from the file hub | MISSING · gap:customer-commitment-link |
+| 36 | `plane-agent` | Issue | the due-diligence tasks per parcel are plane Issues | EXISTS · J003 |
+| 37 | `listmonk-api` | Campaign | the buyer outreach runs as campaigns | MISSING · gap:incident-timeline-link |
+| 38 | `postiz-agent` | Message | the public progress posts are messages of the outreach | EXISTS · J034 |
+| 39 | `medulla-mining` | FrequentItemset | the growth and permitting patterns are mined from the change history to propose the next phases | EXISTS · engine grounding |
 
 ### Checks
 
 - **OWL** — parcel to watershed to flood exposure to insurance and drainage cost is inferred
 - **SHACL** — every parcel has title, zoning, flood class and utility access
+- **ShEx** — the parcel and permit record shapes validate at the graph boundary before the plan is written
 - **Lean** — the plan meets every zoning, setback, density and drainage constraint (prover claim through the lean-mcp transport)
 - **statistical decision** — the phases are ranked under flood, storm and price uncertainty; the quantum optimiser proposes parcel-to-use assignments and the exact solver confirms
 
@@ -2182,30 +2469,37 @@ the coverage test re-validates.
 2. risk agent computes flood, storm, heat and growth exposure
 3. optimiser agent proposes the parcel-to-use assignment (proposal only; exact solver confirms)
 4. plan agent writes the phased plan and the permit packets (human approval gates)
-5. outreach agent schedules buyers and builders (human approval gate)
-6. watch agent re-ranks the phases when new evidence lands
+5. data agent keeps the virtual graph over the county, city and state sources live (federation plans, source authority) while the plan is written
+6. outreach agent schedules buyers and builders (human approval gate)
+7. watch agent re-ranks the phases when new evidence lands
 
 ### Missing joins this question exposes
 
-- `parcel-records` → proposed CONN-PARCEL-RECORDS-R001 (CONN-parcel-records-mcp): parcel and appraisal records
-- `zoning-land-use` → proposed CONN-ZONING-LAND-USE-R001 (CONN-zoning-land-use-mcp): zoning and land-use maps
-- `flood-hazard` → proposed CONN-FLOOD-HAZARD-R001 (CONN-flood-hazard-mcp): flood hazard and gauges
-- `storm-tracks` → proposed CONN-STORM-TRACKS-R001 (CONN-storm-tracks-mcp): storm tracks
-- `crime-incidents` → proposed CONN-CRIME-INCIDENTS-R001 (CONN-crime-incidents-mcp): crime incidents
-- `census-community` → proposed CONN-CENSUS-COMMUNITY-R001 (CONN-census-community-mcp): census and community survey
-- `soils` → proposed CONN-SOILS-R001 (CONN-soils-mcp): soils
-- `elevation-lidar` → proposed CONN-ELEVATION-LIDAR-R001 (CONN-elevation-lidar-mcp): elevation and lidar
-- `wetlands` → proposed CONN-WETLANDS-R001 (CONN-wetlands-mcp): wetlands
-- `protected-species` → proposed CONN-PROTECTED-SPECIES-R001 (CONN-protected-species-mcp): protected species ranges
-- `environmental-sites` → proposed CONN-ENVIRONMENTAL-SITES-R001 (CONN-environmental-sites-mcp): environmental sites
-- `oil-gas-wells` → proposed CONN-OIL-GAS-WELLS-R001 (CONN-oil-gas-wells-mcp): wells and pipelines
-- `power-grid` → proposed CONN-POWER-GRID-R001 (CONN-power-grid-mcp): power grid and interconnection
-- `groundwater` → proposed CONN-GROUNDWATER-R001 (CONN-groundwater-mcp): groundwater and water districts
-- `broadband` → proposed CONN-BROADBAND-R001 (CONN-broadband-mcp): broadband availability
-- `traffic-planning` → proposed CONN-TRAFFIC-PLANNING-R001 (CONN-traffic-planning-mcp): traffic counts and planned roads
-- `school-districts` → proposed CONN-SCHOOL-DISTRICTS-R001 (CONN-school-districts-mcp): school districts
-- `permits-comparables` → proposed CONN-PERMITS-COMPARABLES-R001 (CONN-permits-comparables-mcp): permits and sales comparables
+- `parcel-records` → proposed CONN-LAND-RECORDS-R001 (CONN-land-records-connector): parcel and appraisal records
+- `zoning-land-use` → proposed CONN-LAND-RECORDS-R002 (CONN-land-records-connector): zoning and land-use maps
+- `flood-hazard` → proposed CONN-BREAKWATER-R001 (CONN-breakwater-connector): flood hazard and gauges
+- `storm-tracks` → proposed CONN-BREAKWATER-R002 (CONN-breakwater-connector): storm tracks
+- `crime-incidents` → proposed CONN-COMMUNITY-DATA-R002 (CONN-community-data-connector): crime incidents
+- `census-community` → proposed CONN-COMMUNITY-DATA-R001 (CONN-community-data-connector): census and community survey
+- `soils` → proposed CONN-STRATIGRAPH-R001 (CONN-stratigraph-connector): soils
+- `elevation-lidar` → proposed CONN-STRATIGRAPH-R002 (CONN-stratigraph-connector): elevation and lidar
+- `wetlands` → proposed CONN-STRATIGRAPH-R003 (CONN-stratigraph-connector): wetlands
+- `protected-species` → proposed CONN-FIELDGUIDE-R001 (CONN-fieldguide-connector): protected species ranges
+- `environmental-sites` → proposed CONN-INFRA-SITES-R004 (CONN-infra-sites-connector): environmental sites
+- `oil-gas-wells` → proposed CONN-INFRA-SITES-R003 (CONN-infra-sites-connector): wells and pipelines
+- `power-grid` → proposed CONN-INFRA-SITES-R001 (CONN-infra-sites-connector): power grid and interconnection
+- `groundwater` → proposed CONN-INFRA-SITES-R002 (CONN-infra-sites-connector): groundwater and water districts
+- `broadband` → proposed CONN-COMMUNITY-DATA-R004 (CONN-community-data-connector): broadband availability
+- `traffic-planning` → proposed CONN-TRANSIT-MOBILITY-MCP-R006 (CONN-transit-mobility-mcp): traffic counts and planned roads
+- `school-districts` → proposed CONN-COMMUNITY-DATA-R003 (CONN-community-data-connector): school districts
+- `permits-comparables` → proposed CONN-LAND-RECORDS-R003 (CONN-land-records-connector): permits and sales comparables
 - `living-city-render` → proposed ARBORA-LIVING-CITY-R001 (ARBORA-arbora): living-city venue
+
+### Competency question (executable form)
+
+> Which entities on the counterparty and outreach spine of the parcel plan lack a join on main?
+
+Run against the fixture graph built from this question's own hop chain: walk contiguous subsequence salesforce-agent → twenty-mcp → paperless-ngx-mcp → stirlingpdf-agent → nextcloud-agent → plane-agent → listmonk-api → postiz-agent; filter join_state == 'MISSING'; collect `class`. Expected: 4 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -2320,6 +2614,20 @@ the coverage test re-validates.
    "join_evidence": "crates/medulla-tsdb: time_bucket and ASOF joins"
   },
   {
+   "node": "medulla-virtual-graph",
+   "class": "VirtualMapping",
+   "via": "the county, city and state parcel sources present one virtual graph over the holding",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-virtual-graph: OBDA mappings and source authority (specs/unified-data-plane, specs/source-authority)"
+  },
+  {
+   "node": "medulla-federation",
+   "class": "FederationPlan",
+   "via": "the county assessor, the city GIS and the state regulators federate as linked source connections",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-federation: federated plans across sources (specs/federated-query-and-reasoning)"
+  },
+  {
    "node": "medulla-owl-reasoner",
    "class": "ClassAssertion",
    "via": "OWL infers parcel to watershed to flood exposure to insurance and drainage cost",
@@ -2334,6 +2642,13 @@ the coverage test re-validates.
    "join_state": "EXISTS",
    "join_ref": "the showcase check contract; crates/medulla-shacl",
    "join_evidence": "the showcase check contract; crates/medulla-shacl"
+  },
+  {
+   "node": "medulla-shex",
+   "class": "ShapeExpression",
+   "via": "the parcel and permit record shapes validate at the graph boundary before the plan is written",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-shex: Method::ShexValidate (docs/capabilities.md)"
   },
   {
    "node": "medulla-prover",
@@ -2374,6 +2689,20 @@ the coverage test re-validates.
    "join_state": "EXISTS",
    "join_ref": "crates/medulla-decision-outcome-types",
    "join_evidence": "crates/medulla-decision-outcome-types"
+  },
+  {
+   "node": "medulla-document",
+   "class": "Document",
+   "via": "the deed corpus, the permit packets and the plan sheets are documents with pages and spans",
+   "join_state": "EXISTS",
+   "join_ref": "J071"
+  },
+  {
+   "node": "medulla-image",
+   "class": "Image",
+   "via": "the aerial imagery and the site photos carry regions and perceptual hashes for change confirmation",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-image (docs/capabilities.md)"
   },
   {
    "node": "craft-suite-api",
@@ -2421,7 +2750,7 @@ the coverage test re-validates.
    "via": "the buyers, builders and tenants are the CRM opportunities",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "twenty-mcp",
@@ -2429,7 +2758,7 @@ the coverage test re-validates.
    "via": "the same counterparties are tracked in the second CRM",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "paperless-ngx-mcp",
@@ -2453,7 +2782,7 @@ the coverage test re-validates.
    "via": "the plan files and versions are shared from the file hub",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "plane-agent",
@@ -2469,7 +2798,7 @@ the coverage test re-validates.
    "via": "the buyer outreach runs as campaigns",
    "join_state": "MISSING",
    "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "An incident or change record links the notification channels and the outreach surfaces that carry its timeline under one contract key."
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
   },
   {
    "node": "postiz-agent",
@@ -2488,7 +2817,7 @@ the coverage test re-validates.
    "join_evidence": "crates/medulla-mining: itemsets and rules over the committed history"
   }
  ],
- "hop_count": 34,
+ "hop_count": 39,
  "checks": [
   {
    "layer": "OWL",
@@ -2497,6 +2826,10 @@ the coverage test re-validates.
   {
    "layer": "SHACL",
    "what": "every parcel has title, zoning, flood class and utility access"
+  },
+  {
+   "layer": "ShEx",
+   "what": "the parcel and permit record shapes validate at the graph boundary before the plan is written"
   },
   {
    "layer": "Lean",
@@ -2534,6 +2867,7 @@ the coverage test re-validates.
   "risk agent computes flood, storm, heat and growth exposure",
   "optimiser agent proposes the parcel-to-use assignment (proposal only; exact solver confirms)",
   "plan agent writes the phased plan and the permit packets (human approval gates)",
+  "data agent keeps the virtual graph over the county, city and state sources live (federation plans, source authority) while the plan is written",
   "outreach agent schedules buyers and builders (human approval gate)",
   "watch agent re-ranks the phases when new evidence lands"
  ],
@@ -2557,13 +2891,50 @@ the coverage test re-validates.
   "school-districts",
   "permits-comparables",
   "living-city-render"
- ]
+ ],
+ "domains": [
+  "land-and-cities",
+  "earth-and-safety",
+  "finance",
+  "engineering"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q9",
+  "question": "Which entities on the counterparty and outreach spine of the parcel plan lack a join on main?",
+  "query": {
+   "fixture": "hop-chain",
+   "path": [
+    "salesforce-agent",
+    "twenty-mcp",
+    "paperless-ngx-mcp",
+    "stirlingpdf-agent",
+    "nextcloud-agent",
+    "plane-agent",
+    "listmonk-api",
+    "postiz-agent"
+   ],
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "class"
+  },
+  "expected": [
+   "Opportunity",
+   "Company",
+   "File",
+   "Campaign"
+  ]
+ }
 }
 ```
 
 ## UC-Q10 — The data platform is degraded: where is the data and what do we do
 
-**Role:** data engineer · **Hops:** 18
+**Role:** data engineer · **Domains:** data-platforms, engineering · **Hops:** 18
 
 > The analytics platform is degraded overnight. Which pipelines and dashboards are affected, where does the data live, and what do we repair first?
 
@@ -2613,6 +2984,12 @@ the coverage test re-validates.
 - `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
 - `network-edge-link` → proposed SCION-NETWORK-EDGE-R001 (SCION-scion-sdk): network edge link
 
+### Competency question (executable form)
+
+> Which nodes does the degraded-platform walk mark MISSING, and what do they gate?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 8 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
 ```json
 {
  "id": "UC-Q10",
@@ -2627,7 +3004,7 @@ the coverage test re-validates.
    "via": "the degraded dashboards are Panels over their data sources",
    "join_state": "MISSING",
    "join_ref": "gap:service-slo-link",
-   "join_evidence": "A service declares its monitors, SLO targets and dashboards under one contract key, so an impact question walks service to monitor to dashboard."
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
   },
   {
    "node": "uptime-kuma-agent",
@@ -2643,7 +3020,7 @@ the coverage test re-validates.
    "via": "the warehouse schemas behind the dashboards are DatabaseSchemas",
    "join_state": "MISSING",
    "join_ref": "gap:code-data-link",
-   "join_evidence": "An indexed code entity links the database tables, topics and document collections it reads and writes under one contract key, extending the repository bridge to data."
+   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
   },
   {
    "node": "kafka-mcp",
@@ -2667,7 +3044,7 @@ the coverage test re-validates.
    "via": "the batch jobs that feed the warehouse are the datasets of the cluster",
    "join_state": "MISSING",
    "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key."
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
   },
   {
    "node": "lakekeeper-mcp",
@@ -2683,7 +3060,7 @@ the coverage test re-validates.
    "via": "the raw buckets are the object-store collections",
    "join_state": "MISSING",
    "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key."
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
   },
   {
    "node": "documentdb-mcp",
@@ -2699,7 +3076,7 @@ the coverage test re-validates.
    "via": "the feature pipelines downstream of the degraded tables are its datasets",
    "join_state": "MISSING",
    "join_ref": "gap:code-data-link",
-   "join_evidence": "An indexed code entity links the database tables, topics and document collections it reads and writes under one contract key, extending the repository bridge to data."
+   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
   },
   {
    "node": "ansible-tower-mcp",
@@ -2707,7 +3084,7 @@ the coverage test re-validates.
    "via": "the repair jobs run as job templates of the automation tower",
    "join_state": "MISSING",
    "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key."
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
   },
   {
    "node": "tunnel-manager",
@@ -2715,7 +3092,7 @@ the coverage test re-validates.
    "via": "the private routes to the sources are the tunnels",
    "join_state": "MISSING",
    "join_ref": "gap:network-edge-link",
-   "join_evidence": "DNS zones and records, reverse-proxy routes, tunnels and edge operations declare the services and hostnames they expose under one contract key."
+   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
   },
   {
    "node": "portainer-agent",
@@ -2723,7 +3100,7 @@ the coverage test re-validates.
    "via": "the platform endpoints hosting the services are the EndpointGroups",
    "join_state": "MISSING",
    "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key."
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
   },
   {
    "node": "medulla-federation",
@@ -2797,13 +3174,42 @@ the coverage test re-validates.
   "code-data-link",
   "workload-inventory-link",
   "network-edge-link"
- ]
+ ],
+ "domains": [
+  "data-platforms",
+  "engineering"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q10",
+  "question": "Which nodes does the degraded-platform walk mark MISSING, and what do they gate?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "node"
+  },
+  "expected": [
+   "grafana-mcp",
+   "sql-mcp",
+   "spark-mcp",
+   "objectstore-mcp",
+   "data-science-mcp",
+   "ansible-tower-mcp",
+   "tunnel-manager",
+   "portainer-agent"
+  ]
+ }
 }
 ```
 
 ## UC-Q11 — A cable repair and a port congestion land the same week
 
-**Role:** logistics analyst · **Hops:** 15
+**Role:** logistics analyst · **Domains:** land-and-cities, engineering, earth-and-safety · **Hops:** 15
 
 > A submarine cable repair and a port congestion event land the same week. What vessels, routes and shore infrastructure are affected, and what do we tell the operators?
 
@@ -2847,6 +3253,12 @@ the coverage test re-validates.
 ### Missing joins this question exposes
 
 - `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+
+### Competency question (executable form)
+
+> Which nodes does the cable-and-congestion walk mark MISSING, and what do they gate?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 1 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -2974,7 +3386,7 @@ the coverage test re-validates.
    "via": "the operator messages go to the coordination channels",
    "join_state": "MISSING",
    "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "An incident or change record links the notification channels and the outreach surfaces that carry its timeline under one contract key."
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
   }
  ],
  "hop_count": 15,
@@ -3009,13 +3421,36 @@ the coverage test re-validates.
  ],
  "missing": [
   "incident-timeline-link"
- ]
+ ],
+ "domains": [
+  "land-and-cities",
+  "engineering",
+  "earth-and-safety"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q11",
+  "question": "Which nodes does the cable-and-congestion walk mark MISSING, and what do they gate?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "node"
+  },
+  "expected": [
+   "mattermost-mcp"
+  ]
+ }
 }
 ```
 
 ## UC-Q12 — Launch week: what goes up, what comes down, who studies it
 
-**Role:** space analyst · **Hops:** 12
+**Role:** space analyst · **Domains:** science-research, engineering · **Hops:** 12
 
 > Launch week is here. Which objects go up and into which orbits, when can the ground confirm it, and which research follows?
 
@@ -3054,6 +3489,12 @@ the coverage test re-validates.
 ### Missing joins this question exposes
 
 - none — every join on this chain is EXISTS or INFERRABLE on main.
+
+### Competency question (executable form)
+
+> Can the launch-week chain be walked end to end, in order, over the fixture graph?
+
+Run against the fixture graph built from this question's own hop chain: walk contiguous subsequence launches-mcp → orbital-catalog-mcp → earth-observation-mcp → flight-sources-mcp → scholarx → medulla-geo → medulla-tsdb → medulla-owl-reasoner → medulla-mining → medulla-federation → medulla-document → medulla-decision-rank; filter none; collect `class`. Expected: 12 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -3182,13 +3623,54 @@ the coverage test re-validates.
   "catalog agent follows the objects after separation",
   "planner agent ranks the observation priorities (human approval gate)"
  ],
- "missing": []
+ "missing": [],
+ "domains": [
+  "science-research",
+  "engineering"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q12",
+  "question": "Can the launch-week chain be walked end to end, in order, over the fixture graph?",
+  "query": {
+   "fixture": "hop-chain",
+   "path": [
+    "launches-mcp",
+    "orbital-catalog-mcp",
+    "earth-observation-mcp",
+    "flight-sources-mcp",
+    "scholarx",
+    "medulla-geo",
+    "medulla-tsdb",
+    "medulla-owl-reasoner",
+    "medulla-mining",
+    "medulla-federation",
+    "medulla-document",
+    "medulla-decision-rank"
+   ],
+   "where": [],
+   "collect": "class"
+  },
+  "expected": [
+   "SpaceLaunchEvent",
+   "SpaceObject",
+   "CoverageVolume",
+   "Fix",
+   "Paper",
+   "Geometry",
+   "TimeBucket",
+   "ClassAssertion",
+   "FrequentItemset",
+   "FederationPlan",
+   "Document",
+   "RankedOption"
+  ]
+ }
 }
 ```
 
 ## UC-Q13 — The media library is a mess: organize it, index it, and make it talk
 
-**Role:** media curator · **Hops:** 21
+**Role:** media curator · **Domains:** media, home-and-family · **Hops:** 21
 
 > The home media library is duplicated, mislabeled and half unplayable. Organize it, index what is in it, and make the audio and video searchable.
 
@@ -3238,6 +3720,12 @@ the coverage test re-validates.
 
 - `media-library-link` → proposed SCION-MEDIA-LIBRARY-R001 (SCION-scion-sdk): media-item link
 
+### Competency question (executable form)
+
+> Which classes on the media-library chain lack a join on main?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `class`. Expected: 8 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
 ```json
 {
  "id": "UC-Q13",
@@ -3252,7 +3740,7 @@ the coverage test re-validates.
    "via": "the served library is the MediaLibrary with its collections",
    "join_state": "MISSING",
    "join_ref": "gap:media-library-link",
-   "join_evidence": "Acquisition automation, transfer tools and serving libraries declare the same media item under one contract key."
+   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
   },
   {
    "node": "arr-mcp",
@@ -3276,7 +3764,7 @@ the coverage test re-validates.
    "via": "the incoming media is the downloader's item queue",
    "join_state": "MISSING",
    "join_ref": "gap:media-library-link",
-   "join_evidence": "Acquisition automation, transfer tools and serving libraries declare the same media item under one contract key."
+   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
   },
   {
    "node": "audiobookshelf-mcp",
@@ -3284,7 +3772,7 @@ the coverage test re-validates.
    "via": "the audiobooks are their own library with its items",
    "join_state": "MISSING",
    "join_ref": "gap:media-library-link",
-   "join_evidence": "Acquisition automation, transfer tools and serving libraries declare the same media item under one contract key."
+   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
   },
   {
    "node": "hdhomerun-mcp",
@@ -3292,7 +3780,7 @@ the coverage test re-validates.
    "via": "the live television captures are media items of the tuners",
    "join_state": "MISSING",
    "join_ref": "gap:media-library-link",
-   "join_evidence": "Acquisition automation, transfer tools and serving libraries declare the same media item under one contract key."
+   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
   },
   {
    "node": "owncast-agent",
@@ -3300,7 +3788,7 @@ the coverage test re-validates.
    "via": "the stream archive is media items of the streaming events",
    "join_state": "MISSING",
    "join_ref": "gap:media-library-link",
-   "join_evidence": "Acquisition automation, transfer tools and serving libraries declare the same media item under one contract key."
+   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
   },
   {
    "node": "rom-manager",
@@ -3308,7 +3796,7 @@ the coverage test re-validates.
    "via": "the retro collection is organized by its own metadata rules",
    "join_state": "MISSING",
    "join_ref": "gap:media-library-link",
-   "join_evidence": "Acquisition automation, transfer tools and serving libraries declare the same media item under one contract key."
+   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
   },
   {
    "node": "audio-transcriber",
@@ -3404,7 +3892,7 @@ the coverage test re-validates.
    "via": "the family photos that belong to the same events are assets of the photo library",
    "join_state": "MISSING",
    "join_ref": "gap:media-library-link",
-   "join_evidence": "Acquisition automation, transfer tools and serving libraries declare the same media item under one contract key."
+   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
   },
   {
    "node": "nextcloud-agent",
@@ -3412,7 +3900,7 @@ the coverage test re-validates.
    "via": "the shared files behind the library live in the file hub",
    "join_state": "MISSING",
    "join_ref": "gap:media-library-link",
-   "join_evidence": "Acquisition automation, transfer tools and serving libraries declare the same media item under one contract key."
+   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
   }
  ],
  "hop_count": 21,
@@ -3443,13 +3931,42 @@ the coverage test re-validates.
  ],
  "missing": [
   "media-library-link"
- ]
+ ],
+ "domains": [
+  "media",
+  "home-and-family"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q13",
+  "question": "Which classes on the media-library chain lack a join on main?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "class"
+  },
+  "expected": [
+   "MediaLibrary",
+   "MediaItem",
+   "Library",
+   "MediaItem",
+   "MediaItem",
+   "MediaItem",
+   "ImmichAsset",
+   "File"
+  ]
+ }
 }
 ```
 
 ## UC-Q14 — The home network misbehaves: find it, fix it, keep it fixed
 
-**Role:** home IT operator · **Hops:** 16
+**Role:** home IT operator · **Domains:** home-and-family, security, engineering · **Hops:** 16
 
 > The home network is slow and something keeps waking the machines. Which devices, DNS rules and services are involved, what is safe to change, and how do we keep it fixed?
 
@@ -3496,6 +4013,12 @@ the coverage test re-validates.
 - `network-edge-link` → proposed SCION-NETWORK-EDGE-R001 (SCION-scion-sdk): network edge link
 - `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
 
+### Competency question (executable form)
+
+> Which nodes does the home-network walk mark MISSING, and what do they gate?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 9 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
 ```json
 {
  "id": "UC-Q14",
@@ -3510,7 +4033,7 @@ the coverage test re-validates.
    "via": "the motion detections are FrigateEvents with their clips",
    "join_state": "MISSING",
    "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key."
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
   },
   {
    "node": "home-assistant-agent",
@@ -3518,7 +4041,7 @@ the coverage test re-validates.
    "via": "the device state and sensor readings are the home's own observations",
    "join_state": "MISSING",
    "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key."
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
   },
   {
    "node": "adguard-home-agent",
@@ -3526,7 +4049,7 @@ the coverage test re-validates.
    "via": "the blocking and rewrite rules are the AdGuardRewrite entries",
    "join_state": "MISSING",
    "join_ref": "gap:network-edge-link",
-   "join_evidence": "DNS zones and records, reverse-proxy routes, tunnels and edge operations declare the services and hostnames they expose under one contract key."
+   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
   },
   {
    "node": "technitium-dns-mcp",
@@ -3542,7 +4065,7 @@ the coverage test re-validates.
    "via": "the local services are behind the reverse proxy routes",
    "join_state": "MISSING",
    "join_ref": "gap:network-edge-link",
-   "join_evidence": "DNS zones and records, reverse-proxy routes, tunnels and edge operations declare the services and hostnames they expose under one contract key."
+   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
   },
   {
    "node": "cloudflare-mcp",
@@ -3550,7 +4073,7 @@ the coverage test re-validates.
    "via": "the edge and the public DNS are the cloudflare operations",
    "join_state": "MISSING",
    "join_ref": "gap:network-edge-link",
-   "join_evidence": "DNS zones and records, reverse-proxy routes, tunnels and edge operations declare the services and hostnames they expose under one contract key."
+   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
   },
   {
    "node": "fan-manager",
@@ -3558,7 +4081,7 @@ the coverage test re-validates.
    "via": "the thermals and the fans of the boxes are the hardware state",
    "join_state": "MISSING",
    "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key."
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
   },
   {
    "node": "systems-manager",
@@ -3566,7 +4089,7 @@ the coverage test re-validates.
    "via": "the packages and services that wake at night are the system state",
    "join_state": "MISSING",
    "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key."
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
   },
   {
    "node": "tunnel-manager",
@@ -3574,7 +4097,7 @@ the coverage test re-validates.
    "via": "the remote-access tunnels are the way in from outside",
    "join_state": "MISSING",
    "join_ref": "gap:network-edge-link",
-   "join_evidence": "DNS zones and records, reverse-proxy routes, tunnels and edge operations declare the services and hostnames they expose under one contract key."
+   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
   },
   {
    "node": "grafana-mcp",
@@ -3582,7 +4105,7 @@ the coverage test re-validates.
    "via": "the panels show the traffic and the wakes over time",
    "join_state": "MISSING",
    "join_ref": "gap:service-slo-link",
-   "join_evidence": "A service declares its monitors, SLO targets and dashboards under one contract key, so an impact question walks service to monitor to dashboard."
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
   },
   {
    "node": "uptime-kuma-agent",
@@ -3663,13 +4186,44 @@ the coverage test re-validates.
   "workload-inventory-link",
   "network-edge-link",
   "service-slo-link"
- ]
+ ],
+ "domains": [
+  "home-and-family",
+  "security",
+  "engineering"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q14",
+  "question": "Which nodes does the home-network walk mark MISSING, and what do they gate?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "node"
+  },
+  "expected": [
+   "frigate-mcp",
+   "home-assistant-agent",
+   "adguard-home-agent",
+   "caddy-mcp",
+   "cloudflare-mcp",
+   "fan-manager",
+   "systems-manager",
+   "tunnel-manager",
+   "grafana-mcp"
+  ]
+ }
 }
 ```
 
 ## UC-Q15 — The contract wall: what do these statutes and filings obligate us to
 
-**Role:** compliance officer · **Hops:** 14
+**Role:** compliance officer · **Domains:** enterprise-architecture-privacy, finance · **Hops:** 14
 
 > The regulator filed new guidance and our contract wall changed. What do these statutes, filings and contracts obligate us to, by when, and who owns each obligation?
 
@@ -3715,6 +4269,12 @@ the coverage test re-validates.
 - `customer-commitment-link` → proposed SCION-CUSTOMER-COMMITMENT-R001 (SCION-scion-sdk): commitment-to-service link
 - `process-instance-link` → proposed SCION-PROCESS-INSTANCE-R001 (SCION-scion-sdk): process-to-instance link
 
+### Competency question (executable form)
+
+> Which joins are missing for the contract wall to reach its controls, evidence and deadlines?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `join_ref`. Expected: 5 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
 ```json
 {
  "id": "UC-Q15",
@@ -3729,7 +4289,7 @@ the coverage test re-validates.
    "via": "the statutes and guidance are the legal reference set",
    "join_state": "MISSING",
    "join_ref": "gap:control-evidence-link",
-   "join_evidence": "A control, assessment or compliance issue links the assets, identities and incidents its evidence covers under one contract key."
+   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
   },
   {
    "node": "legal-peripherals-mcp",
@@ -3769,7 +4329,7 @@ the coverage test re-validates.
    "via": "the privacy side of the same filings is the ComplianceIssue set with its assessments",
    "join_state": "MISSING",
    "join_ref": "gap:control-evidence-link",
-   "join_evidence": "A control, assessment or compliance issue links the assets, identities and incidents its evidence covers under one contract key."
+   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
   },
   {
    "node": "ciso-assistant-api",
@@ -3777,7 +4337,7 @@ the coverage test re-validates.
    "via": "the security controls that answer the obligations are the Control records",
    "join_state": "MISSING",
    "join_ref": "gap:control-evidence-link",
-   "join_evidence": "A control, assessment or compliance issue links the assets, identities and incidents its evidence covers under one contract key."
+   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
   },
   {
    "node": "nextcloud-agent",
@@ -3785,7 +4345,7 @@ the coverage test re-validates.
    "via": "the negotiation drafts and versions are the file hub's files",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "microsoft-agent",
@@ -3793,7 +4353,7 @@ the coverage test re-validates.
    "via": "the filing deadlines are on the counsel calendar",
    "join_state": "MISSING",
    "join_ref": "gap:process-instance-link",
-   "join_evidence": "A process model links its running instances, the calendar load behind them and the application fact sheets they depend on under one contract key."
+   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
   },
   {
    "node": "medulla-shacl",
@@ -3870,13 +4430,39 @@ the coverage test re-validates.
   "control-evidence-link",
   "customer-commitment-link",
   "process-instance-link"
- ]
+ ],
+ "domains": [
+  "enterprise-architecture-privacy",
+  "finance"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q15",
+  "question": "Which joins are missing for the contract wall to reach its controls, evidence and deadlines?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "join_ref"
+  },
+  "expected": [
+   "gap:control-evidence-link",
+   "gap:control-evidence-link",
+   "gap:control-evidence-link",
+   "gap:customer-commitment-link",
+   "gap:process-instance-link"
+  ]
+ }
 }
 ```
 
 ## UC-Q16 — Write the family history from what survives
 
-**Role:** family historian · **Hops:** 15
+**Role:** family historian · **Domains:** home-and-family, science-research, media, identity · **Hops:** 15
 
 > Write the family history from what survives: the tree, the photos, the letters, the recorded voices and the archived web pages. Which claims are sourced, and what is missing?
 
@@ -3921,6 +4507,12 @@ the coverage test re-validates.
 - `source-citation-link` → proposed SCION-SOURCE-CITATION-R001 (SCION-scion-sdk): citation-to-capture link
 - `identity-alias-links` → proposed SCION-IDENTITY-LINKS-R001 (SCION-scion-sdk): identity alias emission
 
+### Competency question (executable form)
+
+> Which classes on the family-history chain lack a join on main?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `class`. Expected: 6 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
 ```json
 {
  "id": "UC-Q16",
@@ -3935,7 +4527,7 @@ the coverage test re-validates.
    "via": "the tree is the spine: Persons, Families, Events and Places with their Source citations",
    "join_state": "MISSING",
    "join_ref": "gap:source-citation-link",
-   "join_evidence": "A source citation links the archived capture, the search result or the transcript it rests on under one contract key."
+   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
   },
   {
    "node": "immich-api",
@@ -3943,7 +4535,7 @@ the coverage test re-validates.
    "via": "the family photos are assets tagged with the people they show",
    "join_state": "MISSING",
    "join_ref": "gap:identity-alias-links",
-   "join_evidence": "Connectors emit identity alias links (the aliasOf property) for the same person across their surfaces; a tenant that imports the identity-links module gets owl:sameAs merging by OWL reasoning. No connector emits alias links on main today."
+   "join_evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
   },
   {
    "node": "world-reference-mcp",
@@ -3975,7 +4567,7 @@ the coverage test re-validates.
    "via": "the second search surface covers what the first missed",
    "join_state": "MISSING",
    "join_ref": "gap:source-citation-link",
-   "join_evidence": "A source citation links the archived capture, the search result or the transcript it rests on under one contract key."
+   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
   },
   {
    "node": "pulselink-mcp",
@@ -3983,7 +4575,7 @@ the coverage test re-validates.
    "via": "the open-web and social research source covers the living memory",
    "join_state": "MISSING",
    "join_ref": "gap:source-citation-link",
-   "join_evidence": "A source citation links the archived capture, the search result or the transcript it rests on under one contract key."
+   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
   },
   {
    "node": "webarchiver",
@@ -3991,7 +4583,7 @@ the coverage test re-validates.
    "via": "the fragile pages are captured with screenshots and link lists",
    "join_state": "MISSING",
    "join_ref": "gap:source-citation-link",
-   "join_evidence": "A source citation links the archived capture, the search result or the transcript it rests on under one contract key."
+   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
   },
   {
    "node": "archivebox-api",
@@ -3999,7 +4591,7 @@ the coverage test re-validates.
    "via": "the durable captures are the archive snapshots",
    "join_state": "MISSING",
    "join_ref": "gap:source-citation-link",
-   "join_evidence": "A source citation links the archived capture, the search result or the transcript it rests on under one contract key."
+   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
   },
   {
    "node": "freshrss-agent",
@@ -4079,13 +4671,42 @@ the coverage test re-validates.
  "missing": [
   "source-citation-link",
   "identity-alias-links"
- ]
+ ],
+ "domains": [
+  "home-and-family",
+  "science-research",
+  "media",
+  "identity"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q16",
+  "question": "Which classes on the family-history chain lack a join on main?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "class"
+  },
+  "expected": [
+   "Person",
+   "ImmichAsset",
+   "SearchResult",
+   "SearchResult",
+   "WebPageScreenshot",
+   "WebSnapshot"
+  ]
+ }
 }
 ```
 
 ## UC-Q17 — Run the household: meals, money and the week
 
-**Role:** parent · **Hops:** 14
+**Role:** parent · **Domains:** home-and-family, finance · **Hops:** 14
 
 > Plan the week: meals for everyone's diet, the grocery budget, the school runs and the family calendar. What does it cost, and what can we cut?
 
@@ -4131,6 +4752,12 @@ the coverage test re-validates.
 - `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
 - `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
 
+### Competency question (executable form)
+
+> Which nodes does the household-week walk mark MISSING, and what do they gate?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 6 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
 ```json
 {
  "id": "UC-Q17",
@@ -4145,7 +4772,7 @@ the coverage test re-validates.
    "via": "the week's meals are a MealPlan of Recipes with Ingredients and a ShoppingList",
    "join_state": "MISSING",
    "join_ref": "gap:meal-nutrition-link",
-   "join_evidence": "A recipe meal plan links the nutrient requirements it satisfies through the nutrition vocabulary's property chain; the recipe connector declares no core mapping today."
+   "join_evidence": "The recipe connector declares no core mapping yet, so no contract key links a recipe meal plan to the nutrient requirements it satisfies; UC-Q7 and UC-Q17 need the meal-to-nutrient walk."
   },
   {
    "node": "wger-agent",
@@ -4153,7 +4780,7 @@ the coverage test re-validates.
    "via": "the nutrient summaries and the training load set the diet limits",
    "join_state": "MISSING",
    "join_ref": "gap:meal-nutrition-link",
-   "join_evidence": "A recipe meal plan links the nutrient requirements it satisfies through the nutrition vocabulary's property chain; the recipe connector declares no core mapping today."
+   "join_evidence": "The recipe connector declares no core mapping yet, so no contract key links a recipe meal plan to the nutrient requirements it satisfies; UC-Q7 and UC-Q17 need the meal-to-nutrient walk."
   },
   {
    "node": "firefly-iii-mcp",
@@ -4185,7 +4812,7 @@ the coverage test re-validates.
    "via": "the family calendar holds the school runs and the activities",
    "join_state": "MISSING",
    "join_ref": "gap:process-instance-link",
-   "join_evidence": "A process model links its running instances, the calendar load behind them and the application fact sheets they depend on under one contract key."
+   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
   },
   {
    "node": "microsoft-agent",
@@ -4193,7 +4820,7 @@ the coverage test re-validates.
    "via": "the work calendars that collide with the school runs are the Microsoft calendars",
    "join_state": "MISSING",
    "join_ref": "gap:process-instance-link",
-   "join_evidence": "A process model links its running instances, the calendar load behind them and the application fact sheets they depend on under one contract key."
+   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
   },
   {
    "node": "home-assistant-agent",
@@ -4201,7 +4828,7 @@ the coverage test re-validates.
    "via": "the home events (the freezer alarm, the filter change) are the household's own events",
    "join_state": "MISSING",
    "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key."
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
   },
   {
    "node": "weather-observations-mcp",
@@ -4225,7 +4852,7 @@ the coverage test re-validates.
    "via": "the family newsletter and the group orders run on the lists",
    "join_state": "MISSING",
    "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "An incident or change record links the notification channels and the outreach surfaces that carry its timeline under one contract key."
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
   },
   {
    "node": "postiz-agent",
@@ -4283,13 +4910,40 @@ the coverage test re-validates.
   "process-instance-link",
   "workload-inventory-link",
   "incident-timeline-link"
- ]
+ ],
+ "domains": [
+  "home-and-family",
+  "finance"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q17",
+  "question": "Which nodes does the household-week walk mark MISSING, and what do they gate?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "node"
+  },
+  "expected": [
+   "mealie-mcp",
+   "wger-agent",
+   "nextcloud-agent",
+   "microsoft-agent",
+   "home-assistant-agent",
+   "listmonk-api"
+  ]
+ }
 }
 ```
 
 ## UC-Q18 — Capital allocation under uncertainty
 
-**Role:** CFO · **Hops:** 22
+**Role:** CFO · **Domains:** finance, quantum · **Hops:** 22
 
 > Where does the next quarter of capital go — markets, projects or paydown? Rank the options under rate, price and demand uncertainty, and seal what we decided and why.
 
@@ -4343,6 +4997,12 @@ the coverage test re-validates.
 - `customer-commitment-link` → proposed SCION-CUSTOMER-COMMITMENT-R001 (SCION-scion-sdk): commitment-to-service link
 - `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
 
+### Competency question (executable form)
+
+> Which joins are missing for the capital allocation to seal its decision?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `join_ref`. Expected: 4 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
 ```json
 {
  "id": "UC-Q18",
@@ -4365,7 +5025,7 @@ the coverage test re-validates.
    "via": "the rate and macro vintages are the panel with its point-in-time series",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "firefly-iii-mcp",
@@ -4389,7 +5049,7 @@ the coverage test re-validates.
    "via": "the demand side: the pipeline opportunities behind the project cases",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "twenty-mcp",
@@ -4397,7 +5057,7 @@ the coverage test re-validates.
    "via": "the second CRM's stage view confirms the same pipeline",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "clarity-api",
@@ -4405,7 +5065,7 @@ the coverage test re-validates.
    "via": "the product usage sessions back the demand signals",
    "join_state": "MISSING",
    "join_ref": "gap:service-slo-link",
-   "join_evidence": "A service declares its monitors, SLO targets and dashboards under one contract key, so an impact question walks service to monitor to dashboard."
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
   },
   {
    "node": "medulla-finance",
@@ -4562,13 +5222,38 @@ the coverage test re-validates.
  "missing": [
   "customer-commitment-link",
   "service-slo-link"
- ]
+ ],
+ "domains": [
+  "finance",
+  "quantum"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q18",
+  "question": "Which joins are missing for the capital allocation to seal its decision?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "join_ref"
+  },
+  "expected": [
+   "gap:customer-commitment-link",
+   "gap:customer-commitment-link",
+   "gap:customer-commitment-link",
+   "gap:service-slo-link"
+  ]
+ }
 }
 ```
 
 ## UC-Q19 — The process is leaking: mine where the work really goes
 
-**Role:** operations analyst · **Hops:** 22
+**Role:** operations analyst · **Domains:** data-platforms, engineering · **Hops:** 22
 
 > Our service and change processes keep missing their targets. Mine the event logs: where does the work really go, which steps deviate, and what do we change first?
 
@@ -4620,6 +5305,12 @@ the coverage test re-validates.
 - `code-data-link` → proposed SCION-CODE-DATA-R001 (SCION-scion-sdk): code-to-data link
 - `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
 - `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+
+### Competency question (executable form)
+
+> Which classes on the process-mining chain lack a join on main?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `class`. Expected: 4 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -4675,7 +5366,7 @@ the coverage test re-validates.
    "via": "the tool databases hold the audit tables the mining reads",
    "join_state": "MISSING",
    "join_ref": "gap:code-data-link",
-   "join_evidence": "An indexed code entity links the database tables, topics and document collections it reads and writes under one contract key, extending the repository bridge to data."
+   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
   },
   {
    "node": "langfuse-agent",
@@ -4683,7 +5374,7 @@ the coverage test re-validates.
    "via": "the agent-side runs are the observations with their scores",
    "join_state": "MISSING",
    "join_ref": "gap:service-slo-link",
-   "join_evidence": "A service declares its monitors, SLO targets and dashboards under one contract key, so an impact question walks service to monitor to dashboard."
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
   },
   {
    "node": "data-science-mcp",
@@ -4699,7 +5390,7 @@ the coverage test re-validates.
    "via": "the process KPIs are the panels the changes must move",
    "join_state": "MISSING",
    "join_ref": "gap:service-slo-link",
-   "join_evidence": "A service declares its monitors, SLO targets and dashboards under one contract key, so an impact question walks service to monitor to dashboard."
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
   },
   {
    "node": "erpnext-agent",
@@ -4787,7 +5478,7 @@ the coverage test re-validates.
    "via": "the findings go to the process owners' channels",
    "join_state": "MISSING",
    "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "An incident or change record links the notification channels and the outreach surfaces that carry its timeline under one contract key."
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
   },
   {
    "node": "uptime-kuma-agent",
@@ -4836,13 +5527,38 @@ the coverage test re-validates.
   "code-data-link",
   "service-slo-link",
   "incident-timeline-link"
- ]
+ ],
+ "domains": [
+  "data-platforms",
+  "engineering"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q19",
+  "question": "Which classes on the process-mining chain lack a join on main?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "class"
+  },
+  "expected": [
+   "DatabaseTable",
+   "Observation",
+   "Panel",
+   "Channel"
+  ]
+ }
 }
 ```
 
 ## UC-Q20 — One change, every consequence: ship it or revert it
 
-**Role:** platform architect · **Hops:** 32
+**Role:** platform architect · **Domains:** engineering, enterprise-architecture-privacy · **Hops:** 32
 
 > A platform change touched the build, the deploy path and a governing specification. Walk it from the commit to the sealed verdict: ship, stage or revert — and prove the specs, the proofs and the post-deploy state agree.
 
@@ -4910,6 +5626,12 @@ the coverage test re-validates.
 - `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
 - `customer-commitment-link` → proposed SCION-CUSTOMER-COMMITMENT-R001 (SCION-scion-sdk): commitment-to-service link
 
+### Competency question (executable form)
+
+> Which nodes does the ship-or-revert walk mark MISSING, and what do they gate?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 7 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
 ```json
 {
  "id": "UC-Q20",
@@ -4956,7 +5678,7 @@ the coverage test re-validates.
    "via": "the analysis gate reports its alerts on the changed files",
    "join_state": "MISSING",
    "join_ref": "gap:secret-repo-reference",
-   "join_evidence": "One contract key links a code repository to the secret-store entry that holds its deploy credentials and to the scan findings raised on it, so a leak query walks repository to secret to scan in one graph."
+   "join_evidence": "No contract key links a repository to its secret-store entry or its scan findings; UC-Q1, UC-Q2 and UC-Q20 need the leak query to walk repository to secret to scan."
   },
   {
    "node": "medulla-repository-index",
@@ -5012,7 +5734,7 @@ the coverage test re-validates.
    "via": "the affected application's fact sheet carries its dependencies",
    "join_state": "MISSING",
    "join_ref": "gap:process-instance-link",
-   "join_evidence": "A process model links its running instances, the calendar load behind them and the application fact sheets they depend on under one contract key."
+   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
   },
   {
    "node": "egeria-mcp",
@@ -5036,7 +5758,7 @@ the coverage test re-validates.
    "via": "the runbook and the decision record are ConfluencePages",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "servicenow-api",
@@ -5052,7 +5774,7 @@ the coverage test re-validates.
    "via": "the timeline is posted to the response channels",
    "join_state": "MISSING",
    "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "An incident or change record links the notification channels and the outreach surfaces that carry its timeline under one contract key."
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
   },
   {
    "node": "uptime-kuma-agent",
@@ -5068,7 +5790,7 @@ the coverage test re-validates.
    "via": "the platform metrics panels show the deploy effect",
    "join_state": "MISSING",
    "join_ref": "gap:service-slo-link",
-   "join_evidence": "A service declares its monitors, SLO targets and dashboards under one contract key, so an impact question walks service to monitor to dashboard."
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
   },
   {
    "node": "langfuse-agent",
@@ -5076,7 +5798,7 @@ the coverage test re-validates.
    "via": "the agent-run behaviour on the new version is the observation set",
    "join_state": "MISSING",
    "join_ref": "gap:service-slo-link",
-   "join_evidence": "A service declares its monitors, SLO targets and dashboards under one contract key, so an impact question walks service to monitor to dashboard."
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
   },
   {
    "node": "salesforce-agent",
@@ -5084,7 +5806,7 @@ the coverage test re-validates.
    "via": "the customer contracts at risk are the Contract records",
    "join_state": "MISSING",
    "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "A contract, SLA or opportunity links the services and changes that can breach it under one contract key."
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
   },
   {
    "node": "medulla-document",
@@ -5216,6 +5938,3219 @@ the coverage test re-validates.
   "incident-timeline-link",
   "service-slo-link",
   "customer-commitment-link"
- ]
+ ],
+ "domains": [
+  "engineering",
+  "enterprise-architecture-privacy"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q20",
+  "question": "Which nodes does the ship-or-revert walk mark MISSING, and what do they gate?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "node"
+  },
+  "expected": [
+   "lgtm-mcp",
+   "leanix-agent",
+   "atlassian-agent",
+   "mattermost-mcp",
+   "grafana-mcp",
+   "langfuse-agent",
+   "salesforce-agent"
+  ]
+ }
+}
+```
+
+## UC-Q21 — An executive leaves today: offboard without breaking anything
+
+**Role:** IT and compliance lead · **Domains:** identity, security, enterprise-architecture-privacy · **Hops:** 22
+
+> An executive is leaving today. Which accounts, tokens, vault items, files, contracts and controls are still keyed to that person, what does the offboarding policy require, and close it without breaking a running service.
+
+### Hop chain
+
+| # | Node | Class | What this hop contributes | Join |
+|---|---|---|---|---|
+| 1 | `microsoft-agent` | User | the departing executive's directory account; M365 is the employment system of record | MISSING · gap:identity-alias-links |
+| 2 | `keycloak-agent` | User | the same executive is a User of the IdP realm that mints their sessions | EXISTS · J040 |
+| 3 | `okta-agent` | User | the federated IdP carries the same population; their sessions and factors are governed by Policy | EXISTS · J027 |
+| 4 | `vaultwarden-mcp` | VaultwardenLoginItem | the personal vault logins keyed to them | EXISTS · J017 |
+| 5 | `openbao-mcp` | Credential | the service credentials they administered in the secret store | EXISTS · J052 |
+| 6 | `github-agent` | Person | their code authorship and the deploy tokens keyed to them | MISSING · gap:identity-alias-links |
+| 7 | `dockerhub-api` | AccessToken | the registry tokens they hold publish container images | EXISTS · J017 |
+| 8 | `container-manager-mcp` | Deployment | the workloads their tokens push run as Deployments | MISSING · gap:workload-identity-link |
+| 9 | `portainer-agent` | Container | the platform inventory shows the same Containers on their Endpoints | MISSING · gap:workload-inventory-link |
+| 10 | `tunnel-manager` | SshKey | the SSH keys and tunnels they opened remain | EXISTS · J049 |
+| 11 | `nextcloud-agent` | FileVersion | the files and versions they own or shared | EXISTS · J023 |
+| 12 | `onetrust-api` | DataSubjectRequest | the data-subject requests and consents that name them | EXISTS · J062 |
+| 13 | `ciso-assistant-api` | Control | the offboarding controls — access review, token rotation, handover — are Framework Controls | MISSING · gap:control-evidence-link |
+| 14 | `legal-peripherals-mcp` | Obligation | the obligations that survive departure: NDA, IP assignment, handover | EXISTS · J021 |
+| 15 | `servicenow-api` | KnowledgeArticle | the handover knowledge articles they authored | EXISTS · J021 |
+| 16 | `mattermost-mcp` | Channel | the offboarding timeline posts to the response Channel of the Team | MISSING · gap:incident-timeline-link |
+| 17 | `medulla-owl-reasoner` | ClassAssertion | the departure closure (person to accounts to tokens to workloads to data) is a transitive access chain | EXISTS · engine grounding |
+| 18 | `medulla-shacl` | NodeShape | every account carries an owner, a rotation and a revocation or the shape rejects the state | EXISTS · engine grounding |
+| 19 | `medulla-prover` | Claim | the rotation order never leaves a running service without a valid credential: the prover checks the claim | EXISTS · engine grounding |
+| 20 | `medulla-decision-policy` | HardConstraint | the offboarding policy's hard constraints: no orphaned credentials, no shared logins left behind | EXISTS · engine grounding |
+| 21 | `medulla-decision-outcomes` | Outcome | the offboarding verdict and what was revoked are sealed as decision outcomes | EXISTS · engine grounding |
+| 22 | `medulla-document` | Document | the offboarding packet and the handover record are documents with spans | EXISTS · J071 |
+
+### Checks
+
+- **OWL** — the departure closure is materialized through the identity and access vocabulary (identity-v1)
+- **SHACL** — every account has an owner, a rotation and a revocation; the commit-path guard rejects a violating state
+- **Lean** — the rotation order provably never leaves a running service without a valid credential (medulla-prover claim through the lean-mcp transport)
+
+### Actions (each with its approval step)
+
+1. rotate the tokens and revoke the vault copies — *approval:* the security lead approves each rotation; the vault owner is notified
+2. revoke sessions and factor challenges in both IdPs — *approval:* the identity owner approves; the service owner co-signs
+3. close the directory account and hand over the files and knowledge articles — *approval:* the IT lead approves the closure; the department head accepts the handover
+4. file the offboarding verdict and post the timeline — *approval:* the compliance officer accepts the control verdicts
+
+### Agent graph
+
+1. identity agent walks the directory account through both IdPs and assembles the reachability query
+2. secret agent proposes the rotation order and stages the secret-store writes (human approval gate)
+3. platform agent rolls the affected workloads and closes the tunnels (human approval gate)
+4. compliance agent files the obligations, the control verdicts and the timeline (human approval gate)
+
+### Missing joins this question exposes
+
+- `identity-alias-links` → proposed SCION-IDENTITY-LINKS-R001 (SCION-scion-sdk): identity alias emission
+- `workload-identity-link` → proposed SCION-WORKLOAD-IDENTITY-R001 (SCION-scion-sdk): identity-to-workload link
+- `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
+- `control-evidence-link` → proposed SCION-CONTROL-EVIDENCE-R001 (SCION-scion-sdk): control-to-evidence link
+- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+
+### Competency question (executable form)
+
+> Which joins are missing along the offboarding chain from the directory account to the sealed verdict?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `join_ref`. Expected: 6 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
+```json
+{
+ "id": "UC-Q21",
+ "title": "An executive leaves today: offboard without breaking anything",
+ "role": "IT and compliance lead",
+ "showcase": null,
+ "question": "An executive is leaving today. Which accounts, tokens, vault items, files, contracts and controls are still keyed to that person, what does the offboarding policy require, and close it without breaking a running service.",
+ "hops": [
+  {
+   "node": "microsoft-agent",
+   "class": "User",
+   "via": "the departing executive's directory account; M365 is the employment system of record",
+   "join_state": "MISSING",
+   "join_ref": "gap:identity-alias-links",
+   "join_evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
+  },
+  {
+   "node": "keycloak-agent",
+   "class": "User",
+   "via": "the same executive is a User of the IdP realm that mints their sessions",
+   "join_state": "EXISTS",
+   "join_ref": "J040",
+   "join_evidence": "connector ontology packs subClassOf core:Person (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "okta-agent",
+   "class": "User",
+   "via": "the federated IdP carries the same population; their sessions and factors are governed by Policy",
+   "join_state": "EXISTS",
+   "join_ref": "J027",
+   "join_evidence": "connector ontology packs subClassOf core:IdentityUser (identity-v1); mapping exists on main"
+  },
+  {
+   "node": "vaultwarden-mcp",
+   "class": "VaultwardenLoginItem",
+   "via": "the personal vault logins keyed to them",
+   "join_state": "EXISTS",
+   "join_ref": "J017",
+   "join_evidence": "connector ontology packs subClassOf core:Credential (hr-v1); mapping exists on main"
+  },
+  {
+   "node": "openbao-mcp",
+   "class": "Credential",
+   "via": "the service credentials they administered in the secret store",
+   "join_state": "EXISTS",
+   "join_ref": "J052",
+   "join_evidence": "connector ontology packs subClassOf core:Server (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "github-agent",
+   "class": "Person",
+   "via": "their code authorship and the deploy tokens keyed to them",
+   "join_state": "MISSING",
+   "join_ref": "gap:identity-alias-links",
+   "join_evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
+  },
+  {
+   "node": "dockerhub-api",
+   "class": "AccessToken",
+   "via": "the registry tokens they hold publish container images",
+   "join_state": "EXISTS",
+   "join_ref": "J017",
+   "join_evidence": "connector ontology packs subClassOf core:Credential (hr-v1); mapping exists on main"
+  },
+  {
+   "node": "container-manager-mcp",
+   "class": "Deployment",
+   "via": "the workloads their tokens push run as Deployments",
+   "join_state": "MISSING",
+   "join_ref": "gap:workload-identity-link",
+   "join_evidence": "No contract key links an identity-provider application to the workloads it protects; UC-Q1 and UC-Q4 need the access question to walk identity to workload."
+  },
+  {
+   "node": "portainer-agent",
+   "class": "Container",
+   "via": "the platform inventory shows the same Containers on their Endpoints",
+   "join_state": "MISSING",
+   "join_ref": "gap:workload-inventory-link",
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+  },
+  {
+   "node": "tunnel-manager",
+   "class": "SshKey",
+   "via": "the SSH keys and tunnels they opened remain",
+   "join_state": "EXISTS",
+   "join_ref": "J049",
+   "join_evidence": "connector ontology packs subClassOf core:Resource (software-v1); mapping exists on main"
+  },
+  {
+   "node": "nextcloud-agent",
+   "class": "FileVersion",
+   "via": "the files and versions they own or shared",
+   "join_state": "EXISTS",
+   "join_ref": "J023",
+   "join_evidence": "connector ontology packs subClassOf core:File (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "onetrust-api",
+   "class": "DataSubjectRequest",
+   "via": "the data-subject requests and consents that name them",
+   "join_state": "EXISTS",
+   "join_ref": "J062",
+   "join_evidence": "connector ontology packs subClassOf core:Task (service_operations-v1); mapping exists on main"
+  },
+  {
+   "node": "ciso-assistant-api",
+   "class": "Control",
+   "via": "the offboarding controls \u2014 access review, token rotation, handover \u2014 are Framework Controls",
+   "join_state": "MISSING",
+   "join_ref": "gap:control-evidence-link",
+   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
+  },
+  {
+   "node": "legal-peripherals-mcp",
+   "class": "Obligation",
+   "via": "the obligations that survive departure: NDA, IP assignment, handover",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "servicenow-api",
+   "class": "KnowledgeArticle",
+   "via": "the handover knowledge articles they authored",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "mattermost-mcp",
+   "class": "Channel",
+   "via": "the offboarding timeline posts to the response Channel of the Team",
+   "join_state": "MISSING",
+   "join_ref": "gap:incident-timeline-link",
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+  },
+  {
+   "node": "medulla-owl-reasoner",
+   "class": "ClassAssertion",
+   "via": "the departure closure (person to accounts to tokens to workloads to data) is a transitive access chain",
+   "join_state": "EXISTS",
+   "join_ref": "the core mappings on main: identity-v1 and the access vocabulary",
+   "join_evidence": "the core mappings on main: identity-v1 and the access vocabulary"
+  },
+  {
+   "node": "medulla-shacl",
+   "class": "NodeShape",
+   "via": "every account carries an owner, a rotation and a revocation or the shape rejects the state",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-shacl: Method::ShaclValidate and the commit-write guard (docs/capabilities.md)",
+   "join_evidence": "crates/medulla-shacl: Method::ShaclValidate and the commit-write guard (docs/capabilities.md)"
+  },
+  {
+   "node": "medulla-prover",
+   "class": "Claim",
+   "via": "the rotation order never leaves a running service without a valid credential: the prover checks the claim",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-prover: Method::JustifyClaim with the lean-mcp client adapter (specs/lean-justification-engine)",
+   "join_evidence": "crates/medulla-prover: Method::JustifyClaim with the lean-mcp client adapter (specs/lean-justification-engine)"
+  },
+  {
+   "node": "medulla-decision-policy",
+   "class": "HardConstraint",
+   "via": "the offboarding policy's hard constraints: no orphaned credentials, no shared logins left behind",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)",
+   "join_evidence": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)"
+  },
+  {
+   "node": "medulla-decision-outcomes",
+   "class": "Outcome",
+   "via": "the offboarding verdict and what was revoked are sealed as decision outcomes",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-outcome-types: outcomes, guards and trust marks (specs/decision-engine)",
+   "join_evidence": "crates/medulla-decision-outcome-types: outcomes, guards and trust marks (specs/decision-engine)"
+  },
+  {
+   "node": "medulla-document",
+   "class": "Document",
+   "via": "the offboarding packet and the handover record are documents with spans",
+   "join_state": "EXISTS",
+   "join_ref": "J071",
+   "join_evidence": "capability classes and connector superclasses both name core:Document on main"
+  }
+ ],
+ "hop_count": 22,
+ "checks": [
+  {
+   "layer": "OWL",
+   "what": "the departure closure is materialized through the identity and access vocabulary (identity-v1)"
+  },
+  {
+   "layer": "SHACL",
+   "what": "every account has an owner, a rotation and a revocation; the commit-path guard rejects a violating state"
+  },
+  {
+   "layer": "Lean",
+   "what": "the rotation order provably never leaves a running service without a valid credential (medulla-prover claim through the lean-mcp transport)"
+  }
+ ],
+ "actions": [
+  {
+   "action": "rotate the tokens and revoke the vault copies",
+   "approval": "the security lead approves each rotation; the vault owner is notified"
+  },
+  {
+   "action": "revoke sessions and factor challenges in both IdPs",
+   "approval": "the identity owner approves; the service owner co-signs"
+  },
+  {
+   "action": "close the directory account and hand over the files and knowledge articles",
+   "approval": "the IT lead approves the closure; the department head accepts the handover"
+  },
+  {
+   "action": "file the offboarding verdict and post the timeline",
+   "approval": "the compliance officer accepts the control verdicts"
+  }
+ ],
+ "agents": [
+  "identity agent walks the directory account through both IdPs and assembles the reachability query",
+  "secret agent proposes the rotation order and stages the secret-store writes (human approval gate)",
+  "platform agent rolls the affected workloads and closes the tunnels (human approval gate)",
+  "compliance agent files the obligations, the control verdicts and the timeline (human approval gate)"
+ ],
+ "missing": [
+  "identity-alias-links",
+  "workload-identity-link",
+  "workload-inventory-link",
+  "control-evidence-link",
+  "incident-timeline-link"
+ ],
+ "domains": [
+  "identity",
+  "security",
+  "enterprise-architecture-privacy"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q21",
+  "question": "Which joins are missing along the offboarding chain from the directory account to the sealed verdict?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "join_ref"
+  },
+  "expected": [
+   "gap:identity-alias-links",
+   "gap:identity-alias-links",
+   "gap:workload-identity-link",
+   "gap:workload-inventory-link",
+   "gap:control-evidence-link",
+   "gap:incident-timeline-link"
+  ]
+ }
+}
+```
+
+## UC-Q22 — The seedling rig: sense, act, learn, transplant
+
+**Role:** maker and grower · **Domains:** robotics, making-hardware, science-research · **Hops:** 16
+
+> The seedling rig runs itself: lights, misting, heat and a camera over the trays. Design the rig and its controller, grow the seedlings, read the germination data, and decide when each tray transplants.
+
+### Hop chain
+
+| # | Node | Class | What this hop contributes | Join |
+|---|---|---|---|---|
+| 1 | `craft-suite-api` | CadDrawing | the rig frame, the tray holders and the misting manifold are CAD drawings | EXISTS · J068 |
+| 2 | `blender-connector` | Render | the light distribution and the canopy shade are rendered from the scene | EXISTS · J021 |
+| 3 | `home-assistant-agent` | Device | the grow lights, the misting valve and the circulation fans are Devices in the grow Area | MISSING · gap:robot-device-link |
+| 4 | `frigate-mcp` | FrigateDetection | the tray camera's detections mark emergence and leaf stage | EXISTS · J037 |
+| 5 | `world-reference-mcp` | Taxon | the species and cultivars are Taxa with reference terms | EXISTS · engine grounding |
+| 6 | `scholarx` | Paper | the germination and light-spectrum studies are papers | EXISTS · J021 |
+| 7 | `medulla-image` | Image | the tray photos are images; the perceptual hash dedupes the time-lapse | EXISTS · engine grounding |
+| 8 | `medulla-tsdb` | TimeSeries | light, humidity, temperature and EC are time series per tray | EXISTS · engine grounding |
+| 9 | `medulla-video` | Video | the time-lapse of emergence is a video with tracks and keyframes | EXISTS · engine grounding |
+| 10 | `medulla-mining` | AssociationRule | the germination patterns (temperature × humidity × species) are mined as association rules | EXISTS · engine grounding |
+| 11 | `medulla-shacl` | NodeShape | every tray keeps species, substrate, sowing date and light schedule or the shape rejects it | EXISTS · engine grounding |
+| 12 | `medulla-decision-policy` | HardConstraint | the dark hours, the maximum EC and the transplant temperature are hard constraints | EXISTS · engine grounding |
+| 13 | `medulla-decision-rank` | RankedOption | the transplant windows are ranked under light, heat and order deadlines | EXISTS · engine grounding |
+| 14 | `medulla-decision-outcomes` | Outcome | the tray verdicts and what re-ranks them are sealed per review | EXISTS · engine grounding |
+| 15 | `medulla-prover` | Claim | the transplant claim: no tray transplants into a frost window or under the dark limit | EXISTS · engine grounding |
+| 16 | `medulla-document` | Document | the grow log and the seed packet provenance are documents with spans | EXISTS · J071 |
+
+### Checks
+
+- **SHACL** — every tray keeps species, substrate, sowing date and light schedule
+- **Lean** — no tray transplants into a frost window or under the dark limit (prover claim through the lean-mcp transport)
+- **statistical decision** — transplant windows ranked under light, heat and deadline constraints
+
+### Actions (each with its approval step)
+
+1. print and assemble the rig frame and manifold — *approval:* the maker approves the build; the controller firmware is flashed under the toolchain gate
+2. run the grow cycle and watch the trays — *approval:* the grower accepts each light and misting schedule change
+3. schedule the transplant windows — *approval:* the grower approves each transplant; the order deadline is a hard constraint
+
+### Agent graph
+
+1. rig agent assembles the design, the controller firmware and the device inventory
+2. sense agent reads the time-lapse, the detections and the tray time series
+3. decide agent ranks the transplant windows under the hard constraints (human approval gate)
+4. watch agent re-ranks when new germination data lands
+
+### Missing joins this question exposes
+
+- `robot-device-link` → proposed SCION-ROBOT-DEVICE-R001 (SCION-scion-sdk): robot-device link
+- `firmware-toolchain` → proposed CONN-FIRMWRIGHT-R001 (CONN-firmwright-connector): firmware toolchain runs
+
+### Competency question (executable form)
+
+> Can the seedling-rig chain be walked end to end, in order, over the fixture graph?
+
+Run against the fixture graph built from this question's own hop chain: walk contiguous subsequence craft-suite-api → blender-connector → home-assistant-agent → frigate-mcp → world-reference-mcp → scholarx → medulla-image → medulla-tsdb → medulla-video → medulla-mining → medulla-shacl → medulla-decision-policy → medulla-decision-rank → medulla-decision-outcomes → medulla-prover → medulla-document; filter none; collect `class`. Expected: 16 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
+```json
+{
+ "id": "UC-Q22",
+ "title": "The seedling rig: sense, act, learn, transplant",
+ "role": "maker and grower",
+ "showcase": null,
+ "question": "The seedling rig runs itself: lights, misting, heat and a camera over the trays. Design the rig and its controller, grow the seedlings, read the germination data, and decide when each tray transplants.",
+ "hops": [
+  {
+   "node": "craft-suite-api",
+   "class": "CadDrawing",
+   "via": "the rig frame, the tray holders and the misting manifold are CAD drawings",
+   "join_state": "EXISTS",
+   "join_ref": "J068",
+   "join_evidence": "connector ontology packs subClassOf core:WorkflowStep (sdlc_lifecycle-v1); mapping exists on main"
+  },
+  {
+   "node": "blender-connector",
+   "class": "Render",
+   "via": "the light distribution and the canopy shade are rendered from the scene",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "home-assistant-agent",
+   "class": "Device",
+   "via": "the grow lights, the misting valve and the circulation fans are Devices in the grow Area",
+   "join_state": "MISSING",
+   "join_ref": "gap:robot-device-link",
+   "join_evidence": "No contract key links a physical robot or actuator device to its controller, telemetry and missions on main; UC-Q22, UC-Q23 and UC-Q24 need the device-to-controller walk. Per the consolidation rule the data-side rows extend the queued firmwright-connector (controller firmware) and the existing home-automation fleet surface; the link contract itself is shared, so the prefix follows SCION-."
+  },
+  {
+   "node": "frigate-mcp",
+   "class": "FrigateDetection",
+   "via": "the tray camera's detections mark emergence and leaf stage",
+   "join_state": "EXISTS",
+   "join_ref": "J037",
+   "join_evidence": "connector ontology packs subClassOf core:Observation (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "world-reference-mcp",
+   "class": "Taxon",
+   "via": "the species and cultivars are Taxa with reference terms",
+   "join_state": "EXISTS",
+   "join_ref": "the reference streams declare their mappings on main (world-reference-mcp)",
+   "join_evidence": "the reference streams declare their mappings on main (world-reference-mcp)"
+  },
+  {
+   "node": "scholarx",
+   "class": "Paper",
+   "via": "the germination and light-spectrum studies are papers",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "medulla-image",
+   "class": "Image",
+   "via": "the tray photos are images; the perceptual hash dedupes the time-lapse",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-image (docs/capabilities.md)",
+   "join_evidence": "crates/medulla-image (docs/capabilities.md)"
+  },
+  {
+   "node": "medulla-tsdb",
+   "class": "TimeSeries",
+   "via": "light, humidity, temperature and EC are time series per tray",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-tsdb: time_bucket aggregates and ASOF joins (docs/capabilities.md)",
+   "join_evidence": "crates/medulla-tsdb: time_bucket aggregates and ASOF joins (docs/capabilities.md)"
+  },
+  {
+   "node": "medulla-video",
+   "class": "Video",
+   "via": "the time-lapse of emergence is a video with tracks and keyframes",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-video (docs/capabilities.md)",
+   "join_evidence": "crates/medulla-video (docs/capabilities.md)"
+  },
+  {
+   "node": "medulla-mining",
+   "class": "AssociationRule",
+   "via": "the germination patterns (temperature \u00d7 humidity \u00d7 species) are mined as association rules",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-mining: itemsets, rules and deviations (ontology process_intelligence-v1)",
+   "join_evidence": "crates/medulla-mining: itemsets, rules and deviations (ontology process_intelligence-v1)"
+  },
+  {
+   "node": "medulla-shacl",
+   "class": "NodeShape",
+   "via": "every tray keeps species, substrate, sowing date and light schedule or the shape rejects it",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-shacl: shapes and the commit-path guard",
+   "join_evidence": "crates/medulla-shacl: shapes and the commit-path guard"
+  },
+  {
+   "node": "medulla-decision-policy",
+   "class": "HardConstraint",
+   "via": "the dark hours, the maximum EC and the transplant temperature are hard constraints",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)",
+   "join_evidence": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)"
+  },
+  {
+   "node": "medulla-decision-rank",
+   "class": "RankedOption",
+   "via": "the transplant windows are ranked under light, heat and order deadlines",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-rank: Method::Decide",
+   "join_evidence": "crates/medulla-decision-rank: Method::Decide"
+  },
+  {
+   "node": "medulla-decision-outcomes",
+   "class": "Outcome",
+   "via": "the tray verdicts and what re-ranks them are sealed per review",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-outcome-types",
+   "join_evidence": "crates/medulla-decision-outcome-types"
+  },
+  {
+   "node": "medulla-prover",
+   "class": "Claim",
+   "via": "the transplant claim: no tray transplants into a frost window or under the dark limit",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-prover: Method::JustifyClaim",
+   "join_evidence": "crates/medulla-prover: Method::JustifyClaim"
+  },
+  {
+   "node": "medulla-document",
+   "class": "Document",
+   "via": "the grow log and the seed packet provenance are documents with spans",
+   "join_state": "EXISTS",
+   "join_ref": "J071",
+   "join_evidence": "capability classes and connector superclasses both name core:Document on main"
+  }
+ ],
+ "hop_count": 16,
+ "checks": [
+  {
+   "layer": "SHACL",
+   "what": "every tray keeps species, substrate, sowing date and light schedule"
+  },
+  {
+   "layer": "Lean",
+   "what": "no tray transplants into a frost window or under the dark limit (prover claim through the lean-mcp transport)"
+  },
+  {
+   "layer": "statistical decision",
+   "what": "transplant windows ranked under light, heat and deadline constraints"
+  }
+ ],
+ "actions": [
+  {
+   "action": "print and assemble the rig frame and manifold",
+   "approval": "the maker approves the build; the controller firmware is flashed under the toolchain gate"
+  },
+  {
+   "action": "run the grow cycle and watch the trays",
+   "approval": "the grower accepts each light and misting schedule change"
+  },
+  {
+   "action": "schedule the transplant windows",
+   "approval": "the grower approves each transplant; the order deadline is a hard constraint"
+  }
+ ],
+ "agents": [
+  "rig agent assembles the design, the controller firmware and the device inventory",
+  "sense agent reads the time-lapse, the detections and the tray time series",
+  "decide agent ranks the transplant windows under the hard constraints (human approval gate)",
+  "watch agent re-ranks when new germination data lands"
+ ],
+ "missing": [
+  "robot-device-link",
+  "firmware-toolchain"
+ ],
+ "domains": [
+  "robotics",
+  "making-hardware",
+  "science-research"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q22",
+  "question": "Can the seedling-rig chain be walked end to end, in order, over the fixture graph?",
+  "query": {
+   "fixture": "hop-chain",
+   "path": [
+    "craft-suite-api",
+    "blender-connector",
+    "home-assistant-agent",
+    "frigate-mcp",
+    "world-reference-mcp",
+    "scholarx",
+    "medulla-image",
+    "medulla-tsdb",
+    "medulla-video",
+    "medulla-mining",
+    "medulla-shacl",
+    "medulla-decision-policy",
+    "medulla-decision-rank",
+    "medulla-decision-outcomes",
+    "medulla-prover",
+    "medulla-document"
+   ],
+   "where": [],
+   "collect": "class"
+  },
+  "expected": [
+   "CadDrawing",
+   "Render",
+   "Device",
+   "FrigateDetection",
+   "Taxon",
+   "Paper",
+   "Image",
+   "TimeSeries",
+   "Video",
+   "AssociationRule",
+   "NodeShape",
+   "HardConstraint",
+   "RankedOption",
+   "Outcome",
+   "Claim",
+   "Document"
+  ]
+ }
+}
+```
+
+## UC-Q23 — The home robot fleet: a run failed overnight
+
+**Role:** home operator · **Domains:** robotics, home-and-family · **Hops:** 16
+
+> The house runs a robot fleet — vacuum, mower, pool robot and the hub that schedules them. A run failed overnight: which robots, docks and rooms are involved, what did the sensors and cameras see, who is told, and what do we change?
+
+### Hop chain
+
+| # | Node | Class | What this hop contributes | Join |
+|---|---|---|---|---|
+| 1 | `home-assistant-agent` | Device | the fleet's robots and docks are Devices in their Areas | MISSING · gap:robot-device-link |
+| 2 | `frigate-mcp` | FrigateEvent | the failed run is a FrigateEvent on the dock camera | MISSING · gap:workload-inventory-link |
+| 3 | `systems-manager` | SystemService | the hub runs the scheduler as a SystemService | MISSING · gap:workload-inventory-link |
+| 4 | `tunnel-manager` | Tunnel | the fleet is reached from outside through the Tunnel | MISSING · gap:network-edge-link |
+| 5 | `uptime-kuma-agent` | UptimeMonitor | the hub's uptime is watched; the failed run missed its heartbeat | MISSING · gap:service-slo-link |
+| 6 | `grafana-mcp` | Panel | the fleet dashboard shows the runs and the missed heartbeat | MISSING · gap:service-slo-link |
+| 7 | `mattermost-mcp` | Channel | the failure notice posts to the family Channel | MISSING · gap:incident-timeline-link |
+| 8 | `medulla-tsdb` | TimeBucket | the run telemetry (battery, dirt load, map coverage) is time buckets per robot | EXISTS · engine grounding |
+| 9 | `medulla-video` | Video | the dock recordings are videos with keyframes | EXISTS · engine grounding |
+| 10 | `medulla-image` | Image | the camera snapshots are images with regions | EXISTS · engine grounding |
+| 11 | `medulla-shacl` | NodeShape | every robot keeps an owner, a dock, a quiet-hours window and a mission ceiling | EXISTS · engine grounding |
+| 12 | `medulla-decision-policy` | HardConstraint | quiet hours, the no-mow zones and the pet safety window are hard constraints | EXISTS · engine grounding |
+| 13 | `medulla-decision-rank` | RankedOption | the schedule repair options are ranked under battery and weather | EXISTS · engine grounding |
+| 14 | `medulla-decision-outcomes` | Outcome | the fleet verdicts and what re-ranks them are sealed per review | EXISTS · engine grounding |
+| 15 | `medulla-owl-reasoner` | ClassAssertion | the robot, dock, room and event classes classify onto one vocabulary | EXISTS · engine grounding |
+| 16 | `medulla-mining` | AssociationRule | the failure patterns (dock × room × battery) are mined as association rules | EXISTS · engine grounding |
+
+### Checks
+
+- **OWL** — the robot, dock, room and event classes classify onto one vocabulary so the cause query spans all of them
+- **SHACL** — every robot keeps an owner, a dock, a quiet-hours window and a mission ceiling
+- **statistical decision** — schedule repair options ranked under battery and weather with the hard constraints enforced
+
+### Actions (each with its approval step)
+
+1. diagnose the failed run and the missed heartbeat — *approval:* the home operator accepts the diagnosis
+2. repair the schedule and re-run the missed missions — *approval:* the home operator approves each re-run; quiet hours are a hard constraint
+3. post the timeline and seal the verdict — *approval:* the family Channel notice is automatic; any schedule change over the constraint budget needs operator approval
+
+### Agent graph
+
+1. fleet agent assembles the device inventory, the hub services and the run telemetry
+2. watch agent correlates the camera events, the missed heartbeat and the dashboard
+3. decide agent ranks the schedule repair under the hard constraints (human approval gate)
+4. notify agent posts the timeline and seals the verdict
+
+### Missing joins this question exposes
+
+- `robot-device-link` → proposed SCION-ROBOT-DEVICE-R001 (SCION-scion-sdk): robot-device link
+- `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
+- `network-edge-link` → proposed SCION-NETWORK-EDGE-R001 (SCION-scion-sdk): network edge link
+- `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
+- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+
+### Competency question (executable form)
+
+> Which nodes does the robot-fleet walk mark MISSING, and what do they gate?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 7 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
+```json
+{
+ "id": "UC-Q23",
+ "title": "The home robot fleet: a run failed overnight",
+ "role": "home operator",
+ "showcase": null,
+ "question": "The house runs a robot fleet \u2014 vacuum, mower, pool robot and the hub that schedules them. A run failed overnight: which robots, docks and rooms are involved, what did the sensors and cameras see, who is told, and what do we change?",
+ "hops": [
+  {
+   "node": "home-assistant-agent",
+   "class": "Device",
+   "via": "the fleet's robots and docks are Devices in their Areas",
+   "join_state": "MISSING",
+   "join_ref": "gap:robot-device-link",
+   "join_evidence": "No contract key links a physical robot or actuator device to its controller, telemetry and missions on main; UC-Q22, UC-Q23 and UC-Q24 need the device-to-controller walk. Per the consolidation rule the data-side rows extend the queued firmwright-connector (controller firmware) and the existing home-automation fleet surface; the link contract itself is shared, so the prefix follows SCION-."
+  },
+  {
+   "node": "frigate-mcp",
+   "class": "FrigateEvent",
+   "via": "the failed run is a FrigateEvent on the dock camera",
+   "join_state": "MISSING",
+   "join_ref": "gap:workload-inventory-link",
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+  },
+  {
+   "node": "systems-manager",
+   "class": "SystemService",
+   "via": "the hub runs the scheduler as a SystemService",
+   "join_state": "MISSING",
+   "join_ref": "gap:workload-inventory-link",
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+  },
+  {
+   "node": "tunnel-manager",
+   "class": "Tunnel",
+   "via": "the fleet is reached from outside through the Tunnel",
+   "join_state": "MISSING",
+   "join_ref": "gap:network-edge-link",
+   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+  },
+  {
+   "node": "uptime-kuma-agent",
+   "class": "UptimeMonitor",
+   "via": "the hub's uptime is watched; the failed run missed its heartbeat",
+   "join_state": "MISSING",
+   "join_ref": "gap:service-slo-link",
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+  },
+  {
+   "node": "grafana-mcp",
+   "class": "Panel",
+   "via": "the fleet dashboard shows the runs and the missed heartbeat",
+   "join_state": "MISSING",
+   "join_ref": "gap:service-slo-link",
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+  },
+  {
+   "node": "mattermost-mcp",
+   "class": "Channel",
+   "via": "the failure notice posts to the family Channel",
+   "join_state": "MISSING",
+   "join_ref": "gap:incident-timeline-link",
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+  },
+  {
+   "node": "medulla-tsdb",
+   "class": "TimeBucket",
+   "via": "the run telemetry (battery, dirt load, map coverage) is time buckets per robot",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-tsdb: time_bucket and ASOF joins",
+   "join_evidence": "crates/medulla-tsdb: time_bucket and ASOF joins"
+  },
+  {
+   "node": "medulla-video",
+   "class": "Video",
+   "via": "the dock recordings are videos with keyframes",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-video (docs/capabilities.md)",
+   "join_evidence": "crates/medulla-video (docs/capabilities.md)"
+  },
+  {
+   "node": "medulla-image",
+   "class": "Image",
+   "via": "the camera snapshots are images with regions",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-image (docs/capabilities.md)",
+   "join_evidence": "crates/medulla-image (docs/capabilities.md)"
+  },
+  {
+   "node": "medulla-shacl",
+   "class": "NodeShape",
+   "via": "every robot keeps an owner, a dock, a quiet-hours window and a mission ceiling",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-shacl: shapes and the commit-path guard",
+   "join_evidence": "crates/medulla-shacl: shapes and the commit-path guard"
+  },
+  {
+   "node": "medulla-decision-policy",
+   "class": "HardConstraint",
+   "via": "quiet hours, the no-mow zones and the pet safety window are hard constraints",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)",
+   "join_evidence": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)"
+  },
+  {
+   "node": "medulla-decision-rank",
+   "class": "RankedOption",
+   "via": "the schedule repair options are ranked under battery and weather",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-rank: Method::Decide",
+   "join_evidence": "crates/medulla-decision-rank: Method::Decide"
+  },
+  {
+   "node": "medulla-decision-outcomes",
+   "class": "Outcome",
+   "via": "the fleet verdicts and what re-ranks them are sealed per review",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-outcome-types",
+   "join_evidence": "crates/medulla-decision-outcome-types"
+  },
+  {
+   "node": "medulla-owl-reasoner",
+   "class": "ClassAssertion",
+   "via": "the robot, dock, room and event classes classify onto one vocabulary",
+   "join_state": "EXISTS",
+   "join_ref": "the core mappings on main",
+   "join_evidence": "the core mappings on main"
+  },
+  {
+   "node": "medulla-mining",
+   "class": "AssociationRule",
+   "via": "the failure patterns (dock \u00d7 room \u00d7 battery) are mined as association rules",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-mining: itemsets, rules and deviations",
+   "join_evidence": "crates/medulla-mining: itemsets, rules and deviations"
+  }
+ ],
+ "hop_count": 16,
+ "checks": [
+  {
+   "layer": "OWL",
+   "what": "the robot, dock, room and event classes classify onto one vocabulary so the cause query spans all of them"
+  },
+  {
+   "layer": "SHACL",
+   "what": "every robot keeps an owner, a dock, a quiet-hours window and a mission ceiling"
+  },
+  {
+   "layer": "statistical decision",
+   "what": "schedule repair options ranked under battery and weather with the hard constraints enforced"
+  }
+ ],
+ "actions": [
+  {
+   "action": "diagnose the failed run and the missed heartbeat",
+   "approval": "the home operator accepts the diagnosis"
+  },
+  {
+   "action": "repair the schedule and re-run the missed missions",
+   "approval": "the home operator approves each re-run; quiet hours are a hard constraint"
+  },
+  {
+   "action": "post the timeline and seal the verdict",
+   "approval": "the family Channel notice is automatic; any schedule change over the constraint budget needs operator approval"
+  }
+ ],
+ "agents": [
+  "fleet agent assembles the device inventory, the hub services and the run telemetry",
+  "watch agent correlates the camera events, the missed heartbeat and the dashboard",
+  "decide agent ranks the schedule repair under the hard constraints (human approval gate)",
+  "notify agent posts the timeline and seals the verdict"
+ ],
+ "missing": [
+  "robot-device-link",
+  "workload-inventory-link",
+  "network-edge-link",
+  "service-slo-link",
+  "incident-timeline-link"
+ ],
+ "domains": [
+  "robotics",
+  "home-and-family"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q23",
+  "question": "Which nodes does the robot-fleet walk mark MISSING, and what do they gate?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "node"
+  },
+  "expected": [
+   "home-assistant-agent",
+   "frigate-mcp",
+   "systems-manager",
+   "tunnel-manager",
+   "uptime-kuma-agent",
+   "grafana-mcp",
+   "mattermost-mcp"
+  ]
+ }
+}
+```
+
+## UC-Q24 — The lab automation cell: a sample failed QC
+
+**Role:** lab operations lead · **Domains:** robotics, science-research, engineering · **Hops:** 17
+
+> The sample-prep cell — pipetting robot, incubator shaker and plate reader — runs an assay batch overnight. A sample fails QC: which batches and samples are affected, what did the cell log, and do we re-run or scrap?
+
+### Hop chain
+
+| # | Node | Class | What this hop contributes | Join |
+|---|---|---|---|---|
+| 1 | `craft-suite-api` | CadDrawing | the cell layout and the fixture plates are CAD drawings | EXISTS · J068 |
+| 2 | `frigate-mcp` | FrigateDetection | the cell camera's detections confirm plate loads and lid seating | EXISTS · J037 |
+| 3 | `home-assistant-agent` | SensorReading | the incubator and shaker are devices whose telemetry and missions need a robot contract key; the room temperature and CO2 are SensorReadings around the cell | MISSING · gap:robot-device-link |
+| 4 | `paperless-ngx-mcp` | PaperlessDocumentReference | the batch records and the QC certificates are archived references | EXISTS · J021 |
+| 5 | `stirlingpdf-agent` | PdfOperation | the assay protocols and the QC reports are normalized through the PDF pipeline | EXISTS · J005 |
+| 6 | `scholarx` | Paper | the assay protocol and the validation studies are papers | EXISTS · J021 |
+| 7 | `world-reference-mcp` | OrganismObservation | the reference strains and the reagent lots are reference observations | EXISTS · engine grounding |
+| 8 | `medulla-document` | Document | the protocol documents, the spans and the evidence are documents | EXISTS · J071 |
+| 9 | `medulla-tsdb` | TimeSeries | the incubator, shaker and reader traces are time series per batch | EXISTS · engine grounding |
+| 10 | `medulla-shacl` | NodeShape | every batch keeps sample IDs, protocol version, QC limits and an operator or the shape rejects it | EXISTS · engine grounding |
+| 11 | `medulla-shex` | ShapeExpression | the batch record conforms to the submission shape at the graph boundary | EXISTS · engine grounding |
+| 12 | `medulla-decision-policy` | HardConstraint | the QC limits, the incubation windows and the cross-contamination rules are hard constraints | EXISTS · engine grounding |
+| 13 | `medulla-decision-rank` | RankedOption | re-run, scrap and escalate are ranked under sample scarcity and deadline | EXISTS · engine grounding |
+| 14 | `medulla-decision-outcomes` | Outcome | the batch verdicts are sealed with the evidence | EXISTS · engine grounding |
+| 15 | `medulla-prover` | Claim | the claim: a re-run under the same protocol version reproduces the QC envelope | EXISTS · engine grounding |
+| 16 | `medulla-mining` | ProcessDeviation | the cell's deviations (lot × operator × instrument) are mined as process deviations | EXISTS · engine grounding |
+| 17 | `medulla-federation` | FederationPlan | the instrument feeds and the LIMS views are federated plans | EXISTS · engine grounding |
+
+### Checks
+
+- **SHACL** — every batch keeps sample IDs, protocol version, QC limits and an operator
+- **ShEx** — the batch record conforms to the submission shape at the graph boundary
+- **Lean** — a re-run under the same protocol version reproduces the QC envelope (prover claim)
+- **statistical decision** — re-run, scrap and escalate ranked under sample scarcity and deadline
+
+### Actions (each with its approval step)
+
+1. assemble the affected batches and samples from the cell logs — *approval:* the lab operations lead accepts the affected set
+2. re-run or scrap per the ranked options — *approval:* the quality officer approves each re-run or scrap; the QC limits are hard constraints
+3. seal the batch verdict with the evidence — *approval:* the quality officer signs the sealed verdict
+
+### Agent graph
+
+1. cell agent assembles the cell layout, the device inventory and the batch records
+2. sense agent reads the instrument traces, the camera detections and the room sensors
+3. decide agent ranks re-run, scrap and escalate under the hard constraints (human approval gate)
+4. quality agent seals the verdict with the evidence (human approval gate)
+
+### Missing joins this question exposes
+
+- `robot-device-link` → proposed SCION-ROBOT-DEVICE-R001 (SCION-scion-sdk): robot-device link
+- `firmware-toolchain` → proposed CONN-FIRMWRIGHT-R001 (CONN-firmwright-connector): firmware toolchain runs
+
+### Competency question (executable form)
+
+> Which joins are missing along the lab-cell chain from the cell layout to the sealed verdict?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `join_ref`. Expected: 1 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
+```json
+{
+ "id": "UC-Q24",
+ "title": "The lab automation cell: a sample failed QC",
+ "role": "lab operations lead",
+ "showcase": null,
+ "question": "The sample-prep cell \u2014 pipetting robot, incubator shaker and plate reader \u2014 runs an assay batch overnight. A sample fails QC: which batches and samples are affected, what did the cell log, and do we re-run or scrap?",
+ "hops": [
+  {
+   "node": "craft-suite-api",
+   "class": "CadDrawing",
+   "via": "the cell layout and the fixture plates are CAD drawings",
+   "join_state": "EXISTS",
+   "join_ref": "J068",
+   "join_evidence": "connector ontology packs subClassOf core:WorkflowStep (sdlc_lifecycle-v1); mapping exists on main"
+  },
+  {
+   "node": "frigate-mcp",
+   "class": "FrigateDetection",
+   "via": "the cell camera's detections confirm plate loads and lid seating",
+   "join_state": "EXISTS",
+   "join_ref": "J037",
+   "join_evidence": "connector ontology packs subClassOf core:Observation (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "home-assistant-agent",
+   "class": "SensorReading",
+   "via": "the incubator and shaker are devices whose telemetry and missions need a robot contract key; the room temperature and CO2 are SensorReadings around the cell",
+   "join_state": "MISSING",
+   "join_ref": "gap:robot-device-link",
+   "join_evidence": "No contract key links a physical robot or actuator device to its controller, telemetry and missions on main; UC-Q22, UC-Q23 and UC-Q24 need the device-to-controller walk. Per the consolidation rule the data-side rows extend the queued firmwright-connector (controller firmware) and the existing home-automation fleet surface; the link contract itself is shared, so the prefix follows SCION-."
+  },
+  {
+   "node": "paperless-ngx-mcp",
+   "class": "PaperlessDocumentReference",
+   "via": "the batch records and the QC certificates are archived references",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "stirlingpdf-agent",
+   "class": "PdfOperation",
+   "via": "the assay protocols and the QC reports are normalized through the PDF pipeline",
+   "join_state": "EXISTS",
+   "join_ref": "J005",
+   "join_evidence": "connector ontology packs subClassOf core:Action (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "scholarx",
+   "class": "Paper",
+   "via": "the assay protocol and the validation studies are papers",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "world-reference-mcp",
+   "class": "OrganismObservation",
+   "via": "the reference strains and the reagent lots are reference observations",
+   "join_state": "EXISTS",
+   "join_ref": "the reference streams declare their mappings on main (world-reference-mcp)",
+   "join_evidence": "the reference streams declare their mappings on main (world-reference-mcp)"
+  },
+  {
+   "node": "medulla-document",
+   "class": "Document",
+   "via": "the protocol documents, the spans and the evidence are documents",
+   "join_state": "EXISTS",
+   "join_ref": "J071",
+   "join_evidence": "capability classes and connector superclasses both name core:Document on main"
+  },
+  {
+   "node": "medulla-tsdb",
+   "class": "TimeSeries",
+   "via": "the incubator, shaker and reader traces are time series per batch",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-tsdb: time_bucket aggregates and ASOF joins",
+   "join_evidence": "crates/medulla-tsdb: time_bucket aggregates and ASOF joins"
+  },
+  {
+   "node": "medulla-shacl",
+   "class": "NodeShape",
+   "via": "every batch keeps sample IDs, protocol version, QC limits and an operator or the shape rejects it",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-shacl: shapes and the commit-path guard",
+   "join_evidence": "crates/medulla-shacl: shapes and the commit-path guard"
+  },
+  {
+   "node": "medulla-shex",
+   "class": "ShapeExpression",
+   "via": "the batch record conforms to the submission shape at the graph boundary",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-shex: Method::ShexValidate (docs/capabilities.md)",
+   "join_evidence": "crates/medulla-shex: Method::ShexValidate (docs/capabilities.md)"
+  },
+  {
+   "node": "medulla-decision-policy",
+   "class": "HardConstraint",
+   "via": "the QC limits, the incubation windows and the cross-contamination rules are hard constraints",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)",
+   "join_evidence": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)"
+  },
+  {
+   "node": "medulla-decision-rank",
+   "class": "RankedOption",
+   "via": "re-run, scrap and escalate are ranked under sample scarcity and deadline",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-rank: Method::Decide",
+   "join_evidence": "crates/medulla-decision-rank: Method::Decide"
+  },
+  {
+   "node": "medulla-decision-outcomes",
+   "class": "Outcome",
+   "via": "the batch verdicts are sealed with the evidence",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-outcome-types",
+   "join_evidence": "crates/medulla-decision-outcome-types"
+  },
+  {
+   "node": "medulla-prover",
+   "class": "Claim",
+   "via": "the claim: a re-run under the same protocol version reproduces the QC envelope",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-prover: Method::JustifyClaim",
+   "join_evidence": "crates/medulla-prover: Method::JustifyClaim"
+  },
+  {
+   "node": "medulla-mining",
+   "class": "ProcessDeviation",
+   "via": "the cell's deviations (lot \u00d7 operator \u00d7 instrument) are mined as process deviations",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-mining: process deviations (ontology process_intelligence-v1)",
+   "join_evidence": "crates/medulla-mining: process deviations (ontology process_intelligence-v1)"
+  },
+  {
+   "node": "medulla-federation",
+   "class": "FederationPlan",
+   "via": "the instrument feeds and the LIMS views are federated plans",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-federation: federated plans across sources",
+   "join_evidence": "crates/medulla-federation: federated plans across sources"
+  }
+ ],
+ "hop_count": 17,
+ "checks": [
+  {
+   "layer": "SHACL",
+   "what": "every batch keeps sample IDs, protocol version, QC limits and an operator"
+  },
+  {
+   "layer": "ShEx",
+   "what": "the batch record conforms to the submission shape at the graph boundary"
+  },
+  {
+   "layer": "Lean",
+   "what": "a re-run under the same protocol version reproduces the QC envelope (prover claim)"
+  },
+  {
+   "layer": "statistical decision",
+   "what": "re-run, scrap and escalate ranked under sample scarcity and deadline"
+  }
+ ],
+ "actions": [
+  {
+   "action": "assemble the affected batches and samples from the cell logs",
+   "approval": "the lab operations lead accepts the affected set"
+  },
+  {
+   "action": "re-run or scrap per the ranked options",
+   "approval": "the quality officer approves each re-run or scrap; the QC limits are hard constraints"
+  },
+  {
+   "action": "seal the batch verdict with the evidence",
+   "approval": "the quality officer signs the sealed verdict"
+  }
+ ],
+ "agents": [
+  "cell agent assembles the cell layout, the device inventory and the batch records",
+  "sense agent reads the instrument traces, the camera detections and the room sensors",
+  "decide agent ranks re-run, scrap and escalate under the hard constraints (human approval gate)",
+  "quality agent seals the verdict with the evidence (human approval gate)"
+ ],
+ "missing": [
+  "robot-device-link",
+  "firmware-toolchain"
+ ],
+ "domains": [
+  "robotics",
+  "science-research",
+  "engineering"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q24",
+  "question": "Which joins are missing along the lab-cell chain from the cell layout to the sealed verdict?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "join_ref"
+  },
+  "expected": [
+   "gap:robot-device-link"
+  ]
+ }
+}
+```
+
+## UC-Q25 — Quantum hedging under a moving rate path
+
+**Role:** treasury lead · **Domains:** quantum, finance · **Hops:** 19
+
+> Rates are moving and the book carries a duration exposure. The quantum optimiser proposes hedge overlays; the classical solver and the prover confirm. Which positions, contracts and risk limits are touched, and what do we seal?
+
+### Hop chain
+
+| # | Node | Class | What this hop contributes | Join |
+|---|---|---|---|---|
+| 1 | `emerald-exchange` | Instrument | the instruments the book holds carry the duration exposure | EXISTS · J073 |
+| 2 | `bellwether-mcp` | MacroSeries | the rate path scenarios come from the macro series | EXISTS · engine grounding |
+| 3 | `firefly-iii-mcp` | Budget | the hedge budget and the paydown plan are the budget spine | EXISTS · J070 |
+| 4 | `salesforce-agent` | Contract | the client contracts the hedge protects | MISSING · gap:customer-commitment-link |
+| 5 | `erpnext-agent` | Invoice | the exposure's invoices and payables | EXISTS · J021 |
+| 6 | `medulla-finance` | FinancialInstrument | the book's instruments are the finance capability's first-class class | EXISTS · J073 |
+| 7 | `medulla-finance-market` | Bar | the rate and spread bars price the overlay | EXISTS · J073 |
+| 8 | `medulla-finance-quant` | PricingModel | the pricing and factor kernels price the overlay | EXISTS · engine grounding |
+| 9 | `medulla-quantum` | QuantumProgram | the quantum optimiser proposes the hedge mix (proposal only) | EXISTS · engine grounding |
+| 10 | `medulla-tsdb` | TimeBucket | the rate and spread history is time buckets as-of the decision | EXISTS · engine grounding |
+| 11 | `medulla-mining` | Cluster | the regime clusters are mined from the rate history | EXISTS · engine grounding |
+| 12 | `medulla-federation` | FederationPlan | the market feeds and the ledger views are federated plans | EXISTS · engine grounding |
+| 13 | `medulla-virtual-graph` | VirtualMapping | the book presents one virtual graph over the ledgers | EXISTS · engine grounding |
+| 14 | `medulla-owl-reasoner` | ClassAssertion | the finance vocabulary classifies positions, instruments and limits | EXISTS · engine grounding |
+| 15 | `medulla-shacl` | NodeShape | every overlay keeps mandate, risk budget and approval chain | EXISTS · engine grounding |
+| 16 | `medulla-decision-policy` | HardConstraint | the risk limits and the mandate are hard constraints | EXISTS · engine grounding |
+| 17 | `medulla-decision-rank` | RankedOption | the hedge options are ranked under rate and spread uncertainty | EXISTS · engine grounding |
+| 18 | `medulla-prover` | Claim | the claim: no overlay breaches the risk limit in any scenario | EXISTS · engine grounding |
+| 19 | `medulla-decision-outcomes` | Outcome | the hedge decision and its seal | EXISTS · engine grounding |
+
+### Checks
+
+- **SHACL** — every overlay keeps mandate, risk budget and approval chain
+- **OWL** — the finance vocabulary classifies positions, instruments and limits into one queried graph
+- **Lean** — no overlay breaches the risk limit in any scenario (prover claim through the lean-mcp transport)
+- **statistical decision** — hedge options ranked under rate and spread uncertainty; the quantum proposal is confirmed by the exact solver
+
+### Actions (each with its approval step)
+
+1. price the overlay and rank the hedge options — *approval:* the treasury lead approves the option set
+2. place the overlay — *approval:* the risk officer co-signs; the risk limits are hard constraints
+3. seal the decision and what re-ranks it — *approval:* the treasury lead signs the sealed verdict
+
+### Agent graph
+
+1. market agent assembles the rate scenarios, the bars and the book
+2. quant agent runs the quantum proposal and the classical confirmation (proposal only)
+3. risk agent checks the limits and proves the claim (human approval gate)
+4. treasury agent seals the decision (human approval gate)
+
+### Missing joins this question exposes
+
+- `customer-commitment-link` → proposed SCION-CUSTOMER-COMMITMENT-R001 (SCION-scion-sdk): commitment-to-service link
+
+### Competency question (executable form)
+
+> Which classes on the hedging chain lack a join on main?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `class`. Expected: 1 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
+```json
+{
+ "id": "UC-Q25",
+ "title": "Quantum hedging under a moving rate path",
+ "role": "treasury lead",
+ "showcase": null,
+ "question": "Rates are moving and the book carries a duration exposure. The quantum optimiser proposes hedge overlays; the classical solver and the prover confirm. Which positions, contracts and risk limits are touched, and what do we seal?",
+ "hops": [
+  {
+   "node": "emerald-exchange",
+   "class": "Instrument",
+   "via": "the instruments the book holds carry the duration exposure",
+   "join_state": "EXISTS",
+   "join_ref": "J073",
+   "join_evidence": "capability classes and connector superclasses both name core:FinancialInstrument on main"
+  },
+  {
+   "node": "bellwether-mcp",
+   "class": "MacroSeries",
+   "via": "the rate path scenarios come from the macro series",
+   "join_state": "EXISTS",
+   "join_ref": "the macro streams declare their record types on main (bellwether-mcp)",
+   "join_evidence": "the macro streams declare their record types on main (bellwether-mcp)"
+  },
+  {
+   "node": "firefly-iii-mcp",
+   "class": "Budget",
+   "via": "the hedge budget and the paydown plan are the budget spine",
+   "join_state": "EXISTS",
+   "join_ref": "J070",
+   "join_evidence": "capability classes and connector superclasses both name core:Budget on main"
+  },
+  {
+   "node": "salesforce-agent",
+   "class": "Contract",
+   "via": "the client contracts the hedge protects",
+   "join_state": "MISSING",
+   "join_ref": "gap:customer-commitment-link",
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+  },
+  {
+   "node": "erpnext-agent",
+   "class": "Invoice",
+   "via": "the exposure's invoices and payables",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "medulla-finance",
+   "class": "FinancialInstrument",
+   "via": "the book's instruments are the finance capability's first-class class",
+   "join_state": "EXISTS",
+   "join_ref": "J073",
+   "join_evidence": "capability classes and connector superclasses both name core:FinancialInstrument on main"
+  },
+  {
+   "node": "medulla-finance-market",
+   "class": "Bar",
+   "via": "the rate and spread bars price the overlay",
+   "join_state": "EXISTS",
+   "join_ref": "J073",
+   "join_evidence": "capability classes and connector superclasses both name core:FinancialInstrument on main"
+  },
+  {
+   "node": "medulla-finance-quant",
+   "class": "PricingModel",
+   "via": "the pricing and factor kernels price the overlay",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-finance-quant: pricing, factor and optimizer kernels (specs/finance-primitives)",
+   "join_evidence": "crates/medulla-finance-quant: pricing, factor and optimizer kernels (specs/finance-primitives)"
+  },
+  {
+   "node": "medulla-quantum",
+   "class": "QuantumProgram",
+   "via": "the quantum optimiser proposes the hedge mix (proposal only)",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-quantum-*: the deterministic planner runs the workload; the exact solver confirms",
+   "join_evidence": "crates/medulla-quantum-*: the deterministic planner runs the workload; the exact solver confirms"
+  },
+  {
+   "node": "medulla-tsdb",
+   "class": "TimeBucket",
+   "via": "the rate and spread history is time buckets as-of the decision",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-tsdb: time_bucket and ASOF joins",
+   "join_evidence": "crates/medulla-tsdb: time_bucket and ASOF joins"
+  },
+  {
+   "node": "medulla-mining",
+   "class": "Cluster",
+   "via": "the regime clusters are mined from the rate history",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-mining: itemsets, rules and clusters",
+   "join_evidence": "crates/medulla-mining: itemsets, rules and clusters"
+  },
+  {
+   "node": "medulla-federation",
+   "class": "FederationPlan",
+   "via": "the market feeds and the ledger views are federated plans",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-federation: federated plans across sources",
+   "join_evidence": "crates/medulla-federation: federated plans across sources"
+  },
+  {
+   "node": "medulla-virtual-graph",
+   "class": "VirtualMapping",
+   "via": "the book presents one virtual graph over the ledgers",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-virtual-graph: OBDA mappings and source authority",
+   "join_evidence": "crates/medulla-virtual-graph: OBDA mappings and source authority"
+  },
+  {
+   "node": "medulla-owl-reasoner",
+   "class": "ClassAssertion",
+   "via": "the finance vocabulary classifies positions, instruments and limits",
+   "join_state": "EXISTS",
+   "join_ref": "the core mappings on main (finance-v1)",
+   "join_evidence": "the core mappings on main (finance-v1)"
+  },
+  {
+   "node": "medulla-shacl",
+   "class": "NodeShape",
+   "via": "every overlay keeps mandate, risk budget and approval chain",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-shacl: shapes and the commit-path guard",
+   "join_evidence": "crates/medulla-shacl: shapes and the commit-path guard"
+  },
+  {
+   "node": "medulla-decision-policy",
+   "class": "HardConstraint",
+   "via": "the risk limits and the mandate are hard constraints",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)",
+   "join_evidence": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)"
+  },
+  {
+   "node": "medulla-decision-rank",
+   "class": "RankedOption",
+   "via": "the hedge options are ranked under rate and spread uncertainty",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-rank: Method::Decide",
+   "join_evidence": "crates/medulla-decision-rank: Method::Decide"
+  },
+  {
+   "node": "medulla-prover",
+   "class": "Claim",
+   "via": "the claim: no overlay breaches the risk limit in any scenario",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-prover: Method::JustifyClaim",
+   "join_evidence": "crates/medulla-prover: Method::JustifyClaim"
+  },
+  {
+   "node": "medulla-decision-outcomes",
+   "class": "Outcome",
+   "via": "the hedge decision and its seal",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-outcome-types",
+   "join_evidence": "crates/medulla-decision-outcome-types"
+  }
+ ],
+ "hop_count": 19,
+ "checks": [
+  {
+   "layer": "SHACL",
+   "what": "every overlay keeps mandate, risk budget and approval chain"
+  },
+  {
+   "layer": "OWL",
+   "what": "the finance vocabulary classifies positions, instruments and limits into one queried graph"
+  },
+  {
+   "layer": "Lean",
+   "what": "no overlay breaches the risk limit in any scenario (prover claim through the lean-mcp transport)"
+  },
+  {
+   "layer": "statistical decision",
+   "what": "hedge options ranked under rate and spread uncertainty; the quantum proposal is confirmed by the exact solver"
+  }
+ ],
+ "actions": [
+  {
+   "action": "price the overlay and rank the hedge options",
+   "approval": "the treasury lead approves the option set"
+  },
+  {
+   "action": "place the overlay",
+   "approval": "the risk officer co-signs; the risk limits are hard constraints"
+  },
+  {
+   "action": "seal the decision and what re-ranks it",
+   "approval": "the treasury lead signs the sealed verdict"
+  }
+ ],
+ "agents": [
+  "market agent assembles the rate scenarios, the bars and the book",
+  "quant agent runs the quantum proposal and the classical confirmation (proposal only)",
+  "risk agent checks the limits and proves the claim (human approval gate)",
+  "treasury agent seals the decision (human approval gate)"
+ ],
+ "missing": [
+  "customer-commitment-link"
+ ],
+ "domains": [
+  "quantum",
+  "finance"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q25",
+  "question": "Which classes on the hedging chain lack a join on main?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "class"
+  },
+  "expected": [
+   "Contract"
+  ]
+ }
+}
+```
+
+## UC-Q26 — Quantum logistics across a storm-bound metro
+
+**Role:** logistics optimiser · **Domains:** quantum, land-and-cities, earth-and-safety · **Hops:** 18
+
+> A metro winter storm is coming. The quantum router proposes last-mile routes across the depots; the classical solver confirms. Which vehicles, windows, roads and depots are affected, what closes, and what do we seal?
+
+### Hop chain
+
+| # | Node | Class | What this hop contributes | Join |
+|---|---|---|---|---|
+| 1 | `transit-mobility-mcp` | BikeshareStation | the depot and station reach frames the last mile | EXISTS · engine grounding |
+| 2 | `maritime-ais-mcp` | Fix | the harbour fixes anchor the waterfront depots | EXISTS · J002 |
+| 3 | `medulla-geo` | Geometry | the road network, the depots and the flood overlays are the geometry base | EXISTS · engine grounding |
+| 4 | `flight-sources-mcp` | Fix | the airfield fixes guard the air-cargo leg | EXISTS · J002 |
+| 5 | `weather-observations-mcp` | Prediction | the storm forecast drives the routing risk | EXISTS · engine grounding |
+| 6 | `geo-news-mcp` | CodedEvent | road closures and permit suspensions are coded events with places | EXISTS · engine grounding |
+| 7 | `public-cameras-mcp` | Camera | the depot yards are confirmed from the public cameras | EXISTS · engine grounding |
+| 8 | `medulla-tsdb` | TimeBucket | the traffic and weather history is time buckets as-of the storm | EXISTS · engine grounding |
+| 9 | `medulla-quantum` | QuantumProgram | the quantum router proposes the route assignment (proposal only) | EXISTS · engine grounding |
+| 10 | `medulla-decision-rank` | RankedOption | the routes are ranked under storm, closure and window uncertainty | EXISTS · engine grounding |
+| 11 | `medulla-decision-policy` | HardConstraint | the driver hours, the flood closures and the delivery windows are hard constraints | EXISTS · engine grounding |
+| 12 | `medulla-decision-outcomes` | Outcome | the routing decision and its re-rank triggers are sealed | EXISTS · engine grounding |
+| 13 | `medulla-mining` | AssociationRule | the closure and delay patterns are mined from the history | EXISTS · engine grounding |
+| 14 | `medulla-federation` | FederationPlan | the depot, carrier and city feeds are federated plans | EXISTS · engine grounding |
+| 15 | `medulla-virtual-graph` | SourceAuthority | the city and carrier sources keep their authority under one view | EXISTS · engine grounding |
+| 16 | `medulla-owl-reasoner` | ClassAssertion | the geospatial vocabulary classifies fixes, depots and closures into one query | EXISTS · engine grounding |
+| 17 | `medulla-shacl` | NodeShape | every route keeps a window, a driver, a vehicle class and a closure check | EXISTS · engine grounding |
+| 18 | `medulla-document` | Document | the routing packet and the carrier notices are documents with spans | EXISTS · J071 |
+
+### Checks
+
+- **OWL** — the geospatial vocabulary classifies fixes, depots and closures into one queried vocabulary
+- **SHACL** — every route keeps a window, a driver, a vehicle class and a closure check
+- **statistical decision** — routes ranked under storm, closure and window uncertainty; the quantum proposal is confirmed by the exact solver
+
+### Actions (each with its approval step)
+
+1. assemble the affected vehicles, windows and depots — *approval:* the logistics lead accepts the affected set
+2. assign the quantum-proposed routes — *approval:* the dispatch lead approves each assignment; the hard constraints are enforced
+3. seal the routing decision and its re-rank triggers — *approval:* the logistics lead signs the sealed verdict
+
+### Agent graph
+
+1. network agent assembles the depots, the fixes and the geometry base
+2. risk agent computes the storm, closure and window exposure
+3. route agent proposes the assignment and the solver confirms (human approval gate)
+4. watch agent re-ranks when new closures or weather land
+
+### Missing joins this question exposes
+
+- `traffic-planning` → proposed CONN-TRANSIT-MOBILITY-MCP-R006 (CONN-transit-mobility-mcp): traffic counts and planned roads
+
+### Competency question (executable form)
+
+> Can the quantum-logistics chain be walked end to end, in order, over the fixture graph?
+
+Run against the fixture graph built from this question's own hop chain: walk contiguous subsequence transit-mobility-mcp → maritime-ais-mcp → medulla-geo → flight-sources-mcp → weather-observations-mcp → geo-news-mcp → public-cameras-mcp → medulla-tsdb → medulla-quantum → medulla-decision-rank → medulla-decision-policy → medulla-decision-outcomes → medulla-mining → medulla-federation → medulla-virtual-graph → medulla-owl-reasoner → medulla-shacl → medulla-document; filter none; collect `node`. Expected: 18 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
+```json
+{
+ "id": "UC-Q26",
+ "title": "Quantum logistics across a storm-bound metro",
+ "role": "logistics optimiser",
+ "showcase": null,
+ "question": "A metro winter storm is coming. The quantum router proposes last-mile routes across the depots; the classical solver confirms. Which vehicles, windows, roads and depots are affected, what closes, and what do we seal?",
+ "hops": [
+  {
+   "node": "transit-mobility-mcp",
+   "class": "BikeshareStation",
+   "via": "the depot and station reach frames the last mile",
+   "join_state": "EXISTS",
+   "join_ref": "the transit streams resolve their ontology hints against the packaged core vocabulary on main",
+   "join_evidence": "the transit streams resolve their ontology hints against the packaged core vocabulary on main"
+  },
+  {
+   "node": "maritime-ais-mcp",
+   "class": "Fix",
+   "via": "the harbour fixes anchor the waterfront depots",
+   "join_state": "EXISTS",
+   "join_ref": "J002",
+   "join_evidence": "source_meta ontology_class hints on main resolve to Fix (core module geospatial-v1); scion_sdk/geospatial/mappings.py GEOSPATIAL_CLASS_IRIS"
+  },
+  {
+   "node": "medulla-geo",
+   "class": "Geometry",
+   "via": "the road network, the depots and the flood overlays are the geometry base",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-geo: within, intersects, nearest over ingested geometries",
+   "join_evidence": "crates/medulla-geo: within, intersects, nearest over ingested geometries"
+  },
+  {
+   "node": "flight-sources-mcp",
+   "class": "Fix",
+   "via": "the airfield fixes guard the air-cargo leg",
+   "join_state": "EXISTS",
+   "join_ref": "J002",
+   "join_evidence": "source_meta ontology_class hints on main resolve to Fix (core module geospatial-v1); scion_sdk/geospatial/mappings.py GEOSPATIAL_CLASS_IRIS"
+  },
+  {
+   "node": "weather-observations-mcp",
+   "class": "Prediction",
+   "via": "the storm forecast drives the routing risk",
+   "join_state": "EXISTS",
+   "join_ref": "the Prediction streams map on main",
+   "join_evidence": "the Prediction streams map on main"
+  },
+  {
+   "node": "geo-news-mcp",
+   "class": "CodedEvent",
+   "via": "road closures and permit suspensions are coded events with places",
+   "join_state": "EXISTS",
+   "join_ref": "the geo-news streams declare their record types on main (geo-news-mcp connector_sources.py)",
+   "join_evidence": "the geo-news streams declare their record types on main (geo-news-mcp connector_sources.py)"
+  },
+  {
+   "node": "public-cameras-mcp",
+   "class": "Camera",
+   "via": "the depot yards are confirmed from the public cameras",
+   "join_state": "EXISTS",
+   "join_ref": "the public-cameras streams map to Camera on main (geospatial-v1)",
+   "join_evidence": "the public-cameras streams map to Camera on main (geospatial-v1)"
+  },
+  {
+   "node": "medulla-tsdb",
+   "class": "TimeBucket",
+   "via": "the traffic and weather history is time buckets as-of the storm",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-tsdb: time_bucket and ASOF joins",
+   "join_evidence": "crates/medulla-tsdb: time_bucket and ASOF joins"
+  },
+  {
+   "node": "medulla-quantum",
+   "class": "QuantumProgram",
+   "via": "the quantum router proposes the route assignment (proposal only)",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-quantum-*: the deterministic planner runs the workload; the exact solver confirms",
+   "join_evidence": "crates/medulla-quantum-*: the deterministic planner runs the workload; the exact solver confirms"
+  },
+  {
+   "node": "medulla-decision-rank",
+   "class": "RankedOption",
+   "via": "the routes are ranked under storm, closure and window uncertainty",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-rank: Method::Decide",
+   "join_evidence": "crates/medulla-decision-rank: Method::Decide"
+  },
+  {
+   "node": "medulla-decision-policy",
+   "class": "HardConstraint",
+   "via": "the driver hours, the flood closures and the delivery windows are hard constraints",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)",
+   "join_evidence": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)"
+  },
+  {
+   "node": "medulla-decision-outcomes",
+   "class": "Outcome",
+   "via": "the routing decision and its re-rank triggers are sealed",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-outcome-types",
+   "join_evidence": "crates/medulla-decision-outcome-types"
+  },
+  {
+   "node": "medulla-mining",
+   "class": "AssociationRule",
+   "via": "the closure and delay patterns are mined from the history",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-mining: itemsets, rules and deviations",
+   "join_evidence": "crates/medulla-mining: itemsets, rules and deviations"
+  },
+  {
+   "node": "medulla-federation",
+   "class": "FederationPlan",
+   "via": "the depot, carrier and city feeds are federated plans",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-federation: federated plans across sources",
+   "join_evidence": "crates/medulla-federation: federated plans across sources"
+  },
+  {
+   "node": "medulla-virtual-graph",
+   "class": "SourceAuthority",
+   "via": "the city and carrier sources keep their authority under one view",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-virtual-graph (specs/source-authority)",
+   "join_evidence": "crates/medulla-virtual-graph (specs/source-authority)"
+  },
+  {
+   "node": "medulla-owl-reasoner",
+   "class": "ClassAssertion",
+   "via": "the geospatial vocabulary classifies fixes, depots and closures into one query",
+   "join_state": "EXISTS",
+   "join_ref": "the core mappings on main (geospatial-v1 twenty classes)",
+   "join_evidence": "the core mappings on main (geospatial-v1 twenty classes)"
+  },
+  {
+   "node": "medulla-shacl",
+   "class": "NodeShape",
+   "via": "every route keeps a window, a driver, a vehicle class and a closure check",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-shacl: shapes and the commit-path guard",
+   "join_evidence": "crates/medulla-shacl: shapes and the commit-path guard"
+  },
+  {
+   "node": "medulla-document",
+   "class": "Document",
+   "via": "the routing packet and the carrier notices are documents with spans",
+   "join_state": "EXISTS",
+   "join_ref": "J071",
+   "join_evidence": "capability classes and connector superclasses both name core:Document on main"
+  }
+ ],
+ "hop_count": 18,
+ "checks": [
+  {
+   "layer": "OWL",
+   "what": "the geospatial vocabulary classifies fixes, depots and closures into one queried vocabulary"
+  },
+  {
+   "layer": "SHACL",
+   "what": "every route keeps a window, a driver, a vehicle class and a closure check"
+  },
+  {
+   "layer": "statistical decision",
+   "what": "routes ranked under storm, closure and window uncertainty; the quantum proposal is confirmed by the exact solver"
+  }
+ ],
+ "actions": [
+  {
+   "action": "assemble the affected vehicles, windows and depots",
+   "approval": "the logistics lead accepts the affected set"
+  },
+  {
+   "action": "assign the quantum-proposed routes",
+   "approval": "the dispatch lead approves each assignment; the hard constraints are enforced"
+  },
+  {
+   "action": "seal the routing decision and its re-rank triggers",
+   "approval": "the logistics lead signs the sealed verdict"
+  }
+ ],
+ "agents": [
+  "network agent assembles the depots, the fixes and the geometry base",
+  "risk agent computes the storm, closure and window exposure",
+  "route agent proposes the assignment and the solver confirms (human approval gate)",
+  "watch agent re-ranks when new closures or weather land"
+ ],
+ "missing": [
+  "traffic-planning"
+ ],
+ "domains": [
+  "quantum",
+  "land-and-cities",
+  "earth-and-safety"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q26",
+  "question": "Can the quantum-logistics chain be walked end to end, in order, over the fixture graph?",
+  "query": {
+   "fixture": "hop-chain",
+   "path": [
+    "transit-mobility-mcp",
+    "maritime-ais-mcp",
+    "medulla-geo",
+    "flight-sources-mcp",
+    "weather-observations-mcp",
+    "geo-news-mcp",
+    "public-cameras-mcp",
+    "medulla-tsdb",
+    "medulla-quantum",
+    "medulla-decision-rank",
+    "medulla-decision-policy",
+    "medulla-decision-outcomes",
+    "medulla-mining",
+    "medulla-federation",
+    "medulla-virtual-graph",
+    "medulla-owl-reasoner",
+    "medulla-shacl",
+    "medulla-document"
+   ],
+   "where": [],
+   "collect": "node"
+  },
+  "expected": [
+   "transit-mobility-mcp",
+   "maritime-ais-mcp",
+   "medulla-geo",
+   "flight-sources-mcp",
+   "weather-observations-mcp",
+   "geo-news-mcp",
+   "public-cameras-mcp",
+   "medulla-tsdb",
+   "medulla-quantum",
+   "medulla-decision-rank",
+   "medulla-decision-policy",
+   "medulla-decision-outcomes",
+   "medulla-mining",
+   "medulla-federation",
+   "medulla-virtual-graph",
+   "medulla-owl-reasoner",
+   "medulla-shacl",
+   "medulla-document"
+  ]
+ }
+}
+```
+
+## UC-Q27 — The home video archive: digitize, index, preserve
+
+**Role:** family archivist · **Domains:** media, home-and-family · **Hops:** 17
+
+> The family's video archive is a mess: tape captures, phone clips, a live stream and the recordings the tuner missed. Digitize, transcribe, index, make it searchable, and preserve it with provenance.
+
+### Hop chain
+
+| # | Node | Class | What this hop contributes | Join |
+|---|---|---|---|---|
+| 1 | `hdhomerun-mcp` | Recording | the tuner's missed recordings are captured from the lineup | MISSING · gap:media-library-link |
+| 2 | `media-downloader` | MediaArtifact | the phone clips and the web videos are downloaded artifacts | MISSING · gap:media-library-link |
+| 3 | `audio-transcriber` | WhisperTranscript | the audio tracks are transcribed | EXISTS · J076 |
+| 4 | `medulla-audio-asr` | Transcript | the transcripts align with the engine's ASR vocabulary | EXISTS · J076 |
+| 5 | `medulla-video` | Video | the digitized tapes are videos with tracks and keyframes | EXISTS · engine grounding |
+| 6 | `medulla-image` | Image | the thumbnails and the frame grabs are images | EXISTS · engine grounding |
+| 7 | `immich-api` | ImmichAsset | the family photos and the frame grabs are Immich assets | MISSING · gap:media-library-link |
+| 8 | `jellyfin-mcp` | MediaLibrary | the archive is served from the media library | MISSING · gap:media-library-link |
+| 9 | `gramps-mcp` | MediaAsset | the family videos are media assets in the tree, each needing a citation to its capture | MISSING · gap:source-citation-link |
+| 10 | `archivebox-api` | WebSnapshot | the archived web pages around the family events are snapshots | MISSING · gap:source-citation-link |
+| 11 | `webarchiver` | WebPageScreenshot | the governed captures screenshot the family sites | MISSING · gap:source-citation-link |
+| 12 | `paperless-ngx-mcp` | PaperlessDocumentReference | the tape logs and the digitization receipts are archived references | EXISTS · J021 |
+| 13 | `medulla-document` | Document | the digitization protocol and the provenance records are documents with spans | EXISTS · J071 |
+| 14 | `medulla-shacl` | NodeShape | every item keeps a title, a source, a playability verdict and a provenance citation | EXISTS · engine grounding |
+| 15 | `medulla-federation` | FederationPlan | the library, the archive and the tree are federated views | EXISTS · engine grounding |
+| 16 | `medulla-tsdb` | TimeBucket | the capture and viewing history is time buckets | EXISTS · engine grounding |
+| 17 | `medulla-decision-rank` | RankedOption | the preservation priorities are ranked under storage and decay | EXISTS · engine grounding |
+
+### Checks
+
+- **SHACL** — every item keeps a title, a source, a playability verdict and a provenance citation
+- **statistical decision** — preservation priorities ranked under storage and decay
+
+### Actions (each with its approval step)
+
+1. digitize the tapes and capture the tuner misses — *approval:* the archivist accepts each digitization run
+2. transcribe, index and link the provenance — *approval:* the archivist approves the index; the tree keeps its citations
+3. serve the archive and set the preservation priorities — *approval:* the family approves what is served; storage limits are a hard constraint
+
+### Agent graph
+
+1. capture agent runs the tuner captures and the downloads
+2. index agent transcribes, indexes and links the provenance to the tree and the archive
+3. preserve agent ranks the preservation priorities (human approval gate)
+
+### Missing joins this question exposes
+
+- `media-library-link` → proposed SCION-MEDIA-LIBRARY-R001 (SCION-scion-sdk): media-item link
+- `source-citation-link` → proposed SCION-SOURCE-CITATION-R001 (SCION-scion-sdk): citation-to-capture link
+
+### Competency question (executable form)
+
+> Which nodes does the video-archive walk mark MISSING, and what do they gate?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 7 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
+```json
+{
+ "id": "UC-Q27",
+ "title": "The home video archive: digitize, index, preserve",
+ "role": "family archivist",
+ "showcase": null,
+ "question": "The family's video archive is a mess: tape captures, phone clips, a live stream and the recordings the tuner missed. Digitize, transcribe, index, make it searchable, and preserve it with provenance.",
+ "hops": [
+  {
+   "node": "hdhomerun-mcp",
+   "class": "Recording",
+   "via": "the tuner's missed recordings are captured from the lineup",
+   "join_state": "MISSING",
+   "join_ref": "gap:media-library-link",
+   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+  },
+  {
+   "node": "media-downloader",
+   "class": "MediaArtifact",
+   "via": "the phone clips and the web videos are downloaded artifacts",
+   "join_state": "MISSING",
+   "join_ref": "gap:media-library-link",
+   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+  },
+  {
+   "node": "audio-transcriber",
+   "class": "WhisperTranscript",
+   "via": "the audio tracks are transcribed",
+   "join_state": "EXISTS",
+   "join_ref": "J076",
+   "join_evidence": "capability classes and connector superclasses both name core:Transcript on main"
+  },
+  {
+   "node": "medulla-audio-asr",
+   "class": "Transcript",
+   "via": "the transcripts align with the engine's ASR vocabulary",
+   "join_state": "EXISTS",
+   "join_ref": "J076",
+   "join_evidence": "capability classes and connector superclasses both name core:Transcript on main"
+  },
+  {
+   "node": "medulla-video",
+   "class": "Video",
+   "via": "the digitized tapes are videos with tracks and keyframes",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-video (docs/capabilities.md)",
+   "join_evidence": "crates/medulla-video (docs/capabilities.md)"
+  },
+  {
+   "node": "medulla-image",
+   "class": "Image",
+   "via": "the thumbnails and the frame grabs are images",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-image (docs/capabilities.md)",
+   "join_evidence": "crates/medulla-image (docs/capabilities.md)"
+  },
+  {
+   "node": "immich-api",
+   "class": "ImmichAsset",
+   "via": "the family photos and the frame grabs are Immich assets",
+   "join_state": "MISSING",
+   "join_ref": "gap:media-library-link",
+   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+  },
+  {
+   "node": "jellyfin-mcp",
+   "class": "MediaLibrary",
+   "via": "the archive is served from the media library",
+   "join_state": "MISSING",
+   "join_ref": "gap:media-library-link",
+   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+  },
+  {
+   "node": "gramps-mcp",
+   "class": "MediaAsset",
+   "via": "the family videos are media assets in the tree, each needing a citation to its capture",
+   "join_state": "MISSING",
+   "join_ref": "gap:source-citation-link",
+   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+  },
+  {
+   "node": "archivebox-api",
+   "class": "WebSnapshot",
+   "via": "the archived web pages around the family events are snapshots",
+   "join_state": "MISSING",
+   "join_ref": "gap:source-citation-link",
+   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+  },
+  {
+   "node": "webarchiver",
+   "class": "WebPageScreenshot",
+   "via": "the governed captures screenshot the family sites",
+   "join_state": "MISSING",
+   "join_ref": "gap:source-citation-link",
+   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+  },
+  {
+   "node": "paperless-ngx-mcp",
+   "class": "PaperlessDocumentReference",
+   "via": "the tape logs and the digitization receipts are archived references",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "medulla-document",
+   "class": "Document",
+   "via": "the digitization protocol and the provenance records are documents with spans",
+   "join_state": "EXISTS",
+   "join_ref": "J071",
+   "join_evidence": "capability classes and connector superclasses both name core:Document on main"
+  },
+  {
+   "node": "medulla-shacl",
+   "class": "NodeShape",
+   "via": "every item keeps a title, a source, a playability verdict and a provenance citation",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-shacl: shapes and the commit-path guard",
+   "join_evidence": "crates/medulla-shacl: shapes and the commit-path guard"
+  },
+  {
+   "node": "medulla-federation",
+   "class": "FederationPlan",
+   "via": "the library, the archive and the tree are federated views",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-federation: federated plans across sources",
+   "join_evidence": "crates/medulla-federation: federated plans across sources"
+  },
+  {
+   "node": "medulla-tsdb",
+   "class": "TimeBucket",
+   "via": "the capture and viewing history is time buckets",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-tsdb: time_bucket and ASOF joins",
+   "join_evidence": "crates/medulla-tsdb: time_bucket and ASOF joins"
+  },
+  {
+   "node": "medulla-decision-rank",
+   "class": "RankedOption",
+   "via": "the preservation priorities are ranked under storage and decay",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-rank: Method::Decide",
+   "join_evidence": "crates/medulla-decision-rank: Method::Decide"
+  }
+ ],
+ "hop_count": 17,
+ "checks": [
+  {
+   "layer": "SHACL",
+   "what": "every item keeps a title, a source, a playability verdict and a provenance citation"
+  },
+  {
+   "layer": "statistical decision",
+   "what": "preservation priorities ranked under storage and decay"
+  }
+ ],
+ "actions": [
+  {
+   "action": "digitize the tapes and capture the tuner misses",
+   "approval": "the archivist accepts each digitization run"
+  },
+  {
+   "action": "transcribe, index and link the provenance",
+   "approval": "the archivist approves the index; the tree keeps its citations"
+  },
+  {
+   "action": "serve the archive and set the preservation priorities",
+   "approval": "the family approves what is served; storage limits are a hard constraint"
+  }
+ ],
+ "agents": [
+  "capture agent runs the tuner captures and the downloads",
+  "index agent transcribes, indexes and links the provenance to the tree and the archive",
+  "preserve agent ranks the preservation priorities (human approval gate)"
+ ],
+ "missing": [
+  "media-library-link",
+  "source-citation-link"
+ ],
+ "domains": [
+  "media",
+  "home-and-family"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q27",
+  "question": "Which nodes does the video-archive walk mark MISSING, and what do they gate?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "node"
+  },
+  "expected": [
+   "hdhomerun-mcp",
+   "media-downloader",
+   "immich-api",
+   "jellyfin-mcp",
+   "gramps-mcp",
+   "archivebox-api",
+   "webarchiver"
+  ]
+ }
+}
+```
+
+## UC-Q28 — Print and ship: forty enclosures with the board inside
+
+**Role:** shop owner · **Domains:** making-hardware, engineering · **Hops:** 17
+
+> A customer orders forty printed enclosures with the sensor board inside. Design checks, material, print farm, finishing, the label and the shipment: quote it, make it, ship it, and seal the order record.
+
+### Hop chain
+
+| # | Node | Class | What this hop contributes | Join |
+|---|---|---|---|---|
+| 1 | `craft-suite-api` | CadDrawing | the enclosure and the board mount are CAD drawings | EXISTS · J068 |
+| 2 | `blender-connector` | Render | the product renders are made from the scene | EXISTS · J021 |
+| 3 | `erpnext-agent` | Quotation | the quote for the run carries its lifecycle | EXISTS · J021 |
+| 4 | `salesforce-agent` | Opportunity | the customer and the order are the CRM opportunity | MISSING · gap:customer-commitment-link |
+| 5 | `paperless-ngx-mcp` | PaperlessDocumentReference | the purchase orders and the shipping papers are archived references | EXISTS · J021 |
+| 6 | `stirlingpdf-agent` | PdfPipeline | the labels and the packing lists are normalized through the PDF pipeline | EXISTS · J005 |
+| 7 | `nextcloud-agent` | File | the build files and the customer packet are shared from the file hub | MISSING · gap:customer-commitment-link |
+| 8 | `emerald-exchange` | Account | the material prices are quoted from the market side | EXISTS · J004 |
+| 9 | `medulla-shacl` | NodeShape | the fit and buildability shapes: clearance, wall thickness, connector keep-outs | EXISTS · engine grounding |
+| 10 | `medulla-document` | Document | the order packet, the QC record and the shipping notice are documents with spans | EXISTS · J071 |
+| 11 | `medulla-decision-rank` | RankedOption | make, buy or subcontract is ranked under price and lead time | EXISTS · engine grounding |
+| 12 | `medulla-decision-policy` | HardConstraint | the promise date, the material lot and the QC gate are hard constraints | EXISTS · engine grounding |
+| 13 | `medulla-decision-outcomes` | Outcome | the order verdict and the shipment seal | EXISTS · engine grounding |
+| 14 | `medulla-prover` | Claim | the claim: every shipped unit passes the fit and QC gate | EXISTS · engine grounding |
+| 15 | `medulla-mining` | AssociationRule | the defect and delay patterns are mined from the shop history | EXISTS · engine grounding |
+| 16 | `medulla-owl-reasoner` | ClassAssertion | the order, part and shipment classes classify onto one vocabulary | EXISTS · engine grounding |
+| 17 | `medulla-federation` | FederationPlan | the shop, the marketplace and the carrier feeds are federated plans | EXISTS · engine grounding |
+
+### Checks
+
+- **SHACL** — fit and buildability shapes: clearance, wall thickness, connector keep-outs
+- **Lean** — every shipped unit passes the fit and QC gate (prover claim through the lean-mcp transport)
+- **statistical decision** — make, buy or subcontract ranked under price and lead-time uncertainty
+
+### Actions (each with its approval step)
+
+1. quote the run and check the design — *approval:* the shop owner approves the quote; the fit shapes gate the design
+2. print, finish and pack the units — *approval:* the shop floor lead accepts each batch; the QC gate is a hard constraint
+3. ship and seal the order record — *approval:* the customer sign-off closes the order; the promise date is a hard constraint
+
+### Agent graph
+
+1. design agent checks the fit and the buildability shapes
+2. shop agent quotes, prints and finishes the run (human approval gates)
+3. ship agent packs, labels and ships (human approval gate)
+4. seal agent files the order record and the QC evidence
+
+### Missing joins this question exposes
+
+- `pcb-fabrication` → proposed CONN-TRACEWRIGHT-R001 (CONN-tracewright-connector): PCB fabrication records
+- `firmware-toolchain` → proposed CONN-FIRMWRIGHT-R001 (CONN-firmwright-connector): firmware toolchain runs
+- `customer-commitment-link` → proposed SCION-CUSTOMER-COMMITMENT-R001 (SCION-scion-sdk): commitment-to-service link
+
+### Competency question (executable form)
+
+> Which classes on the print-and-ship chain lack a join on main?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `class`. Expected: 2 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
+```json
+{
+ "id": "UC-Q28",
+ "title": "Print and ship: forty enclosures with the board inside",
+ "role": "shop owner",
+ "showcase": null,
+ "question": "A customer orders forty printed enclosures with the sensor board inside. Design checks, material, print farm, finishing, the label and the shipment: quote it, make it, ship it, and seal the order record.",
+ "hops": [
+  {
+   "node": "craft-suite-api",
+   "class": "CadDrawing",
+   "via": "the enclosure and the board mount are CAD drawings",
+   "join_state": "EXISTS",
+   "join_ref": "J068",
+   "join_evidence": "connector ontology packs subClassOf core:WorkflowStep (sdlc_lifecycle-v1); mapping exists on main"
+  },
+  {
+   "node": "blender-connector",
+   "class": "Render",
+   "via": "the product renders are made from the scene",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "erpnext-agent",
+   "class": "Quotation",
+   "via": "the quote for the run carries its lifecycle",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "salesforce-agent",
+   "class": "Opportunity",
+   "via": "the customer and the order are the CRM opportunity",
+   "join_state": "MISSING",
+   "join_ref": "gap:customer-commitment-link",
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+  },
+  {
+   "node": "paperless-ngx-mcp",
+   "class": "PaperlessDocumentReference",
+   "via": "the purchase orders and the shipping papers are archived references",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "stirlingpdf-agent",
+   "class": "PdfPipeline",
+   "via": "the labels and the packing lists are normalized through the PDF pipeline",
+   "join_state": "EXISTS",
+   "join_ref": "J005",
+   "join_evidence": "connector ontology packs subClassOf core:Action (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "nextcloud-agent",
+   "class": "File",
+   "via": "the build files and the customer packet are shared from the file hub",
+   "join_state": "MISSING",
+   "join_ref": "gap:customer-commitment-link",
+   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+  },
+  {
+   "node": "emerald-exchange",
+   "class": "Account",
+   "via": "the material prices are quoted from the market side",
+   "join_state": "EXISTS",
+   "join_ref": "J004",
+   "join_evidence": "connector ontology packs subClassOf core:Account (finance-v1); mapping exists on main"
+  },
+  {
+   "node": "medulla-shacl",
+   "class": "NodeShape",
+   "via": "the fit and buildability shapes: clearance, wall thickness, connector keep-outs",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-shacl: shapes and the commit-path guard",
+   "join_evidence": "crates/medulla-shacl: shapes and the commit-path guard"
+  },
+  {
+   "node": "medulla-document",
+   "class": "Document",
+   "via": "the order packet, the QC record and the shipping notice are documents with spans",
+   "join_state": "EXISTS",
+   "join_ref": "J071",
+   "join_evidence": "capability classes and connector superclasses both name core:Document on main"
+  },
+  {
+   "node": "medulla-decision-rank",
+   "class": "RankedOption",
+   "via": "make, buy or subcontract is ranked under price and lead time",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-rank: Method::Decide",
+   "join_evidence": "crates/medulla-decision-rank: Method::Decide"
+  },
+  {
+   "node": "medulla-decision-policy",
+   "class": "HardConstraint",
+   "via": "the promise date, the material lot and the QC gate are hard constraints",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)",
+   "join_evidence": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)"
+  },
+  {
+   "node": "medulla-decision-outcomes",
+   "class": "Outcome",
+   "via": "the order verdict and the shipment seal",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-outcome-types",
+   "join_evidence": "crates/medulla-decision-outcome-types"
+  },
+  {
+   "node": "medulla-prover",
+   "class": "Claim",
+   "via": "the claim: every shipped unit passes the fit and QC gate",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-prover: Method::JustifyClaim",
+   "join_evidence": "crates/medulla-prover: Method::JustifyClaim"
+  },
+  {
+   "node": "medulla-mining",
+   "class": "AssociationRule",
+   "via": "the defect and delay patterns are mined from the shop history",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-mining: itemsets, rules and deviations",
+   "join_evidence": "crates/medulla-mining: itemsets, rules and deviations"
+  },
+  {
+   "node": "medulla-owl-reasoner",
+   "class": "ClassAssertion",
+   "via": "the order, part and shipment classes classify onto one vocabulary",
+   "join_state": "EXISTS",
+   "join_ref": "the core mappings on main",
+   "join_evidence": "the core mappings on main"
+  },
+  {
+   "node": "medulla-federation",
+   "class": "FederationPlan",
+   "via": "the shop, the marketplace and the carrier feeds are federated plans",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-federation: federated plans across sources",
+   "join_evidence": "crates/medulla-federation: federated plans across sources"
+  }
+ ],
+ "hop_count": 17,
+ "checks": [
+  {
+   "layer": "SHACL",
+   "what": "fit and buildability shapes: clearance, wall thickness, connector keep-outs"
+  },
+  {
+   "layer": "Lean",
+   "what": "every shipped unit passes the fit and QC gate (prover claim through the lean-mcp transport)"
+  },
+  {
+   "layer": "statistical decision",
+   "what": "make, buy or subcontract ranked under price and lead-time uncertainty"
+  }
+ ],
+ "actions": [
+  {
+   "action": "quote the run and check the design",
+   "approval": "the shop owner approves the quote; the fit shapes gate the design"
+  },
+  {
+   "action": "print, finish and pack the units",
+   "approval": "the shop floor lead accepts each batch; the QC gate is a hard constraint"
+  },
+  {
+   "action": "ship and seal the order record",
+   "approval": "the customer sign-off closes the order; the promise date is a hard constraint"
+  }
+ ],
+ "agents": [
+  "design agent checks the fit and the buildability shapes",
+  "shop agent quotes, prints and finishes the run (human approval gates)",
+  "ship agent packs, labels and ships (human approval gate)",
+  "seal agent files the order record and the QC evidence"
+ ],
+ "missing": [
+  "pcb-fabrication",
+  "firmware-toolchain",
+  "customer-commitment-link"
+ ],
+ "domains": [
+  "making-hardware",
+  "engineering"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q28",
+  "question": "Which classes on the print-and-ship chain lack a join on main?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "class"
+  },
+  "expected": [
+   "Opportunity",
+   "File"
+  ]
+ }
+}
+```
+
+## UC-Q29 — The lakehouse replatform: cut it over without losing a row
+
+**Role:** data platform lead · **Domains:** data-platforms, engineering · **Hops:** 34
+
+> We replatform the lakehouse: a new Iceberg catalog, new compute, the CDC topics cut over, the dashboards re-pointed. Prove no data loss, rank the waves, and seal the migration.
+
+### Hop chain
+
+| # | Node | Class | What this hop contributes | Join |
+|---|---|---|---|---|
+| 1 | `lakekeeper-mcp` | IcebergCatalog | the new catalog replaces the old Iceberg catalog | EXISTS · J018 |
+| 2 | `trino-mcp` | TrinoCatalog | the query engine re-points at the new catalog | EXISTS · J018 |
+| 3 | `spark-mcp` | SparkApplication | the transform applications are re-pointed at the new tables | EXISTS · J009 |
+| 4 | `kafka-mcp` | CdcConnector | the CDC connectors are cut over topic by topic | MISSING · gap:cdc-table-link |
+| 5 | `sql-mcp` | DatabaseTable | the source tables whose changes flow through CDC | MISSING · gap:code-data-link |
+| 6 | `objectstore-mcp` | Bucket | the table data lands in the new buckets | MISSING · gap:workload-inventory-link |
+| 7 | `documentdb-mcp` | DatabaseServer | the document store migrates with the platform | EXISTS · J052 |
+| 8 | `data-science-mcp` | Dataset | the feature datasets are re-pointed at the new tables | MISSING · gap:code-data-link |
+| 9 | `grafana-mcp` | Dashboard | the dashboards are re-pointed at the new sources | MISSING · gap:service-slo-link |
+| 10 | `uptime-kuma-agent` | StatusPage | the status page is re-pointed at the new platform | MISSING · gap:service-slo-link |
+| 11 | `ansible-tower-mcp` | Job | the migration runbook runs as automation jobs | MISSING · gap:workload-inventory-link |
+| 12 | `container-manager-mcp` | K8sCluster | the new cluster hosts the migration | EXISTS · J014 |
+| 13 | `portainer-agent` | Stack | the platform stacks are re-deployed on the new endpoints | MISSING · gap:workload-inventory-link |
+| 14 | `tunnel-manager` | Tunnel | the edge tunnels are cut over | MISSING · gap:network-edge-link |
+| 15 | `medulla-federation` | FederationPlan | the old and new platforms are federated during the cutover | EXISTS · engine grounding |
+| 16 | `medulla-virtual-graph` | VirtualMapping | the virtual graph maps old and new tables one-to-one with source authority | EXISTS · engine grounding |
+| 17 | `medulla-tsdb` | TimeBucket | the freshness and lag metrics are time buckets during the cutover | EXISTS · engine grounding |
+| 18 | `medulla-shacl` | NodeShape | every table keeps its freshness contract and owner through the move | EXISTS · engine grounding |
+| 19 | `medulla-shex` | ShapeExpression | the catalog shapes validate at the graph boundary before each wave | EXISTS · engine grounding |
+| 20 | `medulla-mining` | FrequentItemset | the load patterns are mined to schedule the cutover waves | EXISTS · engine grounding |
+| 21 | `medulla-prover` | Claim | the claim: no table loses a row and no dashboard loses a source | EXISTS · engine grounding |
+| 22 | `medulla-decision-rank` | RankedOption | the cutover waves are ranked by blast radius and effort | EXISTS · engine grounding |
+| 23 | `medulla-decision-policy` | HardConstraint | the freeze windows and the rollback budget are hard constraints | EXISTS · engine grounding |
+| 24 | `medulla-decision-outcomes` | Outcome | the migration verdicts are sealed per wave | EXISTS · engine grounding |
+| 25 | `medulla-document` | Document | the runbook and the rollback plans are documents with spans | EXISTS · J071 |
+| 26 | `medulla-repository-index` | CodeEntity | the transform code is indexed as code entities | INFERRABLE · J083 |
+| 27 | `medulla-repository-ingest` | IngestEnvelope | the repository ingest feeds the index with one envelope, no second writer | EXISTS · engine grounding |
+| 28 | `github-agent` | PullRequest | the migration changes land as pull requests | EXISTS · J003 |
+| 29 | `plane-agent` | Issue | the migration tasks are plane Issues | EXISTS · J003 |
+| 30 | `servicenow-api` | Change | the cutover windows are service changes | EXISTS · J021 |
+| 31 | `mattermost-mcp` | Channel | the cutover timeline posts to the response Channel | MISSING · gap:incident-timeline-link |
+| 32 | `langfuse-agent` | Generation | the agent runs during the migration are traced | MISSING · gap:service-slo-link |
+| 33 | `medulla-owl-reasoner` | ClassAssertion | the catalog, table and pipeline classes classify onto one vocabulary | EXISTS · engine grounding |
+| 34 | `medulla-sdlc` | ControlGate | the cutover gate approves each wave | EXISTS · engine grounding |
+
+### Checks
+
+- **SHACL** — every table keeps its freshness contract and owner through the move
+- **Lean** — no table loses a row and no dashboard loses a source (prover claim through the lean-mcp transport)
+- **OWL** — the catalog, table and pipeline classes classify onto one queried vocabulary
+- **statistical decision** — cutover waves ranked by blast radius and effort under the freeze windows
+
+### Actions (each with its approval step)
+
+1. build the new catalog and re-point the engines — *approval:* the platform lead approves each re-pointing
+2. cut over the CDC topics and the edge tunnels — *approval:* the on-call engineer approves each cutover window
+3. re-point the dashboards and the status page — *approval:* the service owners accept their re-pointing
+4. seal the migration per wave — *approval:* the platform lead signs each sealed verdict; rollback is automatic on a freshness breach
+
+### Agent graph
+
+1. platform agent builds the new catalog, the cluster and the stacks
+2. data agent maps old and new tables in the virtual graph and watches freshness
+3. cutover agent runs the waves in ranked order (human approval gates)
+4. seal agent proves the claim and seals each wave's verdict
+
+### Missing joins this question exposes
+
+- `code-data-link` → proposed SCION-CODE-DATA-R001 (SCION-scion-sdk): code-to-data link
+- `cdc-table-link` → proposed SCION-CDC-TABLE-R001 (SCION-scion-sdk): table-to-stream link
+- `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
+- `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
+- `network-edge-link` → proposed SCION-NETWORK-EDGE-R001 (SCION-scion-sdk): network edge link
+- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+
+### Competency question (executable form)
+
+> Which nodes does the replatform walk mark MISSING, and what do they gate?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 11 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
+```json
+{
+ "id": "UC-Q29",
+ "title": "The lakehouse replatform: cut it over without losing a row",
+ "role": "data platform lead",
+ "showcase": null,
+ "question": "We replatform the lakehouse: a new Iceberg catalog, new compute, the CDC topics cut over, the dashboards re-pointed. Prove no data loss, rank the waves, and seal the migration.",
+ "hops": [
+  {
+   "node": "lakekeeper-mcp",
+   "class": "IcebergCatalog",
+   "via": "the new catalog replaces the old Iceberg catalog",
+   "join_state": "EXISTS",
+   "join_ref": "J018",
+   "join_evidence": "connector ontology packs subClassOf core:DataCatalog (dataplatform-v1); mapping exists on main"
+  },
+  {
+   "node": "trino-mcp",
+   "class": "TrinoCatalog",
+   "via": "the query engine re-points at the new catalog",
+   "join_state": "EXISTS",
+   "join_ref": "J018",
+   "join_evidence": "connector ontology packs subClassOf core:DataCatalog (dataplatform-v1); mapping exists on main"
+  },
+  {
+   "node": "spark-mcp",
+   "class": "SparkApplication",
+   "via": "the transform applications are re-pointed at the new tables",
+   "join_state": "EXISTS",
+   "join_ref": "J009",
+   "join_evidence": "connector ontology packs subClassOf core:Application (service_operations-v1); mapping exists on main"
+  },
+  {
+   "node": "kafka-mcp",
+   "class": "CdcConnector",
+   "via": "the CDC connectors are cut over topic by topic",
+   "join_state": "MISSING",
+   "join_ref": "gap:cdc-table-link",
+   "join_evidence": "No contract key links a database table to the change-data-capture topics carrying its changes; UC-Q2 needs the table-to-stream walk."
+  },
+  {
+   "node": "sql-mcp",
+   "class": "DatabaseTable",
+   "via": "the source tables whose changes flow through CDC",
+   "join_state": "MISSING",
+   "join_ref": "gap:code-data-link",
+   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
+  },
+  {
+   "node": "objectstore-mcp",
+   "class": "Bucket",
+   "via": "the table data lands in the new buckets",
+   "join_state": "MISSING",
+   "join_ref": "gap:workload-inventory-link",
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+  },
+  {
+   "node": "documentdb-mcp",
+   "class": "DatabaseServer",
+   "via": "the document store migrates with the platform",
+   "join_state": "EXISTS",
+   "join_ref": "J052",
+   "join_evidence": "connector ontology packs subClassOf core:Server (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "data-science-mcp",
+   "class": "Dataset",
+   "via": "the feature datasets are re-pointed at the new tables",
+   "join_state": "MISSING",
+   "join_ref": "gap:code-data-link",
+   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
+  },
+  {
+   "node": "grafana-mcp",
+   "class": "Dashboard",
+   "via": "the dashboards are re-pointed at the new sources",
+   "join_state": "MISSING",
+   "join_ref": "gap:service-slo-link",
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+  },
+  {
+   "node": "uptime-kuma-agent",
+   "class": "StatusPage",
+   "via": "the status page is re-pointed at the new platform",
+   "join_state": "MISSING",
+   "join_ref": "gap:service-slo-link",
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+  },
+  {
+   "node": "ansible-tower-mcp",
+   "class": "Job",
+   "via": "the migration runbook runs as automation jobs",
+   "join_state": "MISSING",
+   "join_ref": "gap:workload-inventory-link",
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+  },
+  {
+   "node": "container-manager-mcp",
+   "class": "K8sCluster",
+   "via": "the new cluster hosts the migration",
+   "join_state": "EXISTS",
+   "join_ref": "J014",
+   "join_evidence": "connector ontology packs subClassOf core:ConfigurationItem (service_operations-v1); mapping exists on main"
+  },
+  {
+   "node": "portainer-agent",
+   "class": "Stack",
+   "via": "the platform stacks are re-deployed on the new endpoints",
+   "join_state": "MISSING",
+   "join_ref": "gap:workload-inventory-link",
+   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+  },
+  {
+   "node": "tunnel-manager",
+   "class": "Tunnel",
+   "via": "the edge tunnels are cut over",
+   "join_state": "MISSING",
+   "join_ref": "gap:network-edge-link",
+   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+  },
+  {
+   "node": "medulla-federation",
+   "class": "FederationPlan",
+   "via": "the old and new platforms are federated during the cutover",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-federation: federated plans across sources",
+   "join_evidence": "crates/medulla-federation: federated plans across sources"
+  },
+  {
+   "node": "medulla-virtual-graph",
+   "class": "VirtualMapping",
+   "via": "the virtual graph maps old and new tables one-to-one with source authority",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-virtual-graph: OBDA mappings and source authority",
+   "join_evidence": "crates/medulla-virtual-graph: OBDA mappings and source authority"
+  },
+  {
+   "node": "medulla-tsdb",
+   "class": "TimeBucket",
+   "via": "the freshness and lag metrics are time buckets during the cutover",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-tsdb: time_bucket and ASOF joins",
+   "join_evidence": "crates/medulla-tsdb: time_bucket and ASOF joins"
+  },
+  {
+   "node": "medulla-shacl",
+   "class": "NodeShape",
+   "via": "every table keeps its freshness contract and owner through the move",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-shacl: shapes and the commit-path guard",
+   "join_evidence": "crates/medulla-shacl: shapes and the commit-path guard"
+  },
+  {
+   "node": "medulla-shex",
+   "class": "ShapeExpression",
+   "via": "the catalog shapes validate at the graph boundary before each wave",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-shex: Method::ShexValidate (docs/capabilities.md)",
+   "join_evidence": "crates/medulla-shex: Method::ShexValidate (docs/capabilities.md)"
+  },
+  {
+   "node": "medulla-mining",
+   "class": "FrequentItemset",
+   "via": "the load patterns are mined to schedule the cutover waves",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-mining: itemsets and rules over the committed history",
+   "join_evidence": "crates/medulla-mining: itemsets and rules over the committed history"
+  },
+  {
+   "node": "medulla-prover",
+   "class": "Claim",
+   "via": "the claim: no table loses a row and no dashboard loses a source",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-prover: Method::JustifyClaim",
+   "join_evidence": "crates/medulla-prover: Method::JustifyClaim"
+  },
+  {
+   "node": "medulla-decision-rank",
+   "class": "RankedOption",
+   "via": "the cutover waves are ranked by blast radius and effort",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-rank: Method::Decide",
+   "join_evidence": "crates/medulla-decision-rank: Method::Decide"
+  },
+  {
+   "node": "medulla-decision-policy",
+   "class": "HardConstraint",
+   "via": "the freeze windows and the rollback budget are hard constraints",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)",
+   "join_evidence": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)"
+  },
+  {
+   "node": "medulla-decision-outcomes",
+   "class": "Outcome",
+   "via": "the migration verdicts are sealed per wave",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-outcome-types",
+   "join_evidence": "crates/medulla-decision-outcome-types"
+  },
+  {
+   "node": "medulla-document",
+   "class": "Document",
+   "via": "the runbook and the rollback plans are documents with spans",
+   "join_state": "EXISTS",
+   "join_ref": "J071",
+   "join_evidence": "capability classes and connector superclasses both name core:Document on main"
+  },
+  {
+   "node": "medulla-repository-index",
+   "class": "CodeEntity",
+   "via": "the transform code is indexed as code entities",
+   "join_state": "INFERRABLE",
+   "join_ref": "J083",
+   "join_evidence": "repository hydration links indexed entities into the specification bridge: nine typed relations (governsSpecification, specifiedBy, testedBy, releasedIn, ownedByService ...) committed in one envelope (medulla specs/repository-index-and-ingestion MEDULLA-REPO-INGEST-R009/R009.2); enrichment links routes and IaC resources to their owning service (MEDULLA-REPO-INGEST-R602.3)"
+  },
+  {
+   "node": "medulla-repository-ingest",
+   "class": "IngestEnvelope",
+   "via": "the repository ingest feeds the index with one envelope, no second writer",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-h-ingest-repository: Method::IndexRepository (specs/repository-index-and-ingestion)",
+   "join_evidence": "crates/medulla-h-ingest-repository: Method::IndexRepository (specs/repository-index-and-ingestion)"
+  },
+  {
+   "node": "github-agent",
+   "class": "PullRequest",
+   "via": "the migration changes land as pull requests",
+   "join_state": "EXISTS",
+   "join_ref": "J003",
+   "join_evidence": "source_meta ontology_class hints on main declare Issue"
+  },
+  {
+   "node": "plane-agent",
+   "class": "Issue",
+   "via": "the migration tasks are plane Issues",
+   "join_state": "EXISTS",
+   "join_ref": "J003",
+   "join_evidence": "source_meta ontology_class hints on main declare Issue"
+  },
+  {
+   "node": "servicenow-api",
+   "class": "Change",
+   "via": "the cutover windows are service changes",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "mattermost-mcp",
+   "class": "Channel",
+   "via": "the cutover timeline posts to the response Channel",
+   "join_state": "MISSING",
+   "join_ref": "gap:incident-timeline-link",
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+  },
+  {
+   "node": "langfuse-agent",
+   "class": "Generation",
+   "via": "the agent runs during the migration are traced",
+   "join_state": "MISSING",
+   "join_ref": "gap:service-slo-link",
+   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+  },
+  {
+   "node": "medulla-owl-reasoner",
+   "class": "ClassAssertion",
+   "via": "the catalog, table and pipeline classes classify onto one vocabulary",
+   "join_state": "EXISTS",
+   "join_ref": "the core mappings on main (dataplatform-v1)",
+   "join_evidence": "the core mappings on main (dataplatform-v1)"
+  },
+  {
+   "node": "medulla-sdlc",
+   "class": "ControlGate",
+   "via": "the cutover gate approves each wave",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-sdlc; ontology sdlc_lifecycle-v1",
+   "join_evidence": "crates/medulla-sdlc; ontology sdlc_lifecycle-v1"
+  }
+ ],
+ "hop_count": 34,
+ "checks": [
+  {
+   "layer": "SHACL",
+   "what": "every table keeps its freshness contract and owner through the move"
+  },
+  {
+   "layer": "Lean",
+   "what": "no table loses a row and no dashboard loses a source (prover claim through the lean-mcp transport)"
+  },
+  {
+   "layer": "OWL",
+   "what": "the catalog, table and pipeline classes classify onto one queried vocabulary"
+  },
+  {
+   "layer": "statistical decision",
+   "what": "cutover waves ranked by blast radius and effort under the freeze windows"
+  }
+ ],
+ "actions": [
+  {
+   "action": "build the new catalog and re-point the engines",
+   "approval": "the platform lead approves each re-pointing"
+  },
+  {
+   "action": "cut over the CDC topics and the edge tunnels",
+   "approval": "the on-call engineer approves each cutover window"
+  },
+  {
+   "action": "re-point the dashboards and the status page",
+   "approval": "the service owners accept their re-pointing"
+  },
+  {
+   "action": "seal the migration per wave",
+   "approval": "the platform lead signs each sealed verdict; rollback is automatic on a freshness breach"
+  }
+ ],
+ "agents": [
+  "platform agent builds the new catalog, the cluster and the stacks",
+  "data agent maps old and new tables in the virtual graph and watches freshness",
+  "cutover agent runs the waves in ranked order (human approval gates)",
+  "seal agent proves the claim and seals each wave's verdict"
+ ],
+ "missing": [
+  "code-data-link",
+  "cdc-table-link",
+  "service-slo-link",
+  "workload-inventory-link",
+  "network-edge-link",
+  "incident-timeline-link"
+ ],
+ "domains": [
+  "data-platforms",
+  "engineering"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q29",
+  "question": "Which nodes does the replatform walk mark MISSING, and what do they gate?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "node"
+  },
+  "expected": [
+   "kafka-mcp",
+   "sql-mcp",
+   "objectstore-mcp",
+   "data-science-mcp",
+   "grafana-mcp",
+   "uptime-kuma-agent",
+   "ansible-tower-mcp",
+   "portainer-agent",
+   "tunnel-manager",
+   "mattermost-mcp",
+   "langfuse-agent"
+  ]
+ }
+}
+```
+
+## UC-Q30 — The third-party breach: contain, notify, seal
+
+**Role:** CISO · **Domains:** security, identity, enterprise-architecture-privacy, data-platforms · **Hops:** 34
+
+> A vendor that holds our customers' data is breached. What did they hold, who is affected, which obligations fire by when — contain it, notify, and seal the verdict.
+
+### Hop chain
+
+| # | Node | Class | What this hop contributes | Join |
+|---|---|---|---|---|
+| 1 | `salesforce-agent` | Contact | the customer contacts the vendor's CRM held | EXISTS · J040 |
+| 2 | `twenty-mcp` | CrmNote | the notes the vendor kept on the same customers | EXISTS · J021 |
+| 3 | `emerald-exchange` | KYCRecord | the KYC records the vendor held | EXISTS · J021 |
+| 4 | `onetrust-api` | DataSubject | the data subjects whose personal data the vendor processed | MISSING · gap:control-evidence-link |
+| 5 | `onetrust-api` | PrivacyIncident | the breach is a PrivacyIncident in the privacy register | EXISTS · J028 |
+| 6 | `ciso-assistant-api` | Incident | the security incident opens in the compliance platform | MISSING · gap:control-evidence-link |
+| 7 | `legal-peripherals-mcp` | RegulatoryFiling | the breach notifications are regulatory filings | EXISTS · J021 |
+| 8 | `legal-peripherals-mcp` | Obligation | the notification obligations by statute and by contract | EXISTS · J021 |
+| 9 | `openbao-mcp` | Credential | the vendor's secret store held our integration credentials | EXISTS · J052 |
+| 10 | `vaultwarden-mcp` | VaultwardenLoginItem | the vault items the vendor's staff held | EXISTS · J017 |
+| 11 | `github-agent` | PullRequest | the vendor's public repository leaked the token | MISSING · gap:secret-repo-reference |
+| 12 | `dockerhub-api` | AccessToken | the registry tokens the leak exposes | EXISTS · J017 |
+| 13 | `lgtm-mcp` | AlertGroup | the scanner's alert group fired on the leak | EXISTS · J059 |
+| 14 | `keycloak-agent` | User | the vendor's IdP accounts for our federated users | EXISTS · J040 |
+| 15 | `okta-agent` | GroupRule | the group rules that should have contained the anomalous access | EXISTS · J044 |
+| 16 | `microsoft-agent` | SecurityIncident | the M365 security incident correlates the sign-in anomalies | MISSING · gap:incident-timeline-link |
+| 17 | `servicenow-api` | Incident | the incident record opens the change | MISSING · gap:incident-timeline-link |
+| 18 | `mattermost-mcp` | Channel | the response timeline posts to the Channel | MISSING · gap:incident-timeline-link |
+| 19 | `listmonk-api` | TransactionalMessage | the customer notices run as transactional messages | MISSING · gap:incident-timeline-link |
+| 20 | `postiz-agent` | SocialNotification | the public statement posts as a social notification | EXISTS · J034 |
+| 21 | `caddy-mcp` | Route | the exposed hostnames are Caddy Routes to their Upstreams | MISSING · gap:network-edge-link |
+| 22 | `cloudflare-mcp` | CloudflareOperation | the edge DNS and proxy operations for the same hostnames | MISSING · gap:network-edge-link |
+| 23 | `technitium-dns-mcp` | DnsAdminAccount | the DNS admin account the attacker may hold | EXISTS · J004 |
+| 24 | `tunnel-manager` | SecurityAudit | the audit trail of the tunnels | EXISTS · J010 |
+| 25 | `frigate-mcp` | FrigateDetection | the office camera detections corroborate the physical access | EXISTS · J037 |
+| 26 | `medulla-tsdb` | TimeBucket | the sign-in and access history is time buckets as-of the breach | EXISTS · engine grounding |
+| 27 | `medulla-owl-reasoner` | ClassAssertion | the breach closure (vendor to secret to identity to data to obligation) is a transitive chain | EXISTS · engine grounding |
+| 28 | `medulla-shacl` | NodeShape | every exposed secret and account has an owner, a rotation and a revocation | EXISTS · engine grounding |
+| 29 | `medulla-shex` | ShapeExpression | the notification payloads conform to the regulator's shapes | EXISTS · engine grounding |
+| 30 | `medulla-prover` | Claim | the containment claim: no running service is left without a valid credential | EXISTS · engine grounding |
+| 31 | `medulla-document` | Document | the notification packets and the evidence are documents with spans | EXISTS · J071 |
+| 32 | `medulla-decision-policy` | HardConstraint | the notification deadlines and the containment budget are hard constraints | EXISTS · engine grounding |
+| 33 | `medulla-decision-rank` | RankedOption | the notification and containment options are ranked by deadline and exposure | EXISTS · engine grounding |
+| 34 | `medulla-decision-outcomes` | Outcome | the breach verdict and its seal | EXISTS · engine grounding |
+
+### Checks
+
+- **OWL** — the breach closure is materialized through the identity and access vocabulary
+- **SHACL** — every exposed secret and account has an owner, a rotation and a revocation
+- **ShEx** — the notification payloads conform to the regulator's shapes at the graph boundary
+- **Lean** — no running service is left without a valid credential (prover claim through the lean-mcp transport)
+- **statistical decision** — notification and containment options ranked by deadline and exposure
+
+### Actions (each with its approval step)
+
+1. rotate the exposed credentials and revoke the sessions — *approval:* the security lead approves each rotation; the identity owner co-signs
+2. assemble the affected data subjects and the obligations — *approval:* the privacy officer accepts the affected set; the deadlines are hard constraints
+3. file the notifications and post the timeline — *approval:* the compliance officer and counsel approve each filing
+4. seal the breach verdict — *approval:* the CISO signs the sealed verdict; the board is notified
+
+### Agent graph
+
+1. identity agent walks the vendor's accounts through both IdPs and assembles the reachability query
+2. secret agent proposes the rotation order and stages the writes (human approval gate)
+3. privacy agent assembles the data subjects, the obligations and the filings (human approval gate)
+4. compliance agent files the notifications, the timeline and the sealed verdict
+
+### Missing joins this question exposes
+
+- `control-evidence-link` → proposed SCION-CONTROL-EVIDENCE-R001 (SCION-scion-sdk): control-to-evidence link
+- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+- `network-edge-link` → proposed SCION-NETWORK-EDGE-R001 (SCION-scion-sdk): network edge link
+- `secret-repo-reference` → proposed SCION-SECRET-REPO-REFERENCE-R001 (SCION-scion-sdk): secret-to-repository reference
+
+### Competency question (executable form)
+
+> Which nodes does the breach walk mark MISSING, and what do they gate?
+
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 9 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+
+```json
+{
+ "id": "UC-Q30",
+ "title": "The third-party breach: contain, notify, seal",
+ "role": "CISO",
+ "showcase": null,
+ "question": "A vendor that holds our customers' data is breached. What did they hold, who is affected, which obligations fire by when \u2014 contain it, notify, and seal the verdict.",
+ "hops": [
+  {
+   "node": "salesforce-agent",
+   "class": "Contact",
+   "via": "the customer contacts the vendor's CRM held",
+   "join_state": "EXISTS",
+   "join_ref": "J040",
+   "join_evidence": "connector ontology packs subClassOf core:Person (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "twenty-mcp",
+   "class": "CrmNote",
+   "via": "the notes the vendor kept on the same customers",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "emerald-exchange",
+   "class": "KYCRecord",
+   "via": "the KYC records the vendor held",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "onetrust-api",
+   "class": "DataSubject",
+   "via": "the data subjects whose personal data the vendor processed",
+   "join_state": "MISSING",
+   "join_ref": "gap:control-evidence-link",
+   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
+  },
+  {
+   "node": "onetrust-api",
+   "class": "PrivacyIncident",
+   "via": "the breach is a PrivacyIncident in the privacy register",
+   "join_state": "EXISTS",
+   "join_ref": "J028",
+   "join_evidence": "connector ontology packs subClassOf core:Incident (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "ciso-assistant-api",
+   "class": "Incident",
+   "via": "the security incident opens in the compliance platform",
+   "join_state": "MISSING",
+   "join_ref": "gap:control-evidence-link",
+   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
+  },
+  {
+   "node": "legal-peripherals-mcp",
+   "class": "RegulatoryFiling",
+   "via": "the breach notifications are regulatory filings",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "legal-peripherals-mcp",
+   "class": "Obligation",
+   "via": "the notification obligations by statute and by contract",
+   "join_state": "EXISTS",
+   "join_ref": "J021",
+   "join_evidence": "connector ontology packs subClassOf core:Document (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "openbao-mcp",
+   "class": "Credential",
+   "via": "the vendor's secret store held our integration credentials",
+   "join_state": "EXISTS",
+   "join_ref": "J052",
+   "join_evidence": "connector ontology packs subClassOf core:Server (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "vaultwarden-mcp",
+   "class": "VaultwardenLoginItem",
+   "via": "the vault items the vendor's staff held",
+   "join_state": "EXISTS",
+   "join_ref": "J017",
+   "join_evidence": "connector ontology packs subClassOf core:Credential (hr-v1); mapping exists on main"
+  },
+  {
+   "node": "github-agent",
+   "class": "PullRequest",
+   "via": "the vendor's public repository leaked the token",
+   "join_state": "MISSING",
+   "join_ref": "gap:secret-repo-reference",
+   "join_evidence": "No contract key links a repository to its secret-store entry or its scan findings; UC-Q1, UC-Q2 and UC-Q20 need the leak query to walk repository to secret to scan."
+  },
+  {
+   "node": "dockerhub-api",
+   "class": "AccessToken",
+   "via": "the registry tokens the leak exposes",
+   "join_state": "EXISTS",
+   "join_ref": "J017",
+   "join_evidence": "connector ontology packs subClassOf core:Credential (hr-v1); mapping exists on main"
+  },
+  {
+   "node": "lgtm-mcp",
+   "class": "AlertGroup",
+   "via": "the scanner's alert group fired on the leak",
+   "join_state": "EXISTS",
+   "join_ref": "J059",
+   "join_evidence": "connector ontology packs subClassOf core:System (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "keycloak-agent",
+   "class": "User",
+   "via": "the vendor's IdP accounts for our federated users",
+   "join_state": "EXISTS",
+   "join_ref": "J040",
+   "join_evidence": "connector ontology packs subClassOf core:Person (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "okta-agent",
+   "class": "GroupRule",
+   "via": "the group rules that should have contained the anomalous access",
+   "join_state": "EXISTS",
+   "join_ref": "J044",
+   "join_evidence": "connector ontology packs subClassOf core:Policy (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "microsoft-agent",
+   "class": "SecurityIncident",
+   "via": "the M365 security incident correlates the sign-in anomalies",
+   "join_state": "MISSING",
+   "join_ref": "gap:incident-timeline-link",
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+  },
+  {
+   "node": "servicenow-api",
+   "class": "Incident",
+   "via": "the incident record opens the change",
+   "join_state": "MISSING",
+   "join_ref": "gap:incident-timeline-link",
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+  },
+  {
+   "node": "mattermost-mcp",
+   "class": "Channel",
+   "via": "the response timeline posts to the Channel",
+   "join_state": "MISSING",
+   "join_ref": "gap:incident-timeline-link",
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+  },
+  {
+   "node": "listmonk-api",
+   "class": "TransactionalMessage",
+   "via": "the customer notices run as transactional messages",
+   "join_state": "MISSING",
+   "join_ref": "gap:incident-timeline-link",
+   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+  },
+  {
+   "node": "postiz-agent",
+   "class": "SocialNotification",
+   "via": "the public statement posts as a social notification",
+   "join_state": "EXISTS",
+   "join_ref": "J034",
+   "join_evidence": "connector ontology packs subClassOf core:Message (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "caddy-mcp",
+   "class": "Route",
+   "via": "the exposed hostnames are Caddy Routes to their Upstreams",
+   "join_state": "MISSING",
+   "join_ref": "gap:network-edge-link",
+   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+  },
+  {
+   "node": "cloudflare-mcp",
+   "class": "CloudflareOperation",
+   "via": "the edge DNS and proxy operations for the same hostnames",
+   "join_state": "MISSING",
+   "join_ref": "gap:network-edge-link",
+   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+  },
+  {
+   "node": "technitium-dns-mcp",
+   "class": "DnsAdminAccount",
+   "via": "the DNS admin account the attacker may hold",
+   "join_state": "EXISTS",
+   "join_ref": "J004",
+   "join_evidence": "connector ontology packs subClassOf core:Account (finance-v1); mapping exists on main"
+  },
+  {
+   "node": "tunnel-manager",
+   "class": "SecurityAudit",
+   "via": "the audit trail of the tunnels",
+   "join_state": "EXISTS",
+   "join_ref": "J010",
+   "join_evidence": "connector ontology packs subClassOf core:Assessment (trm-v1); mapping exists on main"
+  },
+  {
+   "node": "frigate-mcp",
+   "class": "FrigateDetection",
+   "via": "the office camera detections corroborate the physical access",
+   "join_state": "EXISTS",
+   "join_ref": "J037",
+   "join_evidence": "connector ontology packs subClassOf core:Observation (core-foundation-v1); mapping exists on main"
+  },
+  {
+   "node": "medulla-tsdb",
+   "class": "TimeBucket",
+   "via": "the sign-in and access history is time buckets as-of the breach",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-tsdb: time_bucket and ASOF joins",
+   "join_evidence": "crates/medulla-tsdb: time_bucket and ASOF joins"
+  },
+  {
+   "node": "medulla-owl-reasoner",
+   "class": "ClassAssertion",
+   "via": "the breach closure (vendor to secret to identity to data to obligation) is a transitive chain",
+   "join_state": "EXISTS",
+   "join_ref": "the core mappings on main: identity-v1 and the access vocabulary",
+   "join_evidence": "the core mappings on main: identity-v1 and the access vocabulary"
+  },
+  {
+   "node": "medulla-shacl",
+   "class": "NodeShape",
+   "via": "every exposed secret and account has an owner, a rotation and a revocation",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-shacl: Method::ShaclValidate and the commit-write guard",
+   "join_evidence": "crates/medulla-shacl: Method::ShaclValidate and the commit-write guard"
+  },
+  {
+   "node": "medulla-shex",
+   "class": "ShapeExpression",
+   "via": "the notification payloads conform to the regulator's shapes",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-shex: Method::ShexValidate (docs/capabilities.md)",
+   "join_evidence": "crates/medulla-shex: Method::ShexValidate (docs/capabilities.md)"
+  },
+  {
+   "node": "medulla-prover",
+   "class": "Claim",
+   "via": "the containment claim: no running service is left without a valid credential",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-prover: Method::JustifyClaim with the lean-mcp client adapter",
+   "join_evidence": "crates/medulla-prover: Method::JustifyClaim with the lean-mcp client adapter"
+  },
+  {
+   "node": "medulla-document",
+   "class": "Document",
+   "via": "the notification packets and the evidence are documents with spans",
+   "join_state": "EXISTS",
+   "join_ref": "J071",
+   "join_evidence": "capability classes and connector superclasses both name core:Document on main"
+  },
+  {
+   "node": "medulla-decision-policy",
+   "class": "HardConstraint",
+   "via": "the notification deadlines and the containment budget are hard constraints",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)",
+   "join_evidence": "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)"
+  },
+  {
+   "node": "medulla-decision-rank",
+   "class": "RankedOption",
+   "via": "the notification and containment options are ranked by deadline and exposure",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-rank: Method::Decide",
+   "join_evidence": "crates/medulla-decision-rank: Method::Decide"
+  },
+  {
+   "node": "medulla-decision-outcomes",
+   "class": "Outcome",
+   "via": "the breach verdict and its seal",
+   "join_state": "EXISTS",
+   "join_ref": "crates/medulla-decision-outcome-types",
+   "join_evidence": "crates/medulla-decision-outcome-types"
+  }
+ ],
+ "hop_count": 34,
+ "checks": [
+  {
+   "layer": "OWL",
+   "what": "the breach closure is materialized through the identity and access vocabulary"
+  },
+  {
+   "layer": "SHACL",
+   "what": "every exposed secret and account has an owner, a rotation and a revocation"
+  },
+  {
+   "layer": "ShEx",
+   "what": "the notification payloads conform to the regulator's shapes at the graph boundary"
+  },
+  {
+   "layer": "Lean",
+   "what": "no running service is left without a valid credential (prover claim through the lean-mcp transport)"
+  },
+  {
+   "layer": "statistical decision",
+   "what": "notification and containment options ranked by deadline and exposure"
+  }
+ ],
+ "actions": [
+  {
+   "action": "rotate the exposed credentials and revoke the sessions",
+   "approval": "the security lead approves each rotation; the identity owner co-signs"
+  },
+  {
+   "action": "assemble the affected data subjects and the obligations",
+   "approval": "the privacy officer accepts the affected set; the deadlines are hard constraints"
+  },
+  {
+   "action": "file the notifications and post the timeline",
+   "approval": "the compliance officer and counsel approve each filing"
+  },
+  {
+   "action": "seal the breach verdict",
+   "approval": "the CISO signs the sealed verdict; the board is notified"
+  }
+ ],
+ "agents": [
+  "identity agent walks the vendor's accounts through both IdPs and assembles the reachability query",
+  "secret agent proposes the rotation order and stages the writes (human approval gate)",
+  "privacy agent assembles the data subjects, the obligations and the filings (human approval gate)",
+  "compliance agent files the notifications, the timeline and the sealed verdict"
+ ],
+ "missing": [
+  "control-evidence-link",
+  "incident-timeline-link",
+  "network-edge-link",
+  "secret-repo-reference"
+ ],
+ "domains": [
+  "security",
+  "identity",
+  "enterprise-architecture-privacy",
+  "data-platforms"
+ ],
+ "competency_question": {
+  "id": "CQ-UC-Q30",
+  "question": "Which nodes does the breach walk mark MISSING, and what do they gate?",
+  "query": {
+   "fixture": "hop-chain",
+   "where": [
+    {
+     "field": "join_state",
+     "op": "==",
+     "value": "MISSING"
+    }
+   ],
+   "collect": "node"
+  },
+  "expected": [
+   "onetrust-api",
+   "ciso-assistant-api",
+   "github-agent",
+   "microsoft-agent",
+   "servicenow-api",
+   "mattermost-mcp",
+   "listmonk-api",
+   "caddy-mcp",
+   "cloudflare-mcp"
+  ]
+ }
 }
 ```

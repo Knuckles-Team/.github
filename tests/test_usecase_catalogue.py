@@ -2,12 +2,16 @@
 
 Re-derives the coverage matrix, the join references and the gap-row proposals
 from the committed files only: catalogue/universe.json, the machine-readable
-metadata blocks of catalogue/questions.md, catalogue/coverage.md and
-catalogue/gap-rows.md. Standard library and pytest only.
+metadata blocks of catalogue/questions.md, catalogue/coverage.md,
+catalogue/gap-rows.md and catalogue/overlap.md. It also runs every question's
+competency question against the fixture graph built from its own hop chain, and
+re-checks the domain coverage, the medulla-native hop usage and the
+consolidation of the gap rows. Standard library and pytest only.
 """
 
 import json
 import re
+from itertools import combinations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,10 +20,91 @@ UNIVERSE = CATALOGUE / "universe.json"
 QUESTIONS_MD = CATALOGUE / "questions.md"
 COVERAGE_MD = CATALOGUE / "coverage.md"
 GAP_ROWS_MD = CATALOGUE / "gap-rows.md"
+OVERLAP_MD = CATALOGUE / "overlap.md"
 
 JOIN_STATES = {"EXISTS", "INFERRABLE", "MISSING"}
 CHECK_LAYERS = {"OWL", "SHACL", "ShEx", "Lean", "statistical decision"}
 ROW_ID = re.compile(r"^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-R[0-9]{3}(\.[0-9]+)*$")
+
+# The fourteen catalogue domains every question is tagged with.
+DOMAINS_14 = frozenset(
+    {
+        "security",
+        "engineering",
+        "finance",
+        "enterprise-architecture-privacy",
+        "earth-and-safety",
+        "science-research",
+        "home-and-family",
+        "making-hardware",
+        "land-and-cities",
+        "media",
+        "identity",
+        "data-platforms",
+        "robotics",
+        "quantum",
+    }
+)
+
+# Class names generic enough that sharing one is a vocabulary collision, not a
+# shared source: the overlap review pairs connectors on shared domains or
+# shared non-collision classes only.
+COLLISION_CLASSES = frozenset(
+    {
+        "Account",
+        "App",
+        "Application",
+        "Assessment",
+        "Camera",
+        "Channel",
+        "Credential",
+        "Dataset",
+        "Decision",
+        "Document",
+        "Event",
+        "File",
+        "Goal",
+        "Group",
+        "Incident",
+        "Job",
+        "Library",
+        "MediaItem",
+        "Message",
+        "Model",
+        "Observation",
+        "Organization",
+        "Person",
+        "Phase",
+        "Place",
+        "Policy",
+        "Prompt",
+        "Resource",
+        "Role",
+        "Skill",
+        "State",
+        "System",
+        "Tag",
+        "Task",
+        "Tool",
+        "Transaction",
+        "User",
+        "WorkItem",
+    }
+)
+
+# The consolidated connector owners a CONN- row may name: extension targets
+# (existing or queued connectors) and the three consolidated new connectors.
+CONSOLIDATED_OWNER_TOKENS = (
+    "breakwater-connector",
+    "stratigraph-connector",
+    "fieldguide-connector",
+    "transit-mobility-mcp",
+    "tracewright-connector",
+    "firmwright-connector",
+    "land-records-connector",
+    "community-data-connector",
+    "infra-sites-connector",
+)
 
 # The workspace manifest's connector set, pinned at catalogue time (2026-12-11).
 # Drift fails closed: when the fleet's manifest changes, this pinned set must be
@@ -350,7 +435,7 @@ def test_questions_chain_within_the_band_and_end_in_actions():
                 assert ref.strip(), f"{qid}: hop {node} has an empty join reference"
 
     assert over20 >= 10, f"only {over20} questions exceed 20 hops (need >= 10)"
-    assert over30 >= 3, f"only {over30} questions exceed 30 hops (need >= 3)"
+    assert over30 >= 5, f"only {over30} questions exceed 30 hops (need >= 5)"
 
 
 # spec: ORG-CATALOGUE-R003
@@ -460,3 +545,189 @@ def test_missing_joins_have_proposed_rows():
         assert len(from_missing[name]) == count, (
             f"{row_id} claims {count} unblocked questions, the questions expose {len(from_missing[name])}"
         )
+
+
+# spec: ORG-CATALOGUE-R003
+def test_questions_tag_the_fourteen_domains():
+    """Every question carries its domain tags; every one of the fourteen
+    catalogue domains carries at least three questions."""
+    metas = _question_metas()
+    per_domain = {d: 0 for d in DOMAINS_14}
+    for meta in metas:
+        domains = meta.get("domains")
+        assert isinstance(domains, list) and domains, f"{meta['id']}: no domain tags"
+        for domain in domains:
+            assert domain in DOMAINS_14, f"{meta['id']}: unknown domain {domain!r}"
+            per_domain[domain] += 1
+    thin = {d: n for d, n in per_domain.items() if n < 3}
+    assert not thin, f"domains under three questions: {thin}"
+
+
+# spec: ORG-CATALOGUE-R003
+def test_medulla_native_hops_are_used():
+    """Medulla native hops are used in at least half of the questions: every
+    question chains at least one, and the over-30 band is no exception."""
+    metas = _question_metas()
+    capabilities = set(CAPABILITIES)
+
+    def has_medulla(meta):
+        return any(hop["node"] in capabilities for hop in meta["hops"])
+
+    with_medulla = sum(1 for meta in metas if has_medulla(meta))
+    assert with_medulla * 2 >= len(metas), (
+        f"only {with_medulla} of {len(metas)} questions carry medulla native hops "
+        "(need at least half)"
+    )
+    for meta in metas:
+        assert has_medulla(meta), f"{meta['id']}: no medulla native hop on the chain"
+    over30 = [meta for meta in metas if len(meta["hops"]) > 30]
+    assert over30, "no question exceeds 30 hops"
+    over30_medulla = sum(1 for meta in over30 if has_medulla(meta))
+    assert over30_medulla * 2 >= len(over30), (
+        f"only {over30_medulla} of {len(over30)} over-30 questions carry medulla hops"
+    )
+
+
+def _cq_walk(meta: dict, cq: dict) -> list:
+    """The executable competency question: the fixture graph is the question's
+    own hop chain; the walk follows the contiguous path subsequence (or the
+    full chain), applies the where filters, and collects the field."""
+    hops = meta["hops"]
+    query = cq["query"]
+    path = query.get("path")
+    if path:
+        idxs = []
+        for node in path:
+            hits = [i for i, hop in enumerate(hops) if hop["node"] == node]
+            assert hits, f"{meta['id']}: CQ path node {node} is not a hop of the chain"
+            idxs.append(hits[0])
+        assert idxs == list(range(idxs[0], idxs[-1] + 1)), (
+            f"{meta['id']}: the CQ path is not a contiguous subsequence of the chain"
+        )
+        selected = hops[idxs[0] : idxs[-1] + 1]
+    else:
+        selected = list(hops)
+    for pred in query["where"]:
+        assert set(pred) == {"field", "op", "value"}, f"{meta['id']}: bad predicate"
+        field, op, value = pred["field"], pred["op"], pred["value"]
+        assert op in ("==", "!="), f"{meta['id']}: unknown operator {op!r}"
+        if op == "==":
+            selected = [h for h in selected if h.get(field) == value]
+        else:
+            selected = [h for h in selected if h.get(field) != value]
+    return [h[query["collect"]] for h in selected]
+
+
+# spec: ORG-CATALOGUE-R003
+def test_competency_questions_are_executable():
+    """Every question carries a competency-question form, and running it
+    against the fixture graph built from its own hop chain answers exactly the
+    expected results — the form a spec row binds to."""
+    metas = _question_metas()
+    for meta in metas:
+        qid = meta["id"]
+        cq = meta.get("competency_question")
+        assert isinstance(cq, dict), f"{qid}: no competency question"
+        assert cq["id"] == f"CQ-{qid}", f"{qid}: competency question id mismatch"
+        assert cq["question"].strip(), f"{qid}: the competency question is empty"
+        query = cq["query"]
+        assert query["fixture"] == "hop-chain", (
+            f"{qid}: the fixture must be the question's own hop chain"
+        )
+        assert query["collect"] in ("node", "class", "join_ref", "join_state"), (
+            f"{qid}: unknown collect field {query['collect']!r}"
+        )
+        result = _cq_walk(meta, cq)
+        assert result, f"{qid}: the competency question answers nothing"
+        assert result == cq["expected"], (
+            f"{qid}: the competency question walks to {result}, the metadata expects "
+            f"{cq['expected']}"
+        )
+
+
+# spec: ORG-CATALOGUE-R005
+def test_overlap_review_covers_every_connector_pair():
+    """Every pair of existing connectors whose sources or classes overlap is
+    reviewed in catalogue/overlap.md with a merge recommendation; the merge
+    decisions carry hard-cutover steps and the designated boundaries are
+    recorded."""
+    universe = _universe()
+    connectors = sorted(
+        (e for e in universe["entries"] if e["kind"] == "connector"),
+        key=lambda e: e["name"],
+    )
+    expected = set()
+    for a, b in combinations(connectors, 2):
+        shared = (set(a["classes"]) & set(b["classes"])) - COLLISION_CLASSES
+        if a["domain"] == b["domain"] or shared:
+            expected.add((a["name"], b["name"]))
+    assert expected, "the universe derives no overlapping connector pairs"
+
+    text = OVERLAP_MD.read_text(encoding="utf-8")
+    listed = set()
+    for line in text.splitlines():
+        match = re.match(r"^\| `([a-z0-9.-]+)` × `([a-z0-9.-]+)` \|", line)
+        if match:
+            listed.add((match.group(1), match.group(2)))
+    assert listed == expected, (
+        f"overlap.md reviews {len(listed)} pairs, the universe derives "
+        f"{len(expected)}; missing {sorted(expected - listed)[:5]}, "
+        f"extra {sorted(listed - expected)[:5]}"
+    )
+
+    # The merge decision and its hard-cutover steps.
+    assert "MERGE — hard cutover into astrolabe-connector" in text, (
+        "overlap.md records no merge decision"
+    )
+    steps = [line for line in text.splitlines() if re.match(r"^\d+\. ", line)]
+    assert len(steps) >= 5, (
+        f"the hard-cutover procedure has {len(steps)} steps (need >= 5)"
+    )
+
+    # The designated boundaries are recorded, so neither connector grows the
+    # other's source.
+    for name in (
+        "seismic-events-mcp",
+        "stratigraph-connector",
+        "weather-observations-mcp",
+        "breakwater-connector",
+    ):
+        assert name in text, f"overlap.md does not record the {name} boundary"
+
+
+# spec: ORG-CATALOGUE-R005
+def test_gap_rows_re_express_every_gap_first():
+    """The consolidation rule: every data-family gap is re-expressed as an
+    extension of an existing or queued connector, or grouped into one of the
+    consolidated new connectors; shared contracts stay with scion-sdk and the
+    served venue with arbora (ecosystem-boundaries)."""
+    gap_text = GAP_ROWS_MD.read_text(encoding="utf-8")
+    assert "## Consolidation" in gap_text, (
+        "gap-rows.md does not re-express the gaps as connector extensions"
+    )
+    ranked = [
+        line
+        for line in gap_text.splitlines()
+        if re.match(r"\| \d+ \| `[A-Z][A-Z0-9-]*-R\d{3}` \|", line)
+    ]
+    assert ranked, "gap-rows.md ranks no rows"
+    for line in ranked:
+        match = re.match(
+            r"^\| \d+ \| `([A-Z][A-Z0-9-]*-R\d{3})` \| (.+?) \| \d+ \(", line
+        )
+        assert match, f"ranked row has no owner column: {line[:80]}"
+        row_id, owner = match.group(1), match.group(2)
+        if row_id.startswith("SCION-"):
+            assert "scion-sdk" in owner, (
+                f"shared contract {row_id} is not owned by scion-sdk: {owner}"
+            )
+        elif row_id.startswith("ARBORA-"):
+            assert "arbora" in owner, (
+                f"served operation {row_id} is not owned by arbora: {owner}"
+            )
+        elif row_id.startswith("CONN-"):
+            assert any(token in owner for token in CONSOLIDATED_OWNER_TOKENS), (
+                f"connector row {row_id} names no consolidated owner: {owner}"
+            )
+        else:
+            raise AssertionError(f"unknown row prefix in {row_id}")
