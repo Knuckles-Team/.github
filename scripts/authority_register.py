@@ -95,9 +95,7 @@ def check_single_authority(entries: list[Any]) -> list[str]:
         if isinstance(capability, str) and capability.strip():
             groups.setdefault(capability.strip(), []).append(entry)
     for capability, members in sorted(groups.items()):
-        authorities = {
-            str(member.get("authority_repo") or "") for member in members
-        }
+        authorities = {str(member.get("authority_repo") or "") for member in members}
         if not authorities or "" in authorities:
             findings.append(
                 f"capability {capability}: a decided entry names no authority_repo"
@@ -123,7 +121,9 @@ def _affected_repos(entry: dict) -> set[str]:
     return repos
 
 
-def _linked_work(entry: dict, kinds: tuple[str, ...], flexible: tuple[str, ...]) -> list[str]:
+def _linked_work(
+    entry: dict, kinds: tuple[str, ...], flexible: tuple[str, ...]
+) -> list[str]:
     """Every affected repo needs each required kind; ``flexible`` needs one of its kinds."""
     findings: list[str] = []
     receipts = [r for r in entry.get("receipts", []) if isinstance(r, dict)]
@@ -152,7 +152,10 @@ def check_linked_specs(entries: list[Any]) -> list[str]:
         if state not in DECIDED_OR_LATER:
             continue
         label = f"entry {position} ({entry.get('id', '?')})"
-        if not isinstance(entry.get("authority_repo"), str) or not entry["authority_repo"]:
+        if (
+            not isinstance(entry.get("authority_repo"), str)
+            or not entry["authority_repo"]
+        ):
             findings.append(f"{label}: a decided entry needs one authority_repo")
         owner_spec = entry.get("owner_spec_url")
         if not isinstance(owner_spec, str) or not owner_spec:
@@ -183,7 +186,9 @@ def check_public_urls(entries: list[Any]) -> list[str]:
         if isinstance(consumers, list):
             for repo in consumers:
                 if not _is_repo_name(repo):
-                    findings.append(f"{label}: {repo!r} is not a public repository name")
+                    findings.append(
+                        f"{label}: {repo!r} is not a public repository name"
+                    )
         for field in ("owner_spec_url",):
             value = entry.get(field)
             if value and not _is_public_url(value):
@@ -192,14 +197,18 @@ def check_public_urls(entries: list[Any]) -> list[str]:
         if isinstance(specs, list):
             for url in specs:
                 if not _is_public_url(url):
-                    findings.append(f"{label}: a consumer_spec_url is not public: {url!r}")
+                    findings.append(
+                        f"{label}: a consumer_spec_url is not public: {url!r}"
+                    )
         receipts = entry.get("receipts")
         if isinstance(receipts, list):
             findings.extend(_receipt_findings(label, receipts))
         if entry.get("decision_state") == "CLOSED" and not _closed_implementation(
             entry, receipts if isinstance(receipts, list) else []
         ):
-            findings.append(f"{label}: a closed entry needs a merged implementation receipt")
+            findings.append(
+                f"{label}: a closed entry needs a merged implementation receipt"
+            )
     return findings
 
 
@@ -229,7 +238,9 @@ def _receipt_findings(label: str, receipts: list[Any]) -> list[str]:
         if not _is_public_url(receipt.get("url")):
             findings.append(f"{label}: receipt {ident} has no public URL")
         if receipt.get("kind") not in RECEIPT_KINDS:
-            findings.append(f"{label}: receipt has unknown kind {receipt.get('kind')!r}")
+            findings.append(
+                f"{label}: receipt has unknown kind {receipt.get('kind')!r}"
+            )
     return findings
 
 

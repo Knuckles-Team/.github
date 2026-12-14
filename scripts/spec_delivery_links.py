@@ -1,7 +1,7 @@
 """Render the organization README spec-delivery section from SPEC_DELIVERY_PAGES."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 try:
     from .public_spec_report import SPEC_DELIVERY_PAGES
@@ -26,7 +26,10 @@ def url(repo):
 
 
 def render():
-    links = " · ".join(f"**[{DISPLAY_NAMES.get(repo, repo)}]({url(repo)})**" for repo in SPEC_DELIVERY_PAGES)
+    links = " · ".join(
+        f"**[{DISPLAY_NAMES.get(repo, repo)}]({url(repo)})**"
+        for repo in SPEC_DELIVERY_PAGES
+    )
     return f"{BEGIN}\nSpec delivery: {links}\n{END}"
 
 

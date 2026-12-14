@@ -18,7 +18,9 @@ from scripts.public_spec_report import render
 ROOT = Path(__file__).resolve().parents[1]
 REGISTER = ROOT / "specs/crossrepo-authority-governance/authority-register.json"
 OWNER_SPEC = "https://github.com/Knuckles-Team/arbora/blob/main/specs/example/spec.md"
-CONSUMER_SPEC = "https://github.com/Knuckles-Team/overstory/blob/main/specs/example/spec.md"
+CONSUMER_SPEC = (
+    "https://github.com/Knuckles-Team/overstory/blob/main/specs/example/spec.md"
+)
 FULL_SHA = "a" * 40
 
 
@@ -97,8 +99,11 @@ def test_one_authority_per_capability_once_decided():
         decision_state="CLOSED",
         owner_spec_url=OWNER_SPEC,
         consumer_spec_urls=[CONSUMER_SPEC],
-        receipts=[receipt(repository="scion-sdk"), receipt("test", "scion-sdk"),
-                  receipt("consumer", "scion-sdk")],
+        receipts=[
+            receipt(repository="scion-sdk"),
+            receipt("test", "scion-sdk"),
+            receipt("consumer", "scion-sdk"),
+        ],
     )
     findings = validate_register(register(decided, closed))
     assert any("competing authorities" in text for text in findings)
@@ -118,8 +123,13 @@ def test_decided_entry_links_owner_and_consumer_specs():
     )
     assert any("owner_spec_url" in text for text in findings)
     findings = validate_register(
-        register(entry(authority_repo="arbora", decision_state="DECIDED",
-                       owner_spec_url=OWNER_SPEC))
+        register(
+            entry(
+                authority_repo="arbora",
+                decision_state="DECIDED",
+                owner_spec_url=OWNER_SPEC,
+            )
+        )
     )
     assert any("consumer_spec_urls" in text for text in findings)
     migrating = entry(

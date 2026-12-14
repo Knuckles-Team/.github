@@ -91,13 +91,26 @@ def test_uncommitted_manifest_cannot_advance_status(tmp_path: Path):
 
 def v2_manifest(**changes):
     base = {
-        "schema_version": 2, "spec_id": "S-001", "owner_repo": REPO,
-        "delivery_state": "VERIFIED", "requirement_ids": ["S-R001", "S-R002"],
+        "schema_version": 2,
+        "spec_id": "S-001",
+        "owner_repo": REPO,
+        "delivery_state": "VERIFIED",
+        "requirement_ids": ["S-R001", "S-R002"],
         "requirements": [
-            {"id": "S-R001", "title": "a", "delivery_state": "VERIFIED",
-             "landed_in": ["abc1234"], "verified_by": ["tests/t.py::a"]},
-            {"id": "S-R002", "title": "b", "delivery_state": "RETIRED",
-             "landed_in": [], "verified_by": []},
+            {
+                "id": "S-R001",
+                "title": "a",
+                "delivery_state": "VERIFIED",
+                "landed_in": ["abc1234"],
+                "verified_by": ["tests/t.py::a"],
+            },
+            {
+                "id": "S-R002",
+                "title": "b",
+                "delivery_state": "RETIRED",
+                "landed_in": [],
+                "verified_by": [],
+            },
         ],
     }
     base.update(changes)
@@ -107,8 +120,12 @@ def v2_manifest(**changes):
 def test_v2_manifest_is_read_natively():
     row = evaluate_status(REPO, "s", "specs/s/spec.md", v2_manifest())
     assert (row["delivery"], row["problem"]) == ("VERIFIED", "")
-    assert evaluate_status(REPO, "s", "specs/s/spec.md",
-                           v2_manifest(delivery_state="BUILT"))["delivery"] == "UNKNOWN"
+    assert (
+        evaluate_status(
+            REPO, "s", "specs/s/spec.md", v2_manifest(delivery_state="BUILT")
+        )["delivery"]
+        == "UNKNOWN"
+    )
 
 
 REQUIREMENTS = (
@@ -125,7 +142,9 @@ def git_source_fixture(tmp_path: Path, land: bool = True, bind: bool = False) ->
     """A real temporary repository: specs, origin, a landing trailer, no status.json."""
     repo = tmp_path / "source"
     (repo / "specs" / "s").mkdir(parents=True)
-    run = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
+    run = lambda *a: subprocess.run(
+        ["git", "-C", str(repo), *a], check=True, capture_output=True
+    )
     run("init", "-q", "-b", "main")
     run("config", "user.email", "t@example.com")
     run("config", "user.name", "Test")
@@ -151,7 +170,10 @@ def git_source_fixture(tmp_path: Path, land: bool = True, bind: bool = False) ->
 
 def head_of(repo: Path) -> str:
     process = subprocess.run(
-        ["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+        ["git", "-C", str(repo), "rev-parse", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
     )
     return process.stdout.strip()
 
@@ -160,6 +182,7 @@ def head_of(repo: Path) -> str:
 def test_status_documents_are_generated_from_the_head_commit(tmp_path: Path):
     """The seam returns the pipelines generator map for one commit, unchanged."""
     from pipelines_hooks.specs.generator import generate_at
+
     from scripts.public_spec_report import read_status_documents
 
     repo = git_source_fixture(tmp_path)
@@ -173,12 +196,12 @@ def test_status_documents_are_generated_from_the_head_commit(tmp_path: Path):
     assert document["spec_id"] == "S"
 
 
-
 def test_v2_committed_specs_counts_verified_and_demotes_off_main(tmp_path: Path):
     # Migrated for read-time status: the same claims now come from a landing
     # trailer and a bound test in the fixture's own history, and the off-main
     # demotion comes from a landing commit left off the default branch.
     from scripts.requirement_progress import progress
+
     _, rows = committed_specs(git_source_fixture(tmp_path, bind=True), REPO)
     assert rows[0]["delivery"] == "VERIFIED" and rows[0]["acceptance"] == "ACCEPTED"
     done = progress(rows[0]["requirements"])
@@ -219,6 +242,7 @@ def test_a_shallow_checkout_fails_the_render_with_status_uncomputable(
     import sys
 
     import pytest
+
     from scripts import public_spec_report as report
 
     repo = git_source_fixture(tmp_path)
@@ -292,6 +316,7 @@ def test_cli_renders_landed_state_for_a_repository_without_committed_status(
         capture_output=True,
         text=True,
         cwd=root,
+        check=False,
     )
     assert result.returncode == 0, result.stderr
     page = out.read_text(encoding="utf-8")
@@ -316,13 +341,19 @@ def test_renamed_repositories_keep_the_workflow_checkout_paths():
     from scripts.public_spec_report import REPOS, SPEC_DELIVERY_PAGES
 
     renamed = {
-        "epistemic-graph": "medulla", "agent-utilities": "meristem",
-        "agent-connector-sdk": "scion-sdk", "agent-webui": "overstory",
-        "agent-terminal-ui": "tuig", "geniusbot": "axil",
+        "epistemic-graph": "medulla",
+        "agent-utilities": "meristem",
+        "agent-connector-sdk": "scion-sdk",
+        "agent-webui": "overstory",
+        "agent-terminal-ui": "tuig",
+        "geniusbot": "axil",
     }
     workflow = Path(".github/workflows/spec-status-pages.yml").read_text()
     for old, new in renamed.items():
         assert new in REPOS and new in SPEC_DELIVERY_PAGES
         assert old not in REPOS and old not in SPEC_DELIVERY_PAGES
-        assert f"repository: Knuckles-Team/{new}\n          path: sources/{old}\n" in workflow
+        assert (
+            f"repository: Knuckles-Team/{new}\n          path: sources/{old}\n"
+            in workflow
+        )
         assert f"--repo {new}=sources/{old} " in workflow

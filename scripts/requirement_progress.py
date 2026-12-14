@@ -11,7 +11,8 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 DELIVERED = frozenset({"LANDED", "VERIFIED", "CLOSED"})
 IN_PROGRESS = frozenset({"BUILDING", "BUILT"})
@@ -35,14 +36,20 @@ def _proven_state_v2(entry: dict[str, Any], on_main) -> tuple[str, str]:
         return "UNKNOWN", "Unsupported requirement state"
     if state in {"LANDED", "VERIFIED"}:
         landed = entry.get("landed_in")
-        shas = [v for v in landed if isinstance(v, str) and COMMIT.fullmatch(v)] if isinstance(landed, list) else []
+        shas = (
+            [v for v in landed if isinstance(v, str) and COMMIT.fullmatch(v)]
+            if isinstance(landed, list)
+            else []
+        )
         if not shas:
             return "UNKNOWN", "Delivered claim lacks a landed_in commit"
         if not any(on_main(sha) for sha in shas):
             return "UNKNOWN", "landed_in commit is not on the default branch"
     if state == "VERIFIED":
         tests = entry.get("verified_by")
-        if not isinstance(tests, list) or not any(isinstance(t, str) and t.strip() for t in tests):
+        if not isinstance(tests, list) or not any(
+            isinstance(t, str) and t.strip() for t in tests
+        ):
             return "UNKNOWN", "VERIFIED claim lacks verified_by test ids"
     return state, ""
 

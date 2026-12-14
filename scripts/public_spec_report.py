@@ -21,11 +21,11 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .requirement_progress import progress, requirement_rows
     from .authority_register import register_summary
+    from .requirement_progress import progress, requirement_rows
 except ImportError:  # direct script invocation from the workflow
-    from requirement_progress import progress, requirement_rows
     from authority_register import register_summary
+    from requirement_progress import progress, requirement_rows
 
 REPOS = (
     ".github",
@@ -131,7 +131,7 @@ def read_status_documents(repo: Path, head: str) -> dict[str, dict]:
     return generate_at(str(repo), head)
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def generator_commit() -> str:
     """The pipelines checkout HEAD the status documents were computed with.
 
@@ -189,7 +189,9 @@ def demote_v2(row: dict[str, Any]) -> None:
     failed = [item for item in row["requirements"] if item["state"] == "UNKNOWN"]
     if failed:
         row["delivery"] = "UNKNOWN"
-        row["problem"] = f"{len(failed)} requirement claim(s) lack proof: {failed[0]['problem']}"
+        row["problem"] = (
+            f"{len(failed)} requirement claim(s) lack proof: {failed[0]['problem']}"
+        )
     elif row["delivery"] == "VERIFIED":
         row["acceptance"] = "ACCEPTED"
 
@@ -360,7 +362,7 @@ def progress_cell(row: dict[str, Any]) -> str:
     return (
         f'<progress max="{done["total"] or 1}" value="{done["delivered"]}"></progress> '
         f"{done['delivered']}/{done['total']} ({done['percent']}%)"
-        f'<br><small>{breakdown(done)}</small>{detail}'
+        f"<br><small>{breakdown(done)}</small>{detail}"
     )
 
 
@@ -369,7 +371,9 @@ def repo_summary(rows: list[dict[str, Any]]) -> str:
     lines = []
     everything: list[dict[str, str]] = []
     for repo in REPOS:
-        owned = [item for row in rows if row["repo"] == repo for item in row["requirements"]]
+        owned = [
+            item for row in rows if row["repo"] == repo for item in row["requirements"]
+        ]
         if not owned:
             continue
         everything.extend(owned)
@@ -444,6 +448,7 @@ def render(
             f"<td>{badge(row['delivery'])}</td><td>{badge(row['acceptance'])}</td>"
             f"<td>{progress_cell(row)}</td><td>{proof}{issue}</td></tr>"
         )
+
     def revision_item(repo: str, revision: str | tuple[str, str]) -> str:
         head, generator = revision if isinstance(revision, tuple) else (revision, "")
         item = (
