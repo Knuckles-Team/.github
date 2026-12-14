@@ -1,7 +1,7 @@
 {
-  "checked_at": "2026-12-07T02:24:04.149238+00:00",
+  "checked_at": "2026-12-14T15:28:07.894089+00:00",
   "source_sha256": {
-    "profile/README.md": "e48f400d791798974f37b9037f31049b2eb5ad574b63a23b1e1671c6c3b3d404",
+    "profile/README.md": "bb646914a8ea17d12d67638eb5d288b7b6769c4d777eaf600c188407e2192df3",
     "site/index.html": "1468dc0af3ca18aa898cd32e1b9d18d9270dd518f1f2ddb07646f4ae9b1d533d",
     "site/skills.html": "9ec257e2db503c180a79f15b738e981df457f4000eab5fcacda7a1c2af8cf7e0"
   },
@@ -485,6 +485,16 @@
       ]
     },
     {
+      "url": "https://knuckles-team.github.io/.github/use-cases/",
+      "status": 200,
+      "final_url": "https://knuckles-team.github.io/.github/use-cases/",
+      "content_type": "text/html; charset=utf-8",
+      "result": "passed",
+      "sources": [
+        "profile/README.md"
+      ]
+    },
+    {
       "url": "https://knuckles-team.github.io/arbora/",
       "status": 200,
       "final_url": "https://knuckles-team.github.io/arbora/",
@@ -658,6 +668,11 @@
     },
     {
       "source": "AGENTS.md",
+      "url": "catalogue/questions.md",
+      "result": "passed"
+    },
+    {
+      "source": "AGENTS.md",
       "url": "CONTRIBUTING.md",
       "result": "passed"
     },
@@ -689,11 +704,11 @@
   ],
   "unsupported": [],
   "summary": {
-    "http": 60,
-    "relative": 8,
+    "http": 61,
+    "relative": 9,
     "failed": 0
   },
   "result": "passed",
-  "commit": "5088d48c355228b01358c5a3a4ccf2cbdadcbdde",
+  "commit": "f457afda25d03a7797823ac9462b27211e142074",
   "worktree_changes": []
 }
