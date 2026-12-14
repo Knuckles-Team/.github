@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross-connector use cases</title>
+<meta name="claude:search" content="An explorer of thirty cross-connector use cases, each drawn as a metro line whose stations are the steps a question takes across connectors and engine capabilities. Filter by domain, open a use case to see every step, the reasoning checks, the approved actions, the agent graph and the links between systems still to build. Looks like a transit map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5a6270,#9aa3b2);--rule:light-dark(#e3e6eb,#262b35);--card:light-dark(#f6f7f9,#161a22);--miss:#e6261f;--ok:#00a05a;--inf:#ffb400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 12px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;margin:0 0 8px}
+h3{font-size:18px;margin:24px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:18px;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.figs{display:flex;flex-wrap:wrap;gap:28px;margin:20px 0}
+.fig b{display:block;font-size:40px;font-weight:800;line-height:1}
+.fig span{color:var(--mute);font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#map{width:100%;height:auto;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
+.chip{font:600 14px Figtree,sans-serif;min-height:40px;padding:8px 14px;border-radius:999px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{border-color:currentColor;background:var(--card)}
+.chip:focus-visible,.uc:focus-visible,button:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
+.uc{all:unset;cursor:pointer;display:block;background:var(--card);border-radius:14px;padding:16px 18px;border-left:8px solid var(--c)}
+.uc h4{margin:0 0 4px;font-size:17px;line-height:1.25}
+.uc .meta{font-size:13px;color:var(--mute)}
+.strip{display:flex;align-items:center;margin-top:12px;height:14px;position:relative}
+.strip::before{content:"";position:absolute;left:0;right:0;top:5px;height:4px;background:var(--c);border-radius:2px}
+.strip s{position:relative;flex:1;display:flex;justify-content:center}
+.strip s::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--bg);border:3px solid var(--c)}
+.strip s.m::after{border-color:var(--miss);background:var(--miss)}
+.strip s.i::after{border-color:var(--inf)}
+#detail{border-top:8px solid var(--c,#0a5cff)}
+.q{font-size:clamp(19px,2.2vw,24px);line-height:1.35;font-weight:600;margin:12px 0 20px;max-width:60ch}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol.line{list-style:none;margin:0;padding:0;position:relative}
+ol.line::before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:6px;background:var(--c);border-radius:3px}
+ol.line li{position:relative;padding:6px 0 10px 40px}
+ol.line li::before{content:"";position:absolute;left:4px;top:10px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:4px solid var(--c)}
+ol.line li.m::before{background:var(--miss);border-color:var(--miss)}
+ol.line li.i::before{border-color:var(--inf)}
+.st{font-weight:800}
+.cls{font-size:13px;color:var(--mute);margin-left:6px}
+.tag{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;margin-left:6px;color:#fff;background:var(--miss);white-space:nowrap}
+.tag.i{background:var(--inf);color:#111}
+.what{display:block;color:var(--mute);font-size:15px}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin-bottom:8px}
+.ap{display:block;color:var(--mute);font-size:14px}
+.back{font:600 15px Figtree,sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.small{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.uc{transition:transform .12s}.uc:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>Thirty questions no single system can answer</h1>
+<p class="lede">Each use case is a line; each stop is one step through a connector or an engine capability. Solid stops work today. Red stops need a link between two systems that is not built yet — for example, nothing yet says that a device in one system is the same device in another.</p>
+<div class="figs" id="figs"></div>
+<div class="key"><span><i style="background:var(--ok)"></i>works today</span><span><i style="background:var(--inf)"></i>the engine can derive it</span><span><i style="background:var(--miss)"></i>not connected yet</span></div>
+</div>
+<svg id="map" role="img" aria-label="Hops per use case, drawn as metro lines by domain"></svg>
+</div></header>
+<section class="band" id="list" style="background:var(--card)"><div class="wrap">
+<h2>Pick a question</h2>
+<p class="small">Built from <a href="https://github.com/Knuckles-Team/.github/blob/main/catalogue/questions.md">the use-case catalogue</a>. Hop status is as catalogued, not live-measured.</p>
+<div class="chips" id="chips"></div>
+<div class="grid" id="grid"></div>
+</div></section>
+<section class="band" id="detail" hidden><div class="wrap" id="dbody"></div></section>
+<script>
+{
+const DOM={"security":"#e6261f","engineering":"#0a5cff","finance":"#00a05a","enterprise-architecture-privacy":"#7a3cff","earth-and-safety":"#ff7a00","science-research":"#0098b8","home-and-family":"#d6338a","making-hardware":"#8a5a00","land-and-cities":"#3f7d20","media":"#c2185b","identity":"#5c6bc0","data-platforms":"#00796b","robotics":"#546e7a","quantum":"#6a1b9a"};
+const label=d=>d.replace(/-/g,' ').replace('enterprise architecture privacy','enterprise architecture and privacy');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data=[],filter='all';
+const col=u=>DOM[u.domains[0]]||'#0a5cff';
+const cls=s=>s==='MISSING'?'m':s==='INFERRABLE'?'i':'';
+function figs(){
+  const hops=data.reduce((a,u)=>a+u.chain.length,0),miss=data.reduce((a,u)=>a+u.chain.filter(c=>c.status==='MISSING').length,0);
+  const nodes=new Set(data.flatMap(u=>u.chain.map(c=>c.node))).size;
+  document.getElementById('figs').innerHTML=[[data.length,'use cases'],[nodes,'connectors and engine capabilities'],[hops,'steps across systems'],[Math.round(100*(hops-miss)/hops)+'%','of steps work today']].map(([b,s])=>`<div class="fig"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+}
+function map(){
+  const svg=document.getElementById('map'),W=svg.clientWidth||600,rows=data.length,rh=Math.max(10,Math.min(18,520/rows)),H=rows*rh+20,max=Math.max(...data.map(u=>u.chain.length));
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+  const x0=46,x1=W-8;
+  svg.innerHTML=data.map((u,r)=>{const y=10+r*rh+rh/2,n=u.chain.length,xe=x0+(x1-x0)*n/max,c=col(u);
+    const st=u.chain.map((h,i)=>{const x=x0+(xe-x0)*(i+.5)/n,m=h.status==='MISSING';return `<circle cx="${x.toFixed(1)}" cy="${y}" r="${Math.min(3.2,rh/4)}" fill="${m?'#e6261f':'var(--bg)'}" stroke="${m?'#e6261f':c}" stroke-width="1.6"/>`}).join('');
+    return `<a href="#${u.id.toLowerCase()}"><text x="0" y="${y+4}" font-size="11" fill="currentColor" opacity=".6">${u.id.replace('UC-','')}</text><line x1="${x0}" x2="${xe.toFixed(1)}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="${Math.min(5,rh/3)}" stroke-linecap="round"/>${st}</a>`}).join('');
+}
+function chips(){
+  const ds=[...new Set(data.flatMap(u=>u.domains))];
+  document.getElementById('chips').innerHTML=['all',...ds].map(d=>`<button class="chip" id="chip-${d}" data-d="${d}" aria-pressed="${d===filter}" style="${d==='all'?'':'color:'+DOM[d]}"><span style="color:var(--ink)">${d==='all'?'All domains':esc(label(d))}</span></button>`).join('');
+}
+function grid(){
+  const list=data.filter(u=>filter==='all'||u.domains.includes(filter));
+  document.getElementById('grid').innerHTML=list.map(u=>{const m=u.chain.filter(c=>c.status==='MISSING').length;
+    return `<a class="uc" href="#${u.id.toLowerCase()}" style="--c:${col(u)}"><h4>${esc(u.title)}</h4><div class="meta">${esc(u.role)} · ${u.chain.length} steps${m?` · ${m} not connected yet`:''}</div><div class="strip">${u.chain.map(c=>`<s class="${cls(c.status)}"></s>`).join('')}</div></a>`}).join('');
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===filter));
+}
+function detail(id){
+  const u=data.find(x=>x.id.toLowerCase()===id),sec=document.getElementById('detail');
+  if(!u){sec.hidden=true;return}
+  sec.hidden=false;sec.style.setProperty('--c',col(u));
+  document.getElementById('dbody').innerHTML=`
+  <button class="back" id="back">All questions</button>
+  <h2 style="margin-top:20px">${esc(u.title)}</h2>
+  <div class="small">${esc(u.id)} · ${esc(u.role)} · ${u.domains.map(label).map(esc).join(', ')} · ${u.chain.length} steps</div>
+  <p class="q">“${esc(u.question)}”</p>
+  <div class="cols"><div><h3>The route</h3><ol class="line" style="--c:${col(u)}">${u.chain.map(c=>`<li class="${cls(c.status)}"><span class="st">${esc(c.node)}</span><span class="cls">${esc(c.cls)}</span>${c.status==='MISSING'?'<span class="tag">not connected yet</span>':c.status==='INFERRABLE'?'<span class="tag i">engine derives it</span>':''}<span class="what">${esc(c.what)}</span></li>`).join('')}</ol></div>
+  <div>
+   ${u.checks.length?`<h3>What the engine proves</h3><ul class="plain">${u.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
+   ${u.actions.length?`<h3>What it does, with approval</h3><ul class="plain">${u.actions.map(a=>`<li>${esc(a.do)}${a.approval?`<span class="ap">Approval: ${esc(a.approval)}</span>`:''}</li>`).join('')}</ul>`:''}
+   ${u.agents.length?`<h3>The agents</h3><ul class="plain">${u.agents.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
+   ${u.missing.length?`<h3>Still to build</h3><p class="small">These steps need a link between two systems that does not exist yet. Each is planned work in the repository named.</p><ul class="plain">${u.missing.map(a=>{const g=a.match(/^.*? → proposed (\S+) \(([^)]*)\): (.*)$/);return g?`<li>${esc(g[3].charAt(0).toUpperCase()+g[3].slice(1))} <span class="small">— planned in ${esc(g[2].replace(/^[A-Z]+-/,''))} (${esc(g[1])})</span></li>`:`<li>${esc(a)}</li>`}).join('')}</ul>`:''}
+  </div></div>`;
+  document.getElementById('back').addEventListener('click',()=>{location.hash='list'});
+  sec.scrollIntoView();
+}
+function route(){const h=location.hash.slice(1);if(h.startsWith('uc-q'))detail(h);else{document.getElementById('detail').hidden=true}}
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.d;grid()});
+addEventListener('hashchange',route);
+fetch('uc.json').then(r=>r.json()).then(d=>{data=d;figs();chips();grid();map();const ro=new ResizeObserver(map);ro.observe(document.getElementById('map'));route()}).catch(()=>{document.getElementById('grid').textContent='The use-case data did not load.'});
+}
+</script>
+</body>
+</html>

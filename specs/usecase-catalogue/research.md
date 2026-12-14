@@ -51,7 +51,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 ## Review
 
-- Author: Qwen4 (opencode), usecase-mining lane
+- Author: the use-case mining lane
 - Reviewer: spec-readiness reviewer agent UCC-R
 - R-1: The first question set left 17 connectors uncovered. Closed by: ORG-CATALOGUE-R004
 - R-2: The flagship band needed three questions over 30 hops; Q5, Q9 and Q20 were extended to 32, 34 and 32 hops. Closed by: ORG-CATALOGUE-R003

@@ -6,48 +6,51 @@ boundary matrix: connector behavior is `CONN-<REPO>-`, shared connector contract
 mapping standards are `SCION-`, engine facts are `MEDULLA-`, served operations are
 `ARBORA-`. Rows are ranked by how many catalogue questions they unblock.
 
-**36 proposed rows** — 20 proposed connectors, 15 shared-contract rows, 1 served-venue row.
+**37 proposed rows** — 20 connector rows (every data family is an
+extension of an existing or queued connector first, or one of the three consolidated
+new connectors; see Consolidation below), 16 shared-contract rows, 1 served-venue row.
 
 ## Ranked rows
 
 | Rank | Proposed row | Owner | Unblocks | What it proposes |
 |---|---|---|---|---|
-| 1 | `SCION-INCIDENT-TIMELINE-R001` | scion-sdk | 8 (UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19, UC-Q20) | **incident-to-timeline link** — An incident or change record links the notification channels and the outreach surfaces that carry its timeline under one contract key. |
-| 2 | `SCION-SERVICE-SLO-R001` | scion-sdk | 8 (UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19, UC-Q20) | **service-to-SLO link** — A service declares its monitors, SLO targets and dashboards under one contract key, so an impact question walks service to monitor to dashboard. |
-| 3 | `SCION-CUSTOMER-COMMITMENT-R001` | scion-sdk | 6 (UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18, UC-Q20) | **commitment-to-service link** — A contract, SLA or opportunity links the services and changes that can breach it under one contract key. |
-| 4 | `SCION-PROCESS-INSTANCE-R001` | scion-sdk | 6 (UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17, UC-Q20) | **process-to-instance link** — A process model links its running instances, the calendar load behind them and the application fact sheets they depend on under one contract key. |
-| 5 | `SCION-WORKLOAD-INVENTORY-R001` | scion-sdk | 6 (UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14, UC-Q17) | **workload inventory link** — Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key. |
-| 6 | `SCION-CODE-DATA-R001` | scion-sdk | 5 (UC-Q2, UC-Q4, UC-Q6, UC-Q10, UC-Q19) | **code-to-data link** — An indexed code entity links the database tables, topics and document collections it reads and writes under one contract key, extending the repository bridge to data. |
-| 7 | `SCION-CONTROL-EVIDENCE-R001` | scion-sdk | 3 (UC-Q1, UC-Q4, UC-Q15) | **control-to-evidence link** — A control, assessment or compliance issue links the assets, identities and incidents its evidence covers under one contract key. |
-| 8 | `SCION-IDENTITY-LINKS-R001` | scion-sdk | 3 (UC-Q1, UC-Q7, UC-Q16) | **identity alias emission** — Connectors emit identity alias links (the aliasOf property) for the same person across their surfaces; a tenant that imports the identity-links module gets owl:sameAs merging by OWL reasoning. No connector emits alias links on main today. |
-| 9 | `SCION-NETWORK-EDGE-R001` | scion-sdk | 3 (UC-Q1, UC-Q10, UC-Q14) | **network edge link** — DNS zones and records, reverse-proxy routes, tunnels and edge operations declare the services and hostnames they expose under one contract key. |
-| 10 | `SCION-SECRET-REPO-REFERENCE-R001` | scion-sdk | 3 (UC-Q1, UC-Q2, UC-Q20) | **secret-to-repository reference** — One contract key links a code repository to the secret-store entry that holds its deploy credentials and to the scan findings raised on it, so a leak query walks repository to secret to scan in one graph. |
-| 11 | `SCION-MEAL-NUTRITION-R001` | scion-sdk | 2 (UC-Q7, UC-Q17) | **recipe-to-nutrient link** — A recipe meal plan links the nutrient requirements it satisfies through the nutrition vocabulary's property chain; the recipe connector declares no core mapping today. |
-| 12 | `SCION-MEDIA-LIBRARY-R001` | scion-sdk | 2 (UC-Q7, UC-Q13) | **media-item link** — Acquisition automation, transfer tools and serving libraries declare the same media item under one contract key. |
-| 13 | `SCION-SOURCE-CITATION-R001` | scion-sdk | 2 (UC-Q6, UC-Q16) | **citation-to-capture link** — A source citation links the archived capture, the search result or the transcript it rests on under one contract key. |
-| 14 | `SCION-WORKLOAD-IDENTITY-R001` | scion-sdk | 2 (UC-Q1, UC-Q4) | **identity-to-workload link** — One contract key links an identity-provider application to the workloads, hosts and devices it protects, so an access question walks identity to workload in one hop. |
-| 15 | `CONN-BROADBAND-R001` | broadband-mcp (proposed) | 1 (UC-Q9) | **broadband availability** — A public-data connector for broadband availability and service area records. |
-| 16 | `SCION-CDC-TABLE-R001` | scion-sdk | 1 (UC-Q2) | **table-to-stream link** — A database table links the change-data-capture topics that carry its changes under one contract key. |
-| 17 | `CONN-CENSUS-COMMUNITY-R001` | census-community-mcp (proposed) | 1 (UC-Q9) | **census and community survey** — A public-data connector for census and community survey statistics by geography. |
-| 18 | `CONN-CRIME-INCIDENTS-R001` | crime-incidents-mcp (proposed) | 1 (UC-Q9) | **crime incidents** — A public-data connector for recorded crime incident feeds with place and time. |
-| 19 | `CONN-ELEVATION-LIDAR-R001` | elevation-lidar-mcp (proposed) | 1 (UC-Q9) | **elevation and lidar** — A public-data connector for elevation, terrain and lidar surfaces at parcel scale. |
-| 20 | `CONN-ENVIRONMENTAL-SITES-R001` | environmental-sites-mcp (proposed) | 1 (UC-Q9) | **environmental sites** — A public-data connector for environmental cleanup sites and permitted facilities. |
-| 21 | `CONN-FIRMWARE-TOOLCHAIN-R001` | firmware-toolchain-mcp (proposed) | 1 (UC-Q8) | **firmware toolchain runs** — A connector for firmware build, flash and test toolchain runs, so a board question reaches the build state. |
-| 22 | `CONN-FLOOD-HAZARD-R001` | flood-hazard-mcp (proposed) | 1 (UC-Q9) | **flood hazard and gauges** — A public-data connector for flood hazard zones, live river and wetland gauges, storm-surge output and rainfall frequency, as time series and polygons. |
-| 23 | `CONN-GROUNDWATER-R001` | groundwater-mcp (proposed) | 1 (UC-Q9) | **groundwater and water districts** — A public-data connector for groundwater levels and water district boundaries. |
-| 24 | `ARBORA-LIVING-CITY-R001` | arbora | 1 (UC-Q9) | **living-city venue** — A served venue that renders a land plan as a living city and runs it forward: the phased plan becomes a simulated venue whose events re-rank the phases. Served operations are arbora's, so the prefix follows the ecosystem boundary matrix. |
-| 25 | `CONN-OIL-GAS-WELLS-R001` | oil-gas-wells-mcp (proposed) | 1 (UC-Q9) | **wells and pipelines** — A public-data connector for oil and gas well and pipeline records from the state regulator. |
-| 26 | `CONN-PARCEL-RECORDS-R001` | parcel-records-mcp (proposed) | 1 (UC-Q9) | **parcel and appraisal records** — A public-data connector for county parcel boundaries, ownership and appraisal records, one record per parcel, mapped onto the core vocabulary. |
-| 27 | `CONN-PCB-FABRICATION-R001` | pcb-fabrication-mcp (proposed) | 1 (UC-Q8) | **PCB fabrication records** — A connector for PCB fabrication and assembly records: design rules, quote states and turnaround, so a design question reaches the fab without leaving the graph. |
-| 28 | `CONN-PERMITS-COMPARABLES-R001` | permits-comparables-mcp (proposed) | 1 (UC-Q9) | **permits and sales comparables** — A public-data connector for building permits and property sales comparables. |
-| 29 | `CONN-POWER-GRID-R001` | power-grid-mcp (proposed) | 1 (UC-Q9) | **power grid and interconnection** — A public-data connector for power grid assets, the interconnection queue and utility service areas. |
-| 30 | `CONN-PROTECTED-SPECIES-R001` | protected-species-mcp (proposed) | 1 (UC-Q9) | **protected species ranges** — A public-data connector for protected species ranges and survey windows. |
-| 31 | `CONN-SCHOOL-DISTRICTS-R001` | school-districts-mcp (proposed) | 1 (UC-Q9) | **school districts** — A public-data connector for school district boundaries and performance records. |
-| 32 | `CONN-SOILS-R001` | soils-mcp (proposed) | 1 (UC-Q9) | **soils** — A public-data connector for soil survey maps and capability classes. |
-| 33 | `CONN-STORM-TRACKS-R001` | storm-tracks-mcp (proposed) | 1 (UC-Q9) | **storm tracks** — A public-data connector for hurricane and named-storm track history and inland penetration, complementing the live cyclone advisories. |
-| 34 | `CONN-TRAFFIC-PLANNING-R001` | traffic-planning-mcp (proposed) | 1 (UC-Q9) | **traffic counts and planned roads** — A public-data connector for traffic counts and planned road projects. |
-| 35 | `CONN-WETLANDS-R001` | wetlands-mcp (proposed) | 1 (UC-Q9) | **wetlands** — A public-data connector for wetland inventory and jurisdictional determinations. |
-| 36 | `CONN-ZONING-LAND-USE-R001` | zoning-land-use-mcp (proposed) | 1 (UC-Q9) | **zoning and land-use maps** — A public-data connector for zoning and land-use map layers with parcel-level designations and their permitted uses. |
+| 1 | `SCION-INCIDENT-TIMELINE-R001` | scion-sdk | 12 (UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19, UC-Q20, UC-Q21, UC-Q23, UC-Q29, UC-Q30) | **incident-to-timeline link** — An incident or change record links the notification channels and the outreach surfaces that carry its timeline under one contract key. |
+| 2 | `SCION-SERVICE-SLO-R001` | scion-sdk | 10 (UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19, UC-Q20, UC-Q23, UC-Q29) | **service-to-SLO link** — A service declares its monitors, SLO targets and dashboards under one contract key, so an impact question walks service to monitor to dashboard. |
+| 3 | `SCION-WORKLOAD-INVENTORY-R001` | scion-sdk | 9 (UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14, UC-Q17, UC-Q21, UC-Q23, UC-Q29) | **workload inventory link** — Two workload inventories (orchestration cluster, container platform, home devices, systems packages) declare the same running thing under one contract key. |
+| 4 | `SCION-CUSTOMER-COMMITMENT-R001` | scion-sdk | 8 (UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18, UC-Q20, UC-Q25, UC-Q28) | **commitment-to-service link** — A contract, SLA or opportunity links the services and changes that can breach it under one contract key. |
+| 5 | `SCION-CODE-DATA-R001` | scion-sdk | 6 (UC-Q2, UC-Q4, UC-Q6, UC-Q10, UC-Q19, UC-Q29) | **code-to-data link** — An indexed code entity links the database tables, topics and document collections it reads and writes under one contract key, extending the repository bridge to data. |
+| 6 | `SCION-NETWORK-EDGE-R001` | scion-sdk | 6 (UC-Q1, UC-Q10, UC-Q14, UC-Q23, UC-Q29, UC-Q30) | **network edge link** — DNS zones and records, reverse-proxy routes, tunnels and edge operations declare the services and hostnames they expose under one contract key. |
+| 7 | `SCION-PROCESS-INSTANCE-R001` | scion-sdk | 6 (UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17, UC-Q20) | **process-to-instance link** — A process model links its running instances, the calendar load behind them and the application fact sheets they depend on under one contract key. |
+| 8 | `SCION-CONTROL-EVIDENCE-R001` | scion-sdk | 5 (UC-Q1, UC-Q4, UC-Q15, UC-Q21, UC-Q30) | **control-to-evidence link** — A control, assessment or compliance issue links the assets, identities and incidents its evidence covers under one contract key. |
+| 9 | `CONN-FIRMWRIGHT-R001` | firmwright-connector (queued) | 4 (UC-Q8, UC-Q22, UC-Q24, UC-Q28) | **firmware toolchain runs** — Firmwright extension: firmware build, flash and test toolchain runs, so a board or robot-controller question reaches the build state. |
+| 10 | `SCION-IDENTITY-LINKS-R001` | scion-sdk | 4 (UC-Q1, UC-Q7, UC-Q16, UC-Q21) | **identity alias emission** — Connectors emit identity alias links (the aliasOf property) for the same person across their surfaces; a tenant that imports the identity-links module gets owl:sameAs merging by OWL reasoning. No connector emits alias links on main today. |
+| 11 | `SCION-SECRET-REPO-REFERENCE-R001` | scion-sdk | 4 (UC-Q1, UC-Q2, UC-Q20, UC-Q30) | **secret-to-repository reference** — One contract key links a code repository to the secret-store entry that holds its deploy credentials and to the scan findings raised on it, so a leak query walks repository to secret to scan in one graph. |
+| 12 | `SCION-MEDIA-LIBRARY-R001` | scion-sdk | 3 (UC-Q7, UC-Q13, UC-Q27) | **media-item link** — Acquisition automation, transfer tools and serving libraries declare the same media item under one contract key. |
+| 13 | `SCION-ROBOT-DEVICE-R001` | scion-sdk | 3 (UC-Q22, UC-Q23, UC-Q24) | **robot-device link** — One contract key links a physical robot or actuator device to its controller, its sensor telemetry and its mission events, so a fleet question walks device to controller to mission in one hop. Link contracts are shared connector contracts, so the prefix follows SCION-. |
+| 14 | `SCION-SOURCE-CITATION-R001` | scion-sdk | 3 (UC-Q6, UC-Q16, UC-Q27) | **citation-to-capture link** — A source citation links the archived capture, the search result or the transcript it rests on under one contract key. |
+| 15 | `SCION-WORKLOAD-IDENTITY-R001` | scion-sdk | 3 (UC-Q1, UC-Q4, UC-Q21) | **identity-to-workload link** — One contract key links an identity-provider application to the workloads, hosts and devices it protects, so an access question walks identity to workload in one hop. |
+| 16 | `SCION-CDC-TABLE-R001` | scion-sdk | 2 (UC-Q2, UC-Q29) | **table-to-stream link** — A database table links the change-data-capture topics that carry its changes under one contract key. |
+| 17 | `SCION-MEAL-NUTRITION-R001` | scion-sdk | 2 (UC-Q7, UC-Q17) | **recipe-to-nutrient link** — A recipe meal plan links the nutrient requirements it satisfies through the nutrition vocabulary's property chain; the recipe connector declares no core mapping today. |
+| 18 | `CONN-TRACEWRIGHT-R001` | tracewright-connector (queued) | 2 (UC-Q8, UC-Q28) | **PCB fabrication records** — Tracewright extension: PCB fabrication and assembly records — design rules, quote states and turnaround (tracewright is KiCad plus SPICE simulation; the fab records ride the same design graph). |
+| 19 | `CONN-TRANSIT-MOBILITY-MCP-R006` | transit-mobility-mcp (existing repo; R001-R005 filed) | 2 (UC-Q9, UC-Q26) | **traffic counts and planned roads** — Transit-mobility extension: traffic counts and planned road projects (the consolidation rule has the existing transit-mobility connector carry them); the next row after the filed R001-R005. |
+| 20 | `CONN-COMMUNITY-DATA-R004` | community-data-connector (new; name provisional) | 1 (UC-Q9) | **broadband availability** — Community-data connector: broadband availability and service area records. |
+| 21 | `CONN-COMMUNITY-DATA-R001` | community-data-connector (new; name provisional) | 1 (UC-Q9) | **census and community survey** — Community-data connector: census and community survey statistics by geography. |
+| 22 | `CONN-COMMUNITY-DATA-R002` | community-data-connector (new; name provisional) | 1 (UC-Q9) | **crime incidents** — Community-data connector: recorded crime incident feeds with place and time. |
+| 23 | `CONN-STRATIGRAPH-R002` | stratigraph-connector (queued) | 1 (UC-Q9) | **elevation and lidar** — Stratigraph extension: elevation, terrain and lidar surfaces at parcel scale. |
+| 24 | `CONN-INFRA-SITES-R004` | infra-sites-connector (new; name provisional) | 1 (UC-Q9) | **environmental sites** — Infra-and-regulated-sites connector: environmental cleanup sites and permitted facilities. |
+| 25 | `CONN-BREAKWATER-R001` | breakwater-connector (queued) | 1 (UC-Q9) | **flood hazard and gauges** — Breakwater extension: flood hazard zones, live river and wetland gauges, storm-surge output and rainfall frequency, as time series and polygons (the owner's consolidation rule extends breakwater to all water hazards). |
+| 26 | `CONN-INFRA-SITES-R002` | infra-sites-connector (new; name provisional) | 1 (UC-Q9) | **groundwater and water districts** — Infra-and-regulated-sites connector: groundwater levels and water district boundaries. |
+| 27 | `ARBORA-LIVING-CITY-R001` | arbora | 1 (UC-Q9) | **living-city venue** — A served venue that renders a land plan as a living city and runs it forward: the phased plan becomes a simulated venue whose events re-rank the phases. Served operations are arbora's, so the prefix follows the ecosystem boundary matrix. |
+| 28 | `CONN-INFRA-SITES-R003` | infra-sites-connector (new; name provisional) | 1 (UC-Q9) | **wells and pipelines** — Infra-and-regulated-sites connector: oil and gas well and pipeline records from the state regulator. |
+| 29 | `CONN-LAND-RECORDS-R001` | land-records-connector (new; name provisional) | 1 (UC-Q9) | **parcel and appraisal records** — Land-records connector: county parcel boundaries, ownership and appraisal records, one record per parcel, mapped onto the core vocabulary (one connector, many county/city sources of the same shape). |
+| 30 | `CONN-LAND-RECORDS-R003` | land-records-connector (new; name provisional) | 1 (UC-Q9) | **permits and sales comparables** — Land-records connector: building permits and property sales comparables. |
+| 31 | `CONN-INFRA-SITES-R001` | infra-sites-connector (new; name provisional) | 1 (UC-Q9) | **power grid and interconnection** — Infra-and-regulated-sites connector: power grid assets, the interconnection queue and utility service areas. |
+| 32 | `CONN-FIELDGUIDE-R001` | fieldguide-connector (queued) | 1 (UC-Q9) | **protected species ranges** — Fieldguide extension: protected species ranges and survey windows (the consolidation rule has fieldguide carry protected species ranges). |
+| 33 | `CONN-COMMUNITY-DATA-R003` | community-data-connector (new; name provisional) | 1 (UC-Q9) | **school districts** — Community-data connector: school district boundaries and performance records. |
+| 34 | `CONN-STRATIGRAPH-R001` | stratigraph-connector (queued) | 1 (UC-Q9) | **soils** — Stratigraph extension: soil survey maps and capability classes (the consolidation rule has stratigraph extend to the ground). |
+| 35 | `CONN-BREAKWATER-R002` | breakwater-connector (queued) | 1 (UC-Q9) | **storm tracks** — Breakwater extension: hurricane and named-storm track history and inland penetration, complementing the live cyclone advisories. |
+| 36 | `CONN-STRATIGRAPH-R003` | stratigraph-connector (queued) | 1 (UC-Q9) | **wetlands** — Stratigraph extension: wetland inventory and jurisdictional determinations. |
+| 37 | `CONN-LAND-RECORDS-R002` | land-records-connector (new; name provisional) | 1 (UC-Q9) | **zoning and land-use maps** — Land-records connector: zoning and land-use map layers with parcel-level designations and their permitted uses. |
 
 ## Gap name to proposed row
 
@@ -56,155 +59,200 @@ coverage test re-derives this mapping from the questions' metadata blocks.
 
 | Gap name | Proposed row | Unblocked |
 |---|---|---|
-| `broadband` | `CONN-BROADBAND-R001` | UC-Q9 |
-| `cdc-table-link` | `SCION-CDC-TABLE-R001` | UC-Q2 |
-| `census-community` | `CONN-CENSUS-COMMUNITY-R001` | UC-Q9 |
-| `code-data-link` | `SCION-CODE-DATA-R001` | UC-Q2, UC-Q4, UC-Q6, UC-Q10, UC-Q19 |
-| `control-evidence-link` | `SCION-CONTROL-EVIDENCE-R001` | UC-Q1, UC-Q4, UC-Q15 |
-| `crime-incidents` | `CONN-CRIME-INCIDENTS-R001` | UC-Q9 |
-| `customer-commitment-link` | `SCION-CUSTOMER-COMMITMENT-R001` | UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18, UC-Q20 |
-| `elevation-lidar` | `CONN-ELEVATION-LIDAR-R001` | UC-Q9 |
-| `environmental-sites` | `CONN-ENVIRONMENTAL-SITES-R001` | UC-Q9 |
-| `firmware-toolchain` | `CONN-FIRMWARE-TOOLCHAIN-R001` | UC-Q8 |
-| `flood-hazard` | `CONN-FLOOD-HAZARD-R001` | UC-Q9 |
-| `groundwater` | `CONN-GROUNDWATER-R001` | UC-Q9 |
-| `identity-alias-links` | `SCION-IDENTITY-LINKS-R001` | UC-Q1, UC-Q7, UC-Q16 |
-| `incident-timeline-link` | `SCION-INCIDENT-TIMELINE-R001` | UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19, UC-Q20 |
+| `broadband` | `CONN-COMMUNITY-DATA-R004` | UC-Q9 |
+| `cdc-table-link` | `SCION-CDC-TABLE-R001` | UC-Q2, UC-Q29 |
+| `census-community` | `CONN-COMMUNITY-DATA-R001` | UC-Q9 |
+| `code-data-link` | `SCION-CODE-DATA-R001` | UC-Q2, UC-Q4, UC-Q6, UC-Q10, UC-Q19, UC-Q29 |
+| `control-evidence-link` | `SCION-CONTROL-EVIDENCE-R001` | UC-Q1, UC-Q4, UC-Q15, UC-Q21, UC-Q30 |
+| `crime-incidents` | `CONN-COMMUNITY-DATA-R002` | UC-Q9 |
+| `customer-commitment-link` | `SCION-CUSTOMER-COMMITMENT-R001` | UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18, UC-Q20, UC-Q25, UC-Q28 |
+| `elevation-lidar` | `CONN-STRATIGRAPH-R002` | UC-Q9 |
+| `environmental-sites` | `CONN-INFRA-SITES-R004` | UC-Q9 |
+| `firmware-toolchain` | `CONN-FIRMWRIGHT-R001` | UC-Q8, UC-Q22, UC-Q24, UC-Q28 |
+| `flood-hazard` | `CONN-BREAKWATER-R001` | UC-Q9 |
+| `groundwater` | `CONN-INFRA-SITES-R002` | UC-Q9 |
+| `identity-alias-links` | `SCION-IDENTITY-LINKS-R001` | UC-Q1, UC-Q7, UC-Q16, UC-Q21 |
+| `incident-timeline-link` | `SCION-INCIDENT-TIMELINE-R001` | UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19, UC-Q20, UC-Q21, UC-Q23, UC-Q29, UC-Q30 |
 | `living-city-render` | `ARBORA-LIVING-CITY-R001` | UC-Q9 |
 | `meal-nutrition-link` | `SCION-MEAL-NUTRITION-R001` | UC-Q7, UC-Q17 |
-| `media-library-link` | `SCION-MEDIA-LIBRARY-R001` | UC-Q7, UC-Q13 |
-| `network-edge-link` | `SCION-NETWORK-EDGE-R001` | UC-Q1, UC-Q10, UC-Q14 |
-| `oil-gas-wells` | `CONN-OIL-GAS-WELLS-R001` | UC-Q9 |
-| `parcel-records` | `CONN-PARCEL-RECORDS-R001` | UC-Q9 |
-| `pcb-fabrication` | `CONN-PCB-FABRICATION-R001` | UC-Q8 |
-| `permits-comparables` | `CONN-PERMITS-COMPARABLES-R001` | UC-Q9 |
-| `power-grid` | `CONN-POWER-GRID-R001` | UC-Q9 |
+| `media-library-link` | `SCION-MEDIA-LIBRARY-R001` | UC-Q7, UC-Q13, UC-Q27 |
+| `network-edge-link` | `SCION-NETWORK-EDGE-R001` | UC-Q1, UC-Q10, UC-Q14, UC-Q23, UC-Q29, UC-Q30 |
+| `oil-gas-wells` | `CONN-INFRA-SITES-R003` | UC-Q9 |
+| `parcel-records` | `CONN-LAND-RECORDS-R001` | UC-Q9 |
+| `pcb-fabrication` | `CONN-TRACEWRIGHT-R001` | UC-Q8, UC-Q28 |
+| `permits-comparables` | `CONN-LAND-RECORDS-R003` | UC-Q9 |
+| `power-grid` | `CONN-INFRA-SITES-R001` | UC-Q9 |
 | `process-instance-link` | `SCION-PROCESS-INSTANCE-R001` | UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17, UC-Q20 |
-| `protected-species` | `CONN-PROTECTED-SPECIES-R001` | UC-Q9 |
-| `school-districts` | `CONN-SCHOOL-DISTRICTS-R001` | UC-Q9 |
-| `secret-repo-reference` | `SCION-SECRET-REPO-REFERENCE-R001` | UC-Q1, UC-Q2, UC-Q20 |
-| `service-slo-link` | `SCION-SERVICE-SLO-R001` | UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19, UC-Q20 |
-| `soils` | `CONN-SOILS-R001` | UC-Q9 |
-| `source-citation-link` | `SCION-SOURCE-CITATION-R001` | UC-Q6, UC-Q16 |
-| `storm-tracks` | `CONN-STORM-TRACKS-R001` | UC-Q9 |
-| `traffic-planning` | `CONN-TRAFFIC-PLANNING-R001` | UC-Q9 |
-| `wetlands` | `CONN-WETLANDS-R001` | UC-Q9 |
-| `workload-identity-link` | `SCION-WORKLOAD-IDENTITY-R001` | UC-Q1, UC-Q4 |
-| `workload-inventory-link` | `SCION-WORKLOAD-INVENTORY-R001` | UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14, UC-Q17 |
-| `zoning-land-use` | `CONN-ZONING-LAND-USE-R001` | UC-Q9 |
+| `protected-species` | `CONN-FIELDGUIDE-R001` | UC-Q9 |
+| `robot-device-link` | `SCION-ROBOT-DEVICE-R001` | UC-Q22, UC-Q23, UC-Q24 |
+| `school-districts` | `CONN-COMMUNITY-DATA-R003` | UC-Q9 |
+| `secret-repo-reference` | `SCION-SECRET-REPO-REFERENCE-R001` | UC-Q1, UC-Q2, UC-Q20, UC-Q30 |
+| `service-slo-link` | `SCION-SERVICE-SLO-R001` | UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19, UC-Q20, UC-Q23, UC-Q29 |
+| `soils` | `CONN-STRATIGRAPH-R001` | UC-Q9 |
+| `source-citation-link` | `SCION-SOURCE-CITATION-R001` | UC-Q6, UC-Q16, UC-Q27 |
+| `storm-tracks` | `CONN-BREAKWATER-R002` | UC-Q9 |
+| `traffic-planning` | `CONN-TRANSIT-MOBILITY-MCP-R006` | UC-Q9, UC-Q26 |
+| `wetlands` | `CONN-STRATIGRAPH-R003` | UC-Q9 |
+| `workload-identity-link` | `SCION-WORKLOAD-IDENTITY-R001` | UC-Q1, UC-Q4, UC-Q21 |
+| `workload-inventory-link` | `SCION-WORKLOAD-INVENTORY-R001` | UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14, UC-Q17, UC-Q21, UC-Q23, UC-Q29 |
+| `zoning-land-use` | `CONN-LAND-RECORDS-R002` | UC-Q9 |
 
-## The proposed public-data connectors (UC-Q9)
+## Consolidation: every gap re-expressed first
 
-The land-development flagship question needs these public-data families; none is on main
-today. Each is one proposed connector, described generically (no third-party names); the
-owner builds them through the connector pipeline.
+The owner rule (fewest connectors; overlapping sources share one connector): a missing
+data family is re-expressed as an extension of an existing or queued connector before
+any new connector is proposed. Round 2 re-expresses every data-family gap this way:
+water hazards ride breakwater, the ground rides stratigraph, protected species ranges
+ride fieldguide, traffic counts and planned road projects ride the existing
+transit-mobility connector, PCB fabrication rides tracewright, firmware toolchains
+ride firmwright; the remaining public-data families group into three consolidated new
+connectors (land records, community data, infrastructure and regulated sites) instead
+of one connector per family. The shared-contract rows stay with scion-sdk, the served
+venue with arbora. Queued connectors have briefs but no spec rows yet: their row
+numbers below are provisional and the owner's spec tool assigns them at filing.
 
-### `CONN-STORM-TRACKS-R001` — storm tracks
+| Gap | Kind | Owner | Proposed row |
+|---|---|---|---|
+| `broadband` | consolidated new connector | community-data-connector (new; name provisional) | `CONN-COMMUNITY-DATA-R004` |
+| `census-community` | consolidated new connector | community-data-connector (new; name provisional) | `CONN-COMMUNITY-DATA-R001` |
+| `crime-incidents` | consolidated new connector | community-data-connector (new; name provisional) | `CONN-COMMUNITY-DATA-R002` |
+| `elevation-lidar` | queued extension | stratigraph-connector (queued) | `CONN-STRATIGRAPH-R002` |
+| `environmental-sites` | consolidated new connector | infra-sites-connector (new; name provisional) | `CONN-INFRA-SITES-R004` |
+| `firmware-toolchain` | queued extension | firmwright-connector (queued) | `CONN-FIRMWRIGHT-R001` |
+| `flood-hazard` | queued extension | breakwater-connector (queued) | `CONN-BREAKWATER-R001` |
+| `groundwater` | consolidated new connector | infra-sites-connector (new; name provisional) | `CONN-INFRA-SITES-R002` |
+| `oil-gas-wells` | consolidated new connector | infra-sites-connector (new; name provisional) | `CONN-INFRA-SITES-R003` |
+| `parcel-records` | consolidated new connector | land-records-connector (new; name provisional) | `CONN-LAND-RECORDS-R001` |
+| `pcb-fabrication` | queued extension | tracewright-connector (queued) | `CONN-TRACEWRIGHT-R001` |
+| `permits-comparables` | consolidated new connector | land-records-connector (new; name provisional) | `CONN-LAND-RECORDS-R003` |
+| `power-grid` | consolidated new connector | infra-sites-connector (new; name provisional) | `CONN-INFRA-SITES-R001` |
+| `protected-species` | queued extension | fieldguide-connector (queued) | `CONN-FIELDGUIDE-R001` |
+| `school-districts` | consolidated new connector | community-data-connector (new; name provisional) | `CONN-COMMUNITY-DATA-R003` |
+| `soils` | queued extension | stratigraph-connector (queued) | `CONN-STRATIGRAPH-R001` |
+| `storm-tracks` | queued extension | breakwater-connector (queued) | `CONN-BREAKWATER-R002` |
+| `traffic-planning` | existing-repo extension | transit-mobility-mcp (existing repo; R001-R005 filed) | `CONN-TRANSIT-MOBILITY-MCP-R006` |
+| `wetlands` | queued extension | stratigraph-connector (queued) | `CONN-STRATIGRAPH-R003` |
+| `zoning-land-use` | consolidated new connector | land-records-connector (new; name provisional) | `CONN-LAND-RECORDS-R002` |
 
-- Owner: storm-tracks-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for hurricane and named-storm track history and inland penetration, complementing the live cyclone advisories.
+The 15 shared-contract rows (SCION-), the served-venue row (ARBORA-LIVING-CITY-R001)
+and the one new shared-contract row (SCION-ROBOT-DEVICE-R001, the robot-device link)
+keep their round-1 owners: connector behavior is owned by connector repositories,
+shared connector contracts by scion-sdk, served operations by arbora.
+
+## The UC-Q9 public-data families, consolidated
+
+The land-development flagship question needs these public-data families; none is on
+main today. Each family is re-expressed as an extension of an existing or queued
+connector or as a row of one of the three consolidated new connectors, described
+generically (no third-party names); the owner builds them through the connector
+pipeline.
+
+### `CONN-LAND-RECORDS-R001` — parcel and appraisal records
+
+- Owner: land-records-connector (new; name provisional) (prefix `CONN-`).
+- What it proposes: Land-records connector: county parcel boundaries, ownership and appraisal records, one record per parcel, mapped onto the core vocabulary (one connector, many county/city sources of the same shape).
 - Unblocks: UC-Q9.
 
-### `CONN-TRAFFIC-PLANNING-R001` — traffic counts and planned roads
+### `CONN-LAND-RECORDS-R002` — zoning and land-use maps
 
-- Owner: traffic-planning-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for traffic counts and planned road projects.
+- Owner: land-records-connector (new; name provisional) (prefix `CONN-`).
+- What it proposes: Land-records connector: zoning and land-use map layers with parcel-level designations and their permitted uses.
 - Unblocks: UC-Q9.
 
-### `CONN-PARCEL-RECORDS-R001` — parcel and appraisal records
+### `CONN-BREAKWATER-R001` — flood hazard and gauges
 
-- Owner: parcel-records-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for county parcel boundaries, ownership and appraisal records, one record per parcel, mapped onto the core vocabulary.
+- Owner: breakwater-connector (queued) (prefix `CONN-`).
+- What it proposes: Breakwater extension: flood hazard zones, live river and wetland gauges, storm-surge output and rainfall frequency, as time series and polygons (the owner's consolidation rule extends breakwater to all water hazards).
 - Unblocks: UC-Q9.
 
-### `CONN-CRIME-INCIDENTS-R001` — crime incidents
+### `CONN-BREAKWATER-R002` — storm tracks
 
-- Owner: crime-incidents-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for recorded crime incident feeds with place and time.
+- Owner: breakwater-connector (queued) (prefix `CONN-`).
+- What it proposes: Breakwater extension: hurricane and named-storm track history and inland penetration, complementing the live cyclone advisories.
 - Unblocks: UC-Q9.
 
-### `CONN-CENSUS-COMMUNITY-R001` — census and community survey
+### `CONN-COMMUNITY-DATA-R002` — crime incidents
 
-- Owner: census-community-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for census and community survey statistics by geography.
+- Owner: community-data-connector (new; name provisional) (prefix `CONN-`).
+- What it proposes: Community-data connector: recorded crime incident feeds with place and time.
 - Unblocks: UC-Q9.
 
-### `CONN-WETLANDS-R001` — wetlands
+### `CONN-COMMUNITY-DATA-R001` — census and community survey
 
-- Owner: wetlands-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for wetland inventory and jurisdictional determinations.
+- Owner: community-data-connector (new; name provisional) (prefix `CONN-`).
+- What it proposes: Community-data connector: census and community survey statistics by geography.
 - Unblocks: UC-Q9.
 
-### `CONN-ELEVATION-LIDAR-R001` — elevation and lidar
+### `CONN-STRATIGRAPH-R001` — soils
 
-- Owner: elevation-lidar-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for elevation, terrain and lidar surfaces at parcel scale.
+- Owner: stratigraph-connector (queued) (prefix `CONN-`).
+- What it proposes: Stratigraph extension: soil survey maps and capability classes (the consolidation rule has stratigraph extend to the ground).
 - Unblocks: UC-Q9.
 
-### `CONN-PROTECTED-SPECIES-R001` — protected species ranges
+### `CONN-STRATIGRAPH-R002` — elevation and lidar
 
-- Owner: protected-species-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for protected species ranges and survey windows.
+- Owner: stratigraph-connector (queued) (prefix `CONN-`).
+- What it proposes: Stratigraph extension: elevation, terrain and lidar surfaces at parcel scale.
 - Unblocks: UC-Q9.
 
-### `CONN-ZONING-LAND-USE-R001` — zoning and land-use maps
+### `CONN-STRATIGRAPH-R003` — wetlands
 
-- Owner: zoning-land-use-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for zoning and land-use map layers with parcel-level designations and their permitted uses.
+- Owner: stratigraph-connector (queued) (prefix `CONN-`).
+- What it proposes: Stratigraph extension: wetland inventory and jurisdictional determinations.
 - Unblocks: UC-Q9.
 
-### `CONN-PERMITS-COMPARABLES-R001` — permits and sales comparables
+### `CONN-FIELDGUIDE-R001` — protected species ranges
 
-- Owner: permits-comparables-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for building permits and property sales comparables.
+- Owner: fieldguide-connector (queued) (prefix `CONN-`).
+- What it proposes: Fieldguide extension: protected species ranges and survey windows (the consolidation rule has fieldguide carry protected species ranges).
 - Unblocks: UC-Q9.
 
-### `CONN-GROUNDWATER-R001` — groundwater and water districts
+### `CONN-INFRA-SITES-R004` — environmental sites
 
-- Owner: groundwater-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for groundwater levels and water district boundaries.
+- Owner: infra-sites-connector (new; name provisional) (prefix `CONN-`).
+- What it proposes: Infra-and-regulated-sites connector: environmental cleanup sites and permitted facilities.
 - Unblocks: UC-Q9.
 
-### `CONN-OIL-GAS-WELLS-R001` — wells and pipelines
+### `CONN-INFRA-SITES-R003` — wells and pipelines
 
-- Owner: oil-gas-wells-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for oil and gas well and pipeline records from the state regulator.
+- Owner: infra-sites-connector (new; name provisional) (prefix `CONN-`).
+- What it proposes: Infra-and-regulated-sites connector: oil and gas well and pipeline records from the state regulator.
 - Unblocks: UC-Q9.
 
-### `CONN-FLOOD-HAZARD-R001` — flood hazard and gauges
+### `CONN-INFRA-SITES-R001` — power grid and interconnection
 
-- Owner: flood-hazard-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for flood hazard zones, live river and wetland gauges, storm-surge output and rainfall frequency, as time series and polygons.
+- Owner: infra-sites-connector (new; name provisional) (prefix `CONN-`).
+- What it proposes: Infra-and-regulated-sites connector: power grid assets, the interconnection queue and utility service areas.
 - Unblocks: UC-Q9.
 
-### `CONN-SOILS-R001` — soils
+### `CONN-INFRA-SITES-R002` — groundwater and water districts
 
-- Owner: soils-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for soil survey maps and capability classes.
+- Owner: infra-sites-connector (new; name provisional) (prefix `CONN-`).
+- What it proposes: Infra-and-regulated-sites connector: groundwater levels and water district boundaries.
 - Unblocks: UC-Q9.
 
-### `CONN-BROADBAND-R001` — broadband availability
+### `CONN-COMMUNITY-DATA-R004` — broadband availability
 
-- Owner: broadband-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for broadband availability and service area records.
+- Owner: community-data-connector (new; name provisional) (prefix `CONN-`).
+- What it proposes: Community-data connector: broadband availability and service area records.
 - Unblocks: UC-Q9.
 
-### `CONN-POWER-GRID-R001` — power grid and interconnection
+### `CONN-TRANSIT-MOBILITY-MCP-R006` — traffic counts and planned roads
 
-- Owner: power-grid-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for power grid assets, the interconnection queue and utility service areas.
+- Owner: transit-mobility-mcp (existing repo; R001-R005 filed) (prefix `CONN-`).
+- What it proposes: Transit-mobility extension: traffic counts and planned road projects (the consolidation rule has the existing transit-mobility connector carry them); the next row after the filed R001-R005.
+- Unblocks: UC-Q9, UC-Q26.
+
+### `CONN-COMMUNITY-DATA-R003` — school districts
+
+- Owner: community-data-connector (new; name provisional) (prefix `CONN-`).
+- What it proposes: Community-data connector: school district boundaries and performance records.
 - Unblocks: UC-Q9.
 
-### `CONN-ENVIRONMENTAL-SITES-R001` — environmental sites
+### `CONN-LAND-RECORDS-R003` — permits and sales comparables
 
-- Owner: environmental-sites-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for environmental cleanup sites and permitted facilities.
-- Unblocks: UC-Q9.
-
-### `CONN-SCHOOL-DISTRICTS-R001` — school districts
-
-- Owner: school-districts-mcp (proposed) (prefix `CONN-`).
-- What it proposes: A public-data connector for school district boundaries and performance records.
+- Owner: land-records-connector (new; name provisional) (prefix `CONN-`).
+- What it proposes: Land-records connector: building permits and property sales comparables.
 - Unblocks: UC-Q9.
 
 ## Filing note

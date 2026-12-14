@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - site/**
+      - catalogue/**
+      - scripts/build_usecase_explorer.py
       - scripts/public_spec_report.py
       - scripts/requirement_progress.py
       - specs/**
@@ -187,6 +189,8 @@ jobs:
           assert doc['rows']
           "
           test -s hub/site/architecture/export/rows.md
+      - name: Build the use-case explorer
+        run: python3 hub/scripts/build_usecase_explorer.py hub/catalogue/questions.md hub/site/use-cases/uc.json
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - name: Upload Pages artifact

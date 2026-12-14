@@ -24431,7 +24431,7 @@
    "proposed": "parcel-records",
    "holds": "county parcel boundaries, ownership and appraisal records",
    "endpoints": [],
-   "evidence": "No connector on main holds parcel-level land records; question UC-Q9 needs them per parcel."
+   "evidence": "No connector on main holds parcel-level land records; question UC-Q9 needs them per parcel; per the consolidation rule this family is carried by land-records-connector (new; name provisional), row CONN-LAND-RECORDS-R001, not a new standalone connector."
   },
   {
    "id": "J085",
@@ -24440,7 +24440,7 @@
    "proposed": "zoning-land-use",
    "holds": "zoning and land-use map layers with parcel-level designations",
    "endpoints": [],
-   "evidence": "No connector on main holds zoning designations; UC-Q9 needs them for every allowed use."
+   "evidence": "No connector on main holds zoning designations; UC-Q9 needs them for every allowed use; per the consolidation rule this family is carried by land-records-connector (new; name provisional), row CONN-LAND-RECORDS-R002, not a new standalone connector."
   },
   {
    "id": "J086",
@@ -24449,7 +24449,7 @@
    "proposed": "flood-hazard",
    "holds": "flood hazard zones, live river and wetland gauges, storm-surge output and rainfall frequency",
    "endpoints": [],
-   "evidence": "No connector on main holds flood hazard or gauge data; UC-Q9 needs flood frequency per parcel."
+   "evidence": "No connector on main holds flood hazard or gauge data; UC-Q9 needs flood frequency per parcel; per the consolidation rule this family is carried by breakwater-connector (queued), row CONN-BREAKWATER-R001, not a new standalone connector."
   },
   {
    "id": "J087",
@@ -24458,7 +24458,7 @@
    "proposed": "storm-tracks",
    "holds": "hurricane and named-storm track feeds",
    "endpoints": [],
-   "evidence": "The cyclone connector serves advisories and positions; storm track history and inland penetration are not on main (UC-Q9)."
+   "evidence": "The cyclone connector serves advisories and positions; storm track history and inland penetration are not on main (UC-Q9); per the consolidation rule this family is carried by breakwater-connector (queued), row CONN-BREAKWATER-R002, not a new standalone connector."
   },
   {
    "id": "J088",
@@ -24467,7 +24467,7 @@
    "proposed": "crime-incidents",
    "holds": "recorded crime incident feeds",
    "endpoints": [],
-   "evidence": "No connector on main holds crime incidents; UC-Q9 needs them for risk ranking."
+   "evidence": "No connector on main holds crime incidents; UC-Q9 needs them for risk ranking; per the consolidation rule this family is carried by community-data-connector (new; name provisional), row CONN-COMMUNITY-DATA-R002, not a new standalone connector."
   },
   {
    "id": "J089",
@@ -24476,7 +24476,7 @@
    "proposed": "census-community",
    "holds": "census and community survey statistics",
    "endpoints": [],
-   "evidence": "No connector on main holds census statistics; UC-Q9 needs them for demand and workforce."
+   "evidence": "No connector on main holds census statistics; UC-Q9 needs them for demand and workforce; per the consolidation rule this family is carried by community-data-connector (new; name provisional), row CONN-COMMUNITY-DATA-R001, not a new standalone connector."
   },
   {
    "id": "J090",
@@ -24485,7 +24485,7 @@
    "proposed": "soils",
    "holds": "soil survey maps and capability classes",
    "endpoints": [],
-   "evidence": "No connector on main holds soils; UC-Q9 needs them for buildability and farmland value."
+   "evidence": "No connector on main holds soils; UC-Q9 needs them for buildability and farmland value; per the consolidation rule this family is carried by stratigraph-connector (queued), row CONN-STRATIGRAPH-R001, not a new standalone connector."
   },
   {
    "id": "J091",
@@ -24494,7 +24494,7 @@
    "proposed": "elevation-lidar",
    "holds": "elevation, terrain and lidar surfaces",
    "endpoints": [],
-   "evidence": "The terrain connector serves point elevations; parcel-scale terrain and lidar are not on main (UC-Q9)."
+   "evidence": "The terrain connector serves point elevations; parcel-scale terrain and lidar are not on main (UC-Q9); per the consolidation rule this family is carried by stratigraph-connector (queued), row CONN-STRATIGRAPH-R002, not a new standalone connector."
   },
   {
    "id": "J092",
@@ -24503,7 +24503,7 @@
    "proposed": "wetlands",
    "holds": "wetland inventory and jurisdictional determinations",
    "endpoints": [],
-   "evidence": "No connector on main holds wetlands; UC-Q9 needs them for developable area."
+   "evidence": "No connector on main holds wetlands; UC-Q9 needs them for developable area; per the consolidation rule this family is carried by stratigraph-connector (queued), row CONN-STRATIGRAPH-R003, not a new standalone connector."
   },
   {
    "id": "J093",
@@ -24512,7 +24512,7 @@
    "proposed": "protected-species",
    "holds": "protected species ranges and survey windows",
    "endpoints": [],
-   "evidence": "The wildlife connector serves observations; species range and survey-window layers are not on main (UC-Q9)."
+   "evidence": "The wildlife connector serves observations; species range and survey-window layers are not on main (UC-Q9); per the consolidation rule this family is carried by fieldguide-connector (queued), row CONN-FIELDGUIDE-R001, not a new standalone connector."
   },
   {
    "id": "J094",
@@ -24521,7 +24521,7 @@
    "proposed": "environmental-sites",
    "holds": "environmental cleanup sites and permitted facilities",
    "endpoints": [],
-   "evidence": "No connector on main holds permitted-facility or cleanup-site records (UC-Q9)."
+   "evidence": "No connector on main holds permitted-facility or cleanup-site records (UC-Q9); per the consolidation rule this family is carried by infra-sites-connector (new; name provisional), row CONN-INFRA-SITES-R004, not a new standalone connector."
   },
   {
    "id": "J095",
@@ -24530,7 +24530,7 @@
    "proposed": "oil-gas-wells",
    "holds": "oil and gas well and pipeline records from the state regulator",
    "endpoints": [],
-   "evidence": "No connector on main holds well or pipeline records (UC-Q9)."
+   "evidence": "No connector on main holds well or pipeline records (UC-Q9); per the consolidation rule this family is carried by infra-sites-connector (new; name provisional), row CONN-INFRA-SITES-R003, not a new standalone connector."
   },
   {
    "id": "J096",
@@ -24539,7 +24539,7 @@
    "proposed": "power-grid",
    "holds": "power grid, interconnection queue and utility service areas",
    "endpoints": [],
-   "evidence": "No connector on main holds grid or interconnection data (UC-Q9)."
+   "evidence": "No connector on main holds grid or interconnection data (UC-Q9); per the consolidation rule this family is carried by infra-sites-connector (new; name provisional), row CONN-INFRA-SITES-R001, not a new standalone connector."
   },
   {
    "id": "J097",
@@ -24548,7 +24548,7 @@
    "proposed": "groundwater",
    "holds": "groundwater levels and water district boundaries",
    "endpoints": [],
-   "evidence": "No connector on main holds groundwater or district data (UC-Q9)."
+   "evidence": "No connector on main holds groundwater or district data (UC-Q9); per the consolidation rule this family is carried by infra-sites-connector (new; name provisional), row CONN-INFRA-SITES-R002, not a new standalone connector."
   },
   {
    "id": "J098",
@@ -24557,7 +24557,7 @@
    "proposed": "broadband",
    "holds": "broadband availability and service area records",
    "endpoints": [],
-   "evidence": "No connector on main holds broadband availability (UC-Q9)."
+   "evidence": "No connector on main holds broadband availability (UC-Q9); per the consolidation rule this family is carried by community-data-connector (new; name provisional), row CONN-COMMUNITY-DATA-R004, not a new standalone connector."
   },
   {
    "id": "J099",
@@ -24566,7 +24566,7 @@
    "proposed": "traffic-planning",
    "holds": "traffic counts and planned road projects",
    "endpoints": [],
-   "evidence": "The mobility connector serves live transit; counts and planned projects are not on main (UC-Q9)."
+   "evidence": "The mobility connector serves live transit; counts and planned projects are not on main (UC-Q9); per the consolidation rule this family is carried by transit-mobility-mcp (existing repo; R001-R005 filed), row CONN-TRANSIT-MOBILITY-MCP-R006, not a new standalone connector."
   },
   {
    "id": "J100",
@@ -24575,7 +24575,7 @@
    "proposed": "school-districts",
    "holds": "school district boundaries and performance records",
    "endpoints": [],
-   "evidence": "No connector on main holds school data (UC-Q9)."
+   "evidence": "No connector on main holds school data (UC-Q9); per the consolidation rule this family is carried by community-data-connector (new; name provisional), row CONN-COMMUNITY-DATA-R003, not a new standalone connector."
   },
   {
    "id": "J101",
@@ -24584,7 +24584,7 @@
    "proposed": "permits-comparables",
    "holds": "building permits and property sales comparables",
    "endpoints": [],
-   "evidence": "No connector on main holds permits or sales comparables (UC-Q9)."
+   "evidence": "No connector on main holds permits or sales comparables (UC-Q9); per the consolidation rule this family is carried by land-records-connector (new; name provisional), row CONN-LAND-RECORDS-R003, not a new standalone connector."
   },
   {
    "id": "J102",
@@ -24602,7 +24602,7 @@
    "proposed": "pcb-fabrication",
    "holds": "PCB fabrication and assembly record connectors",
    "endpoints": [],
-   "evidence": "The showcase marking question names PCB connectors that do not exist yet (UC-Q8)."
+   "evidence": "The showcase marking question names PCB connectors that do not exist yet (UC-Q8); per the consolidation rule this family is carried by tracewright-connector (queued), row CONN-TRACEWRIGHT-R001, not a new standalone connector."
   },
   {
    "id": "J104",
@@ -24611,7 +24611,7 @@
    "proposed": "firmware-toolchain",
    "holds": "firmware build, flash and test toolchain connectors",
    "endpoints": [],
-   "evidence": "The showcase marking question names firmware toolchain connectors that do not exist yet (UC-Q8)."
+   "evidence": "The showcase marking question names firmware toolchain connectors that do not exist yet (UC-Q8); per the consolidation rule this family is carried by firmwright-connector (queued), row CONN-FIRMWRIGHT-R001, not a new standalone connector."
   },
   {
    "id": "J105",
@@ -24747,6 +24747,15 @@
    "holds": "a source citation linking the archived capture, the search result or the transcript it rests on under one contract key",
    "endpoints": [],
    "evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+  },
+  {
+   "id": "J120",
+   "state": "MISSING",
+   "kind": "proposed-link",
+   "proposed": "robot-device-link",
+   "holds": "one contract key linking a physical robot or actuator device to its controller, its sensor telemetry and its mission events",
+   "endpoints": [],
+   "evidence": "No contract key links a physical robot or actuator device to its controller, telemetry and missions on main; UC-Q22, UC-Q23 and UC-Q24 need the device-to-controller walk. Per the consolidation rule the data-side rows extend the queued firmwright-connector (controller firmware) and the existing home-automation fleet surface; the link contract itself is shared, so the prefix follows SCION-."
   }
  ]
 }
