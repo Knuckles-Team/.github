@@ -259,5 +259,51 @@ pipeline.
 
 Filing a row means running `pipelines-hook spec add-row` in the owner repository and
 filling the readiness clauses (Trigger, Outcome, Refuses, Caller chain, Shape, Depends).
-Until then these rows stay here, proposed and unfiled. The coverage test checks that
-every MISSING join in the questions resolves to a row in this file.
+These rows were proposed and unfiled; the filing state of each is in the table below and
+in [gap-ledger.md](gap-ledger.md), which also holds the evidence, the closure work and the
+delivery packets. The coverage test checks that every MISSING join in the questions resolves
+to a row in this file and to an entry in the ledger.
+
+## Where each row was filed
+
+Filed rows live in the owner repository's `specs/`. The provisional names above map to the built connectors (land-records is deedline, community-data is townsquare, infra-sites is utilityline). A row marked `medulla: pending Claude` also needs its engine rows, written out in the ledger.
+
+| Filed row | Proposed row | Gap | State |
+|---|---|---|---|
+| `SCION-SOURCE-INGEST-R926.5` (3a7edf06); medulla: pending Claude | `SCION-INCIDENT-TIMELINE-R001` | incident-timeline-link | open |
+| `SCION-SOURCE-INGEST-R926.6` (3a7edf06); medulla: pending Claude | `SCION-SERVICE-SLO-R001` | service-slo-link | open |
+| `SCION-SOURCE-INGEST-R926.7` (3a7edf06); medulla: pending Claude | `SCION-WORKLOAD-INVENTORY-R001` | workload-inventory-link | open |
+| `SCION-SOURCE-INGEST-R926.8` (3a7edf06); medulla: pending Claude | `SCION-CUSTOMER-COMMITMENT-R001` | customer-commitment-link | open |
+| `SCION-SOURCE-INGEST-R926.9` (3a7edf06); medulla: pending Claude | `SCION-CODE-DATA-R001` | code-data-link | open |
+| `SCION-SOURCE-INGEST-R926.10` (3a7edf06); medulla: pending Claude | `SCION-NETWORK-EDGE-R001` | network-edge-link | open |
+| `SCION-SOURCE-INGEST-R926.11` (3a7edf06); medulla: pending Claude | `SCION-PROCESS-INSTANCE-R001` | process-instance-link | open |
+| `SCION-SOURCE-INGEST-R926.12` (3a7edf06); medulla: pending Claude | `SCION-CONTROL-EVIDENCE-R001` | control-evidence-link | open |
+| `CONN-FIRMWRIGHT-CONNECTOR-R004` (8060ad8) | `CONN-FIRMWRIGHT-R001` | firmware-toolchain | partly |
+| `SCION-SOURCE-INGEST-R926.13` (3a7edf06); medulla: pending Claude | `SCION-IDENTITY-LINKS-R001` | identity-alias-links | open |
+| `SCION-SOURCE-INGEST-R926.14` (3a7edf06); medulla: pending Claude | `SCION-SECRET-REPO-REFERENCE-R001` | secret-repo-reference | open |
+| `SCION-SOURCE-INGEST-R926.15` (3a7edf06); medulla: pending Claude | `SCION-MEDIA-LIBRARY-R001` | media-library-link | partly |
+| `SCION-SOURCE-INGEST-R926.16` (3a7edf06); medulla: pending Claude | `SCION-ROBOT-DEVICE-R001` | robot-device-link | open |
+| `SCION-SOURCE-INGEST-R926.17` (3a7edf06); medulla: pending Claude | `SCION-SOURCE-CITATION-R001` | source-citation-link | open |
+| `SCION-SOURCE-INGEST-R926.18` (3a7edf06); medulla: pending Claude | `SCION-WORKLOAD-IDENTITY-R001` | workload-identity-link | open |
+| `SCION-SOURCE-INGEST-R926.19` (3a7edf06); medulla: pending Claude | `SCION-CDC-TABLE-R001` | cdc-table-link | partly |
+| `SCION-SOURCE-INGEST-R926.20` (3a7edf06); medulla: pending Claude | `SCION-MEAL-NUTRITION-R001` | meal-nutrition-link | partly |
+| `CONN-TRACEWRIGHT-CONNECTOR-R004` (7ad680a) | `CONN-TRACEWRIGHT-R001` | pcb-fabrication | open |
+| `CONN-TRANSIT-MOBILITY-MCP-R006` (d0f8193) | `CONN-TRANSIT-MOBILITY-MCP-R006` | traffic-planning | open |
+| `CONN-TOWNSQUARE-CONNECTOR-R006` (625ebad) | `CONN-COMMUNITY-DATA-R004` | broadband | open |
+| none: closed on main (see evidence) | `CONN-COMMUNITY-DATA-R001` | census-community | closed |
+| `CONN-TOWNSQUARE-CONNECTOR-R004` (625ebad) | `CONN-COMMUNITY-DATA-R002` | crime-incidents | open |
+| `CONN-STRATIGRAPH-CONNECTOR-R005` (93273bd) | `CONN-STRATIGRAPH-R002` | elevation-lidar | open |
+| `CONN-UTILITYLINE-CONNECTOR-R007` (accaeba) | `CONN-INFRA-SITES-R004` | environmental-sites | open |
+| `CONN-BREAKWATER-CONNECTOR-R004` (44351c7) | `CONN-BREAKWATER-R001` | flood-hazard | partly |
+| `CONN-UTILITYLINE-CONNECTOR-R005` (accaeba) | `CONN-INFRA-SITES-R002` | groundwater | partly |
+| `ARBORA-WORLD-R009` (1a8dd185, not pushed) | `ARBORA-LIVING-CITY-R001` | living-city-render | open |
+| `CONN-UTILITYLINE-CONNECTOR-R006` (accaeba) | `CONN-INFRA-SITES-R003` | oil-gas-wells | open |
+| `CONN-DEEDLINE-CONNECTOR-R004` (7b29c6b) | `CONN-LAND-RECORDS-R001` | parcel-records | partly |
+| `CONN-DEEDLINE-CONNECTOR-R006` (7b29c6b) | `CONN-LAND-RECORDS-R003` | permits-comparables | partly |
+| `CONN-UTILITYLINE-CONNECTOR-R004` (accaeba) | `CONN-INFRA-SITES-R001` | power-grid | partly |
+| `CONN-FIELDGUIDE-CONNECTOR-R004` (5256733) | `CONN-FIELDGUIDE-R001` | protected-species | open |
+| `CONN-TOWNSQUARE-CONNECTOR-R005` (625ebad) | `CONN-COMMUNITY-DATA-R003` | school-districts | open |
+| `CONN-STRATIGRAPH-CONNECTOR-R004` (93273bd) | `CONN-STRATIGRAPH-R001` | soils | open |
+| `CONN-BREAKWATER-CONNECTOR-R005` (44351c7) | `CONN-BREAKWATER-R002` | storm-tracks | open |
+| `CONN-STRATIGRAPH-CONNECTOR-R006` (93273bd) | `CONN-STRATIGRAPH-R003` | wetlands | open |
+| `CONN-DEEDLINE-CONNECTOR-R005` (7b29c6b) | `CONN-LAND-RECORDS-R002` | zoning-land-use | partly |

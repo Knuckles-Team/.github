@@ -750,3 +750,69 @@ def test_the_explorer_renders_every_question():
         assert len(record["chain"]) == record["hops"], record["id"]
         assert {hop["status"] for hop in record["chain"]} <= JOIN_STATES, record["id"]
         assert record["question"] and record["actions"], record["id"]
+
+
+LEDGER_MD = CATALOGUE / "gap-ledger.md"
+LEDGER_STATES = {"closed", "partly", "open"}
+
+
+# spec: ORG-CATALOGUE-R007
+def test_ledger_resolves_every_missing_reference():
+    """Every MISSING step and every name in a missing list resolves to exactly
+    one ledger entry; each entry names a filed row, the medulla-pending marker
+    or a closed state; every proposed row shows where it was filed."""
+    ledger = LEDGER_MD.read_text(encoding="utf-8")
+    entries = {}
+    for line in ledger.splitlines():
+        match = re.match(
+            r"^\| `([a-z0-9-]+)` \| `([A-Z][A-Z0-9-]*-R\d{3})` \| (.+?) \| (\S+) \| (.+?) \| (\w+) \|$",
+            line,
+        )
+        if match:
+            gap, row, steps, owner, filed, state = match.groups()
+            assert gap not in entries, f"ledger lists {gap} twice"
+            entries[gap] = (row, steps, owner, filed, state)
+
+    _from_hop, from_missing = _gap_refs()
+    mapping = _gap_mapping()
+    assert set(entries) == set(mapping) == set(from_missing), (
+        "the ledger, gap-rows.md and the questions disagree on the gap names"
+    )
+
+    step_gaps = {}
+    for meta in _question_metas():
+        for number, hop in enumerate(meta["hops"], 1):
+            if hop["join_state"] == "MISSING":
+                step_gaps.setdefault(f"{meta['id']}#{number}", []).append(
+                    hop["join_ref"][len("gap:") :]
+                )
+    for step, gaps in step_gaps.items():
+        assert len(gaps) == 1 and gaps[0] in entries, f"{step} has no ledger entry"
+        assert step in re.findall(r"UC-Q\d+#\d+", entries[gaps[0]][1]), (
+            f"ledger entry {gaps[0]} does not list {step}"
+        )
+    listed = [s for e in entries.values() for s in re.findall(r"UC-Q\d+#\d+", e[1])]
+    assert sorted(listed) == sorted(step_gaps), (
+        "the ledger lists a step twice or a stale step"
+    )
+
+    for gap, (row, _steps, _owner, filed, state) in entries.items():
+        assert mapping[gap][0] == row, (
+            f"{gap}: ledger and gap-rows.md name different rows"
+        )
+        assert state in LEDGER_STATES, f"{gap}: unknown state {state}"
+        if state == "closed":
+            assert filed.startswith("none: closed"), f"{gap}: closed without evidence"
+        else:
+            assert re.search(r"`[A-Z][A-Z0-9-]*-R\d{3}(\.\d+)*`", filed), (
+                f"{gap}: no filed row"
+            )
+        if gap.endswith(("-link", "-links", "-reference")):
+            assert "medulla: pending Claude" in filed, f"{gap}: no medulla marker"
+
+    gap_text = GAP_ROWS_MD.read_text(encoding="utf-8")
+    section = gap_text.split("## Where each row was filed")[-1]
+    for gap, (row, *_rest) in entries.items():
+        assert re.search(rf"\| `{re.escape(row)}` \| {re.escape(gap)} \|", section), (
+            f"gap-rows.md does not show where {row} was filed"
+        )
