@@ -37,3 +37,7 @@ Audit source: `5e674839fb10e1aea4e3f11468fe804636fdd8b6`. See [complete evidence
 - [ ] T108 [US1] ORG-FRONT-R013.1 model the export path in the planned model file, prove `cf/export_generator_matches_the_reference_model` under the pinned toolchain, and wire the bound test. Bound test: `tests/formal/test_canopy_export_oracle.py::test_generator_equals_the_reference_model` (planned).
 - [ ] T109 [US1] ORG-FRONT-R013.2 model the export path in the planned model file, prove `cf/proof_state_and_counts_are_faithful` under the pinned toolchain, and wire the bound test. Bound test: `tests/formal/test_proof_state_rendering.py::test_a_stale_proof_shows_stale` (planned).
 - [ ] T110 [US1] ORG-FRONT-R013.3 model the export path in the planned model file, prove `cf/agent_text_matches_the_page_fields` under the pinned toolchain, and wire the bound test. Bound test: `tests/formal/test_agent_text_fields.py::test_both_surfaces_agree_field_by_field` (planned).
+- [ ] T111 [US1] ORG-FRONT-R014 Show the owner-approved showcase questions in the README with their run states
+- [ ] T112 [US1] ORG-FRONT-R015 Generate the connector catalogue by domain between the README markers
+- [ ] T113 [US1] ORG-FRONT-R016 Check every generated front-door link offline against the manifest
+- [ ] T114 [US1] ORG-FRONT-R017 Link the ecosystem explainer video from the README
