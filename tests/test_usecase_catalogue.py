@@ -744,10 +744,9 @@ def test_the_explorer_renders_every_question():
     spec.loader.exec_module(builder)
     markdown = QUESTIONS_MD.read_text(encoding="utf-8")
     records = builder.parse(markdown)
-    declared = re.findall(r"^## (UC-Q\d+) — ", markdown, re.M)
+    declared = re.findall(r"^## (UC-Q\d+) — ", markdown, re.MULTILINE)
     assert [record["id"] for record in records] == declared
     for record in records:
         assert len(record["chain"]) == record["hops"], record["id"]
         assert {hop["status"] for hop in record["chain"]} <= JOIN_STATES, record["id"]
         assert record["question"] and record["actions"], record["id"]
-
