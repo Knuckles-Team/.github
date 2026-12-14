@@ -9,7 +9,7 @@
 
 [![Platform documentation](https://img.shields.io/badge/platform-documentation-6d5dfc?style=for-the-badge)](https://knuckles-team.github.io/meristem/) [![Run Arbora](https://img.shields.io/badge/start-Arbora-18a999?style=for-the-badge)](https://knuckles-team.github.io/arbora/) [![GitHub repositories](https://img.shields.io/badge/explore-repositories-111827?style=for-the-badge&logo=github)](https://github.com/orgs/Knuckles-Team/repositories)
 
-**[Live architecture and spec status](https://knuckles-team.github.io/.github/architecture/)** · **[Repositories and skills](https://knuckles-team.github.io/.github/skills.html)** · **[Contribution guide](https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md)**
+**[Live architecture and spec status](https://knuckles-team.github.io/.github/architecture/)** · **[Cross-connector use cases](https://knuckles-team.github.io/.github/use-cases/)** · **[Repositories and skills](https://knuckles-team.github.io/.github/skills.html)** · **[Contribution guide](https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md)**
 
 <!-- spec-delivery:begin -->
 Spec delivery: **[Medulla](https://knuckles-team.github.io/medulla/spec-delivery/)** · **[Scion SDK](https://knuckles-team.github.io/scion-sdk/spec-delivery/)** · **[Meristem](https://knuckles-team.github.io/meristem/spec-delivery/)** · **[arbora](https://knuckles-team.github.io/arbora/spec-delivery/)** · **[Overstory](https://knuckles-team.github.io/overstory/spec-delivery/)** · **[Tuig](https://knuckles-team.github.io/tuig/spec-delivery/)** · **[Axil](https://knuckles-team.github.io/axil/spec-delivery/)**
@@ -20,6 +20,10 @@ Spec delivery: **[Medulla](https://knuckles-team.github.io/medulla/spec-delivery
 **[Explore the live architecture](https://knuckles-team.github.io/.github/architecture/)**
 
 </div>
+
+## Questions no single system can answer
+
+Thirty cross-domain use cases — security incidents, margin analysis, land planning, robotics, quantum logistics and more — each traced hop by hop across the connectors and the engine's reasoning, with the checks it proves, the actions it takes under approval and the joins still to build. **[Explore the use cases](https://knuckles-team.github.io/.github/use-cases/)** · [the catalogue](https://github.com/Knuckles-Team/.github/blob/main/catalogue/questions.md)
 
 ## Core projects
 

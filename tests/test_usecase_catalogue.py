@@ -731,3 +731,23 @@ def test_gap_rows_re_express_every_gap_first():
             )
         else:
             raise AssertionError(f"unknown row prefix in {row_id}")
+
+
+# spec: ORG-CATALOGUE-R006
+def test_the_explorer_renders_every_question():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "build_usecase_explorer", ROOT / "scripts" / "build_usecase_explorer.py"
+    )
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    markdown = QUESTIONS_MD.read_text(encoding="utf-8")
+    records = builder.parse(markdown)
+    declared = re.findall(r"^## (UC-Q\d+) — ", markdown, re.M)
+    assert [record["id"] for record in records] == declared
+    for record in records:
+        assert len(record["chain"]) == record["hops"], record["id"]
+        assert {hop["status"] for hop in record["chain"]} <= JOIN_STATES, record["id"]
+        assert record["question"] and record["actions"], record["id"]
+

@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 *.pyc
 specs/*/status.json
+site/use-cases/uc.json
