@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cross-connector use cases</title>
-<meta name="claude:search" content="An explorer of thirty cross-connector use cases, each drawn as a metro line whose stations are the hops a question travels across connectors and engine capabilities. Filter by domain, open a use case to see its full hop chain, the reasoning checks, the approved actions, the agent graph and the joins still missing. Looks like a transit map.">
+<meta name="claude:search" content="An explorer of thirty cross-connector use cases, each drawn as a metro line whose stations are the steps a question takes across connectors and engine capabilities. Filter by domain, open a use case to see every step, the reasoning checks, the approved actions, the agent graph and the links between systems still to build. Looks like a transit map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -68,9 +68,9 @@ ul.plain li{margin-bottom:8px}
 <header class="band"><div class="wrap hero">
 <div>
 <h1>Thirty questions no single system can answer</h1>
-<p class="lede">Each use case is a line; each stop is a hop across a connector or an engine capability. Solid stops run today. Red stops are joins still to build.</p>
+<p class="lede">Each use case is a line; each stop is one step through a connector or an engine capability. Solid stops work today. Red stops need a link between two systems that is not built yet — for example, nothing yet says that a device in one system is the same device in another.</p>
 <div class="figs" id="figs"></div>
-<div class="key"><span><i style="background:var(--ok)"></i>hop runs today</span><span><i style="background:var(--inf)"></i>inferrable</span><span><i style="background:var(--miss)"></i>missing join</span></div>
+<div class="key"><span><i style="background:var(--ok)"></i>works today</span><span><i style="background:var(--inf)"></i>the engine can derive it</span><span><i style="background:var(--miss)"></i>not connected yet</span></div>
 </div>
 <svg id="map" role="img" aria-label="Hops per use case, drawn as metro lines by domain"></svg>
 </div></header>
@@ -92,7 +92,7 @@ const cls=s=>s==='MISSING'?'m':s==='INFERRABLE'?'i':'';
 function figs(){
   const hops=data.reduce((a,u)=>a+u.chain.length,0),miss=data.reduce((a,u)=>a+u.chain.filter(c=>c.status==='MISSING').length,0);
   const nodes=new Set(data.flatMap(u=>u.chain.map(c=>c.node))).size;
-  document.getElementById('figs').innerHTML=[[data.length,'use cases'],[nodes,'connectors and engine capabilities'],[hops,'hops'],[Math.round(100*(hops-miss)/hops)+'%','of hops run today']].map(([b,s])=>`<div class="fig"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  document.getElementById('figs').innerHTML=[[data.length,'use cases'],[nodes,'connectors and engine capabilities'],[hops,'steps across systems'],[Math.round(100*(hops-miss)/hops)+'%','of steps work today']].map(([b,s])=>`<div class="fig"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
 }
 function map(){
   const svg=document.getElementById('map'),W=svg.clientWidth||600,rows=data.length,rh=Math.max(10,Math.min(18,520/rows)),H=rows*rh+20,max=Math.max(...data.map(u=>u.chain.length));
@@ -109,7 +109,7 @@ function chips(){
 function grid(){
   const list=data.filter(u=>filter==='all'||u.domains.includes(filter));
   document.getElementById('grid').innerHTML=list.map(u=>{const m=u.chain.filter(c=>c.status==='MISSING').length;
-    return `<a class="uc" href="#${u.id.toLowerCase()}" style="--c:${col(u)}"><h4>${esc(u.title)}</h4><div class="meta">${esc(u.role)} · ${u.chain.length} hops${m?` · ${m} missing`:''}</div><div class="strip">${u.chain.map(c=>`<s class="${cls(c.status)}"></s>`).join('')}</div></a>`}).join('');
+    return `<a class="uc" href="#${u.id.toLowerCase()}" style="--c:${col(u)}"><h4>${esc(u.title)}</h4><div class="meta">${esc(u.role)} · ${u.chain.length} steps${m?` · ${m} not connected yet`:''}</div><div class="strip">${u.chain.map(c=>`<s class="${cls(c.status)}"></s>`).join('')}</div></a>`}).join('');
   document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===filter));
 }
 function detail(id){
@@ -119,14 +119,14 @@ function detail(id){
   document.getElementById('dbody').innerHTML=`
   <button class="back" id="back">All questions</button>
   <h2 style="margin-top:20px">${esc(u.title)}</h2>
-  <div class="small">${esc(u.id)} · ${esc(u.role)} · ${u.domains.map(label).map(esc).join(', ')} · ${u.chain.length} hops</div>
+  <div class="small">${esc(u.id)} · ${esc(u.role)} · ${u.domains.map(label).map(esc).join(', ')} · ${u.chain.length} steps</div>
   <p class="q">“${esc(u.question)}”</p>
-  <div class="cols"><div><h3>The route</h3><ol class="line" style="--c:${col(u)}">${u.chain.map(c=>`<li class="${cls(c.status)}"><span class="st">${esc(c.node)}</span><span class="cls">${esc(c.cls)}</span>${c.status==='MISSING'?'<span class="tag">missing join</span>':c.status==='INFERRABLE'?'<span class="tag i">inferrable</span>':''}<span class="what">${esc(c.what)}</span></li>`).join('')}</ol></div>
+  <div class="cols"><div><h3>The route</h3><ol class="line" style="--c:${col(u)}">${u.chain.map(c=>`<li class="${cls(c.status)}"><span class="st">${esc(c.node)}</span><span class="cls">${esc(c.cls)}</span>${c.status==='MISSING'?'<span class="tag">not connected yet</span>':c.status==='INFERRABLE'?'<span class="tag i">engine derives it</span>':''}<span class="what">${esc(c.what)}</span></li>`).join('')}</ol></div>
   <div>
    ${u.checks.length?`<h3>What the engine proves</h3><ul class="plain">${u.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
    ${u.actions.length?`<h3>What it does, with approval</h3><ul class="plain">${u.actions.map(a=>`<li>${esc(a.do)}${a.approval?`<span class="ap">Approval: ${esc(a.approval)}</span>`:''}</li>`).join('')}</ul>`:''}
    ${u.agents.length?`<h3>The agents</h3><ul class="plain">${u.agents.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
-   ${u.missing.length?`<h3>Joins still to build</h3><ul class="plain">${u.missing.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
+   ${u.missing.length?`<h3>Still to build</h3><p class="small">These steps need a link between two systems that does not exist yet. Each is planned work in the repository named.</p><ul class="plain">${u.missing.map(a=>{const g=a.match(/^.*? → proposed (\S+) \(([^)]*)\): (.*)$/);return g?`<li>${esc(g[3].charAt(0).toUpperCase()+g[3].slice(1))} <span class="small">— planned in ${esc(g[2].replace(/^[A-Z]+-/,''))} (${esc(g[1])})</span></li>`:`<li>${esc(a)}</li>`}).join('')}</ul>`:''}
   </div></div>`;
   document.getElementById('back').addEventListener('click',()=>{location.hash='list'});
   sec.scrollIntoView();
