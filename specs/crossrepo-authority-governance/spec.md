@@ -3,6 +3,11 @@
 **Spec ID:** ORG-AUTH. **Requirements:** ORG-AUTH-R001, ORG-AUTH-R002, ORG-AUTH-R003,
 ORG-AUTH-R004, ORG-AUTH-R005. **Delivery:** specified. **Acceptance:** not audited.
 
+## Delivery mapping
+
+Component: authority-register
+Part: pipelines.authority.governance — Cross-repository authority governance
+
 ## Outcome
 
 Maintain one public register for duplicate-authority decisions that cross
