@@ -8,7 +8,7 @@ metadata blocks in `questions.md` and fails on any uncovered entry.
 - Questions: **30**; every entry is used at least once: **100%** coverage, zero uncovered entries.
 - Bands: 13 questions over 20 hops; 5 over 30 hops; flagship UC-Q9 at 39 hops (required 30-40).
 - Domains: all 14 catalogue domains carry at least 3 questions (the `domains` tags of the question metadata): data-platforms (4), earth-and-safety (4), engineering (14), enterprise-architecture-privacy (6), finance (7), home-and-family (7), identity (5), land-and-cities (3), making-hardware (3), media (3), quantum (3), robotics (3), science-research (5), security (4).
-- Joins on main: 78 EXISTS, 5 INFERRABLE, 37 MISSING (every MISSING join has a proposed, unfiled row in [gap-rows.md](gap-rows.md)).
+- Joins on main: 93 EXISTS, 5 INFERRABLE, 22 MISSING (every MISSING join has a proposed row with its delivery state in [gap-rows.md](gap-rows.md) and the ledger).
 
 ## Matrix
 
