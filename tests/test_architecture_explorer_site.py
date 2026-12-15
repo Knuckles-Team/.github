@@ -31,6 +31,8 @@ def test_architecture_sparse_checkout_covers_imports_before_network_build():
     assert [line.strip() for line in sparse.splitlines()] == [
         "scripts/__init__.py",
         "scripts/architecture_explorer",
+        "scripts/pages_tokens.py",
+        "scripts/pages-tokens.lock.json",
         "pipelines_hooks",
         "releases",
         ".specify/templates",
@@ -43,6 +45,10 @@ def test_architecture_sparse_checkout_covers_imports_before_network_build():
     )
     assert (
         'PYTHONPATH=generator python3 -c "from pipelines_hooks.specs.plan_conformance import template_text"'
+        in text
+    )
+    assert (
+        'PYTHONPATH=generator python3 -c "from scripts.pages_tokens import load_lock; load_lock()"'
         in text
     )
     assert text.index(smoke) < text.index("      - name: Build architecture explorer\n")
