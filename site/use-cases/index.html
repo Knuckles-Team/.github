@@ -55,6 +55,7 @@ ol.line li.i::before{border-color:var(--inf)}
 .cls{font-size:13px;color:var(--mute);margin-left:6px}
 .tag{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;margin-left:6px;color:#fff;background:var(--miss);white-space:nowrap}
 .tag.i{background:var(--inf);color:#111}
+.tag.e{background:var(--mute)}
 .what{display:block;color:var(--mute);font-size:15px}
 ul.plain{margin:0;padding-left:20px}
 ul.plain li{margin-bottom:8px}
@@ -121,12 +122,12 @@ function detail(id){
   <h2 style="margin-top:20px">${esc(u.title)}</h2>
   <div class="small">${esc(u.id)} · ${esc(u.role)} · ${u.domains.map(label).map(esc).join(', ')} · ${u.chain.length} steps</div>
   <p class="q">“${esc(u.question)}”</p>
-  <div class="cols"><div><h3>The route</h3><ol class="line" style="--c:${col(u)}">${u.chain.map(c=>`<li class="${cls(c.status)}"><span class="st">${esc(c.node)}</span><span class="cls">${esc(c.cls)}</span>${c.status==='MISSING'?'<span class="tag">not connected yet</span>':c.status==='INFERRABLE'?'<span class="tag i">engine derives it</span>':''}<span class="what">${esc(c.what)}</span></li>`).join('')}</ol></div>
+  <div class="cols"><div><h3>The route</h3><ol class="line" style="--c:${col(u)}">${u.chain.map(c=>`<li class="${cls(c.status)}"><span class="st">${esc(c.node)}</span><span class="cls">${esc(c.cls)}</span>${c.status==='MISSING'?'<span class="tag">not connected yet</span>':c.status==='INFERRABLE'?'<span class="tag i">engine derives it</span>':''}${c.note?`<span class="tag e">${esc(c.note)}</span>`:''}<span class="what">${esc(c.what)}</span></li>`).join('')}</ol></div>
   <div>
    ${u.checks.length?`<h3>What the engine proves</h3><ul class="plain">${u.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
    ${u.actions.length?`<h3>What it does, with approval</h3><ul class="plain">${u.actions.map(a=>`<li>${esc(a.do)}${a.approval?`<span class="ap">Approval: ${esc(a.approval)}</span>`:''}</li>`).join('')}</ul>`:''}
    ${u.agents.length?`<h3>The agents</h3><ul class="plain">${u.agents.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
-   ${u.missing.length?`<h3>Still to build</h3><p class="small">These steps need a link between two systems that does not exist yet. Each is planned work in the repository named.</p><ul class="plain">${u.missing.map(a=>{const g=a.match(/^.*? → proposed (\S+) \(([^)]*)\): (.*)$/);return g?`<li>${esc(g[3].charAt(0).toUpperCase()+g[3].slice(1))} <span class="small">— planned in ${esc(g[2].replace(/^[A-Z]+-/,''))} (${esc(g[1])})</span></li>`:`<li>${esc(a)}</li>`}).join('')}</ul>`:''}
+   ${u.missing.length?`<h3>Still to build</h3><p class="small">Each item below is planned work in the repository named: the join either waits on the engine property declaration (tagged on the route above) or waits on its carrier or emitter to land.</p><ul class="plain">${u.missing.map(a=>{const g=a.match(/^.*? → proposed (\S+) \(([^)]*)\): (.*)$/);return g?`<li>${esc(g[3].charAt(0).toUpperCase()+g[3].slice(1))} <span class="small">— planned in ${esc(g[2].replace(/^[A-Z]+-/,''))} (${esc(g[1])})</span></li>`:`<li>${esc(a)}</li>`}).join('')}</ul>`:''}
   </div></div>`;
   document.getElementById('back').addEventListener('click',()=>{location.hash='list'});
   sec.scrollIntoView();
