@@ -2,5 +2,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 *.pyc
+build/
 specs/*/status.json
 site/use-cases/uc.json
