@@ -2,9 +2,9 @@
 
 Reads catalogue/questions.md and writes one JSON array, a record per question:
 its id, title, role, domains, hop count, question text, hop chain (node, class,
-contribution, join state), checks, actions with their approval steps, agent graph
-and missing joins. The Pages build runs it; the JSON is never committed.
-Standard library only.
+contribution, join state, wait note), checks, actions with their approval
+steps, agent graph and missing joins. The Pages build runs it; the JSON is
+never committed. Standard library only.
 
 Usage: python3 scripts/build_usecase_explorer.py <questions.md> <out.json>
 """
@@ -45,16 +45,19 @@ def parse(markdown: str) -> list[dict]:
         qid, title, body = parts[index], parts[index + 1].strip(), parts[index + 2]
         meta = META.search(body)
         quote = re.search(r"^> (.*)$", body, re.MULTILINE)
-        chain = [
-            {
-                "n": int(n),
-                "node": node,
-                "cls": cls,
-                "what": what,
-                "status": join.split("·")[0].strip(),
-            }
-            for n, node, cls, what, join in HOP.findall(body)
-        ]
+        chain = []
+        for n, node, cls, what, join in HOP.findall(body):
+            seg = [p.strip() for p in join.split("·")]
+            chain.append(
+                {
+                    "n": int(n),
+                    "node": node,
+                    "cls": cls,
+                    "what": what,
+                    "status": seg[0],
+                    "note": seg[2] if len(seg) > 2 else "",
+                }
+            )
         actions = []
         for line in _section(body, "Actions").splitlines():
             step = ACTION.match(line)
