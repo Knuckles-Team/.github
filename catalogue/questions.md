@@ -3,8 +3,8 @@
 Cross-domain questions over the [universe](universe.json): every workspace connector and
 every medulla native capability is a first-class hop. Each question chains 5 to 40 hops,
 ends in a decision or an action, and marks every join **EXISTS** (a mapping is on main),
-**INFERRABLE** (an OWL rule on main would derive it) or **MISSING** (nothing on main links
-it; a proposed, unfiled spec row in [gap-rows.md](gap-rows.md) closes it).
+**INFERRABLE** (an OWL rule on main would derive it) or **MISSING** (the catalogue cannot ground it on an entry yet; the row and
+delivery state live in [gap-rows.md](gap-rows.md) and the ledger).
 
 The showcase questions (owner direction, 2026-12-11) are UC-Q1 to UC-Q9; UC-Q10 to
 UC-Q20 extend the catalogue until every universe entry is exercised; UC-Q21 to UC-Q30
@@ -31,23 +31,23 @@ the coverage test re-validates.
 
 | # | Node | Class | What this hop contributes | Join |
 |---|---|---|---|---|
-| 1 | `github-agent` | PullRequest | the leak is a commit comment on a public pull request; the token author is a Person of the Organization | MISSING · gap:secret-repo-reference |
+| 1 | `github-agent` | PullRequest | the leak is a commit comment on a public pull request; the token author is a Person of the Organization | EXISTS · J106 · waits on the engine property declaration |
 | 2 | `openbao-mcp` | Credential | the same token is a credential under an OpenBao SecretMount for the deploying Service | EXISTS · J052 |
 | 3 | `vaultwarden-mcp` | Credential | the credential is also held in a personal vault as a VaultwardenCardItem of an Organization | EXISTS · J052 |
-| 4 | `keycloak-agent` | User | the token mints sessions for a Keycloak User inside a Realm | MISSING · gap:identity-alias-links |
+| 4 | `keycloak-agent` | User | the token mints sessions for a Keycloak User inside a Realm | EXISTS · J102 |
 | 5 | `okta-agent` | Group | the same user population is federated: both IdPs declare IdentityGroup and GroupRule | EXISTS · J026 |
-| 6 | `container-manager-mcp` | Deployment | the token's scopes authorize workload pushes; the cluster runs the affected Deployments | MISSING · gap:workload-identity-link |
-| 7 | `portainer-agent` | Container | the platform inventory shows the same Containers on their Endpoints | MISSING · gap:workload-inventory-link |
-| 8 | `caddy-mcp` | Route | the exposed hostnames are Caddy Routes to their Upstreams | MISSING · gap:network-edge-link |
-| 9 | `cloudflare-mcp` | CloudflareOperation | edge DNS and proxy records for the same hostnames are Cloudflare operations | MISSING · gap:network-edge-link |
-| 10 | `technitium-dns-mcp` | DnsRecord | the internal DNS zones resolve the same hostnames; a DnsAdminAccount may hold the token too | MISSING · gap:network-edge-link |
+| 6 | `container-manager-mcp` | Deployment | the token's scopes authorize workload pushes; the cluster runs the affected Deployments | EXISTS · J107 · waits on the engine property declaration |
+| 7 | `portainer-agent` | Container | the platform inventory shows the same Containers on their Endpoints | EXISTS · J108 · waits on the engine property declaration |
+| 8 | `caddy-mcp` | Route | the exposed hostnames are Caddy Routes to their Upstreams | EXISTS · J109 · waits on the engine property declaration |
+| 9 | `cloudflare-mcp` | CloudflareOperation | edge DNS and proxy records for the same hostnames are Cloudflare operations | EXISTS · J109 · waits on the engine property declaration |
+| 10 | `technitium-dns-mcp` | DnsRecord | the internal DNS zones resolve the same hostnames; a DnsAdminAccount may hold the token too | EXISTS · J109 · waits on the engine property declaration |
 | 11 | `dockerhub-api` | AccessToken | the registry mirror of the token is an AccessToken publishing ContainerImages | EXISTS · J017 |
-| 12 | `lgtm-mcp` | Alert | the secret scan raised an Alert on the DataSource for the repository | MISSING · gap:secret-repo-reference |
-| 13 | `uptime-kuma-agent` | UptimeMonitor | the exposed services are the ones the UptimeMonitors watch; HeartbeatStat shows what stayed up | MISSING · gap:service-slo-link |
-| 14 | `ciso-assistant-api` | Control | the failed controls are the secret-handling and access-review Controls of the Framework | MISSING · gap:control-evidence-link |
-| 15 | `onetrust-api` | DataSubject | the exposed dataset decides whether personal data of DataSubjects is in scope | MISSING · gap:control-evidence-link |
-| 16 | `servicenow-api` | Incident | the incident record opens a Change on the affected CmdbApplication | MISSING · gap:incident-timeline-link |
-| 17 | `mattermost-mcp` | Channel | the incident timeline is posted to the response Channel of the Team | MISSING · gap:incident-timeline-link |
+| 12 | `lgtm-mcp` | Alert | the secret scan raised an Alert on the DataSource for the repository | EXISTS · J106 · waits on the engine property declaration |
+| 13 | `uptime-kuma-agent` | UptimeMonitor | the exposed services are the ones the UptimeMonitors watch; HeartbeatStat shows what stayed up | EXISTS · J115 · waits on the engine property declaration |
+| 14 | `ciso-assistant-api` | Control | the failed controls are the secret-handling and access-review Controls of the Framework | EXISTS · J110 · waits on the engine property declaration |
+| 15 | `onetrust-api` | DataSubject | the exposed dataset decides whether personal data of DataSubjects is in scope | EXISTS · J110 · waits on the engine property declaration |
+| 16 | `servicenow-api` | Incident | the incident record opens a Change on the affected CmdbApplication | EXISTS · J111 · waits on the engine property declaration |
+| 17 | `mattermost-mcp` | Channel | the incident timeline is posted to the response Channel of the Team | EXISTS · J111 · waits on the engine property declaration |
 | 18 | `medulla-owl-reasoner` | ClassAssertion | the reachability closure (token to secret to service to hostname to customer) is a transitive access chain | INFERRABLE · engine grounding |
 | 19 | `medulla-shacl` | NodeShape | every exposed secret must carry an owner, a rotation and a revocation or the commit-path ICV guard rejects the state | EXISTS · engine grounding |
 | 20 | `medulla-prover` | Claim | the rotation order never leaves a running service without a valid credential: the prover checks the claim | EXISTS · engine grounding |
@@ -75,21 +75,13 @@ the coverage test re-validates.
 5. compliance agent files the incident, the control verdicts and the timeline
 
 ### Missing joins this question exposes
-
-- `secret-repo-reference` → proposed SCION-SECRET-REPO-REFERENCE-R001 (SCION-scion-sdk): secret-to-repository reference
-- `identity-alias-links` → proposed SCION-IDENTITY-LINKS-R001 (SCION-scion-sdk): identity alias emission
-- `workload-identity-link` → proposed SCION-WORKLOAD-IDENTITY-R001 (SCION-scion-sdk): identity-to-workload link
-- `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
-- `network-edge-link` → proposed SCION-NETWORK-EDGE-R001 (SCION-scion-sdk): network edge link
-- `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
-- `control-evidence-link` → proposed SCION-CONTROL-EVIDENCE-R001 (SCION-scion-sdk): control-to-evidence link
-- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which joins are missing along the leaked-token reachability chain, and which proposed rows unblock them?
+> Which joins carry the leaked-token reachability chain on main?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `join_ref`. Expected: 13 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `join_ref`. Expected: 20 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -103,9 +95,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "github-agent",
    "class": "PullRequest",
    "via": "the leak is a commit comment on a public pull request; the token author is a Person of the Organization",
-   "join_state": "MISSING",
-   "join_ref": "gap:secret-repo-reference",
-   "join_evidence": "No contract key links a repository to its secret-store entry or its scan findings; UC-Q1, UC-Q2 and UC-Q20 need the leak query to walk repository to secret to scan."
+   "join_state": "EXISTS",
+   "join_ref": "J106",
+   "join_evidence": "secret-repo-reference contract SCION-SOURCE-INGEST-R926.14 on scion-sdk main @ 95d0ec4; emitters on main: github-agent @ 077199c (Repository; CONN-GITHUB-AGENT-CONNECTOR-CONTENT-R011; tests/test_secret_repo_link.py::test_repository_edge_mints_the_shared_key_through_the_contract), openbao-mcp @ d2d4eaa (SecretMount; CONN-OPENBAO-MCP-CONNECTOR-CONTENT-R007; tests/test_secret_repo_link.py::test_mount_edge_mints_the_shared_key_through_the_contract), lgtm-mcp @ cbd4cb1 (Alert; CONN-LGTM-MCP-CONNECTOR-CONTENT-R004); waits on the engine property declaration: medulla core @ c08fdc7 declares no securesRepository (the derived-property row is planned in the gap-ledger, M-10)"
   },
   {
    "node": "openbao-mcp",
@@ -127,9 +119,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "keycloak-agent",
    "class": "User",
    "via": "the token mints sessions for a Keycloak User inside a Realm",
-   "join_state": "MISSING",
-   "join_ref": "gap:identity-alias-links",
-   "join_evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
+   "join_state": "EXISTS",
+   "join_ref": "J102",
+   "join_evidence": "identity-alias-links contract SCION-SOURCE-INGEST-R926.13 on scion-sdk main @ 95d0ec4; emitters on main: keycloak-agent @ 4b8a4e6 (User; CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_a_user_mints_the_shared_person_key_through_the_contract), gramps-mcp @ cfa2180 (Person; CONN-GRAMPS-MCP-CONNECTOR-CONTENT-R006; tests/test_identity_alias_link.py::test_the_email_entry_alone_mints_the_case_folded_key); aliasOf is declared in medulla core (core-foundation-v1 and identity-links-v1), so the join carries no engine wait"
   },
   {
    "node": "okta-agent",
@@ -143,41 +135,41 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "container-manager-mcp",
    "class": "Deployment",
    "via": "the token's scopes authorize workload pushes; the cluster runs the affected Deployments",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-identity-link",
-   "join_evidence": "No contract key links an identity-provider application to the workloads it protects; UC-Q1 and UC-Q4 need the access question to walk identity to workload."
+   "join_state": "EXISTS",
+   "join_ref": "J107",
+   "join_evidence": "workload-identity-link contract SCION-SOURCE-INGEST-R926.18 on scion-sdk main @ 95d0ec4; emitters on main: keycloak-agent @ 4b8a4e6 (Client; CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_client_mints_the_shared_app_key_through_the_contract), portainer-agent @ 9d92a58 (Stack; CONN-PORTAINER-AGENT-CONNECTOR-CONTENT-R009; tests/test_link_emission.py::test_a_stack_references_the_shared_app_key_through_its_app_id_entry), okta-agent @ 60ba7ae (Application; CONN-OKTA-AGENT-CONNECTOR-CONTENT-R005); waits on the engine property declaration: medulla core @ c08fdc7 declares no protectedByApp (the derived-property row is planned in the gap-ledger, M-14)"
   },
   {
    "node": "portainer-agent",
    "class": "Container",
    "via": "the platform inventory shows the same Containers on their Endpoints",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "caddy-mcp",
    "class": "Route",
    "via": "the exposed hostnames are Caddy Routes to their Upstreams",
-   "join_state": "MISSING",
-   "join_ref": "gap:network-edge-link",
-   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J109",
+   "join_evidence": "network-edge-link contract SCION-SOURCE-INGEST-R926.10 on scion-sdk main @ 95d0ec4; emitters on main: caddy-mcp @ a58cdd7 (Upstream; CONN-CADDY-MCP-R003; tests/test_link_emission.py::test_an_upstream_source_record_mints_the_key_of_its_dial_host), cloudflare-mcp @ 5c7a149 (CloudflareOperation; CONN-CLOUDFLARE-MCP-R026; tests/test_link_emission.py::test_a_record_mints_the_shared_hostname_key_through_the_contract), adguard-home-agent @ a25584b, technitium-dns-mcp @ 8885b7a; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHostname (the derived-property row is planned in the gap-ledger, M-6)"
   },
   {
    "node": "cloudflare-mcp",
    "class": "CloudflareOperation",
    "via": "edge DNS and proxy records for the same hostnames are Cloudflare operations",
-   "join_state": "MISSING",
-   "join_ref": "gap:network-edge-link",
-   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J109",
+   "join_evidence": "network-edge-link contract SCION-SOURCE-INGEST-R926.10 on scion-sdk main @ 95d0ec4; emitters on main: caddy-mcp @ a58cdd7 (Upstream; CONN-CADDY-MCP-R003; tests/test_link_emission.py::test_an_upstream_source_record_mints_the_key_of_its_dial_host), cloudflare-mcp @ 5c7a149 (CloudflareOperation; CONN-CLOUDFLARE-MCP-R026; tests/test_link_emission.py::test_a_record_mints_the_shared_hostname_key_through_the_contract), adguard-home-agent @ a25584b, technitium-dns-mcp @ 8885b7a; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHostname (the derived-property row is planned in the gap-ledger, M-6)"
   },
   {
    "node": "technitium-dns-mcp",
    "class": "DnsRecord",
    "via": "the internal DNS zones resolve the same hostnames; a DnsAdminAccount may hold the token too",
-   "join_state": "MISSING",
-   "join_ref": "gap:network-edge-link",
-   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J109",
+   "join_evidence": "network-edge-link contract SCION-SOURCE-INGEST-R926.10 on scion-sdk main @ 95d0ec4; emitters on main: caddy-mcp @ a58cdd7 (Upstream; CONN-CADDY-MCP-R003; tests/test_link_emission.py::test_an_upstream_source_record_mints_the_key_of_its_dial_host), cloudflare-mcp @ 5c7a149 (CloudflareOperation; CONN-CLOUDFLARE-MCP-R026; tests/test_link_emission.py::test_a_record_mints_the_shared_hostname_key_through_the_contract), adguard-home-agent @ a25584b, technitium-dns-mcp @ 8885b7a; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHostname (the derived-property row is planned in the gap-ledger, M-6)"
   },
   {
    "node": "dockerhub-api",
@@ -191,49 +183,49 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "lgtm-mcp",
    "class": "Alert",
    "via": "the secret scan raised an Alert on the DataSource for the repository",
-   "join_state": "MISSING",
-   "join_ref": "gap:secret-repo-reference",
-   "join_evidence": "No contract key links a repository to its secret-store entry or its scan findings; UC-Q1, UC-Q2 and UC-Q20 need the leak query to walk repository to secret to scan."
+   "join_state": "EXISTS",
+   "join_ref": "J106",
+   "join_evidence": "secret-repo-reference contract SCION-SOURCE-INGEST-R926.14 on scion-sdk main @ 95d0ec4; emitters on main: github-agent @ 077199c (Repository; CONN-GITHUB-AGENT-CONNECTOR-CONTENT-R011; tests/test_secret_repo_link.py::test_repository_edge_mints_the_shared_key_through_the_contract), openbao-mcp @ d2d4eaa (SecretMount; CONN-OPENBAO-MCP-CONNECTOR-CONTENT-R007; tests/test_secret_repo_link.py::test_mount_edge_mints_the_shared_key_through_the_contract), lgtm-mcp @ cbd4cb1 (Alert; CONN-LGTM-MCP-CONNECTOR-CONTENT-R004); waits on the engine property declaration: medulla core @ c08fdc7 declares no securesRepository (the derived-property row is planned in the gap-ledger, M-10)"
   },
   {
    "node": "uptime-kuma-agent",
    "class": "UptimeMonitor",
    "via": "the exposed services are the ones the UptimeMonitors watch; HeartbeatStat shows what stayed up",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "ciso-assistant-api",
    "class": "Control",
    "via": "the failed controls are the secret-handling and access-review Controls of the Framework",
-   "join_state": "MISSING",
-   "join_ref": "gap:control-evidence-link",
-   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
+   "join_state": "EXISTS",
+   "join_ref": "J110",
+   "join_evidence": "control-evidence-link contract SCION-SOURCE-INGEST-R926.12 on scion-sdk main @ 95d0ec4; emitters on main: ciso-assistant-api @ e19cb57 (compliance_assessment; CONN-CISO-ASSISTANT-API-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_an_assessment_carries_its_framework_slug_and_reference), servicenow-api @ 611fc77 (Incident; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_an_incident_references_the_control_it_evidences); waits on the engine property declaration: medulla core @ c08fdc7 declares no evidencesControl (the derived-property row is planned in the gap-ledger, M-8)"
   },
   {
    "node": "onetrust-api",
    "class": "DataSubject",
    "via": "the exposed dataset decides whether personal data of DataSubjects is in scope",
-   "join_state": "MISSING",
-   "join_ref": "gap:control-evidence-link",
-   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
+   "join_state": "EXISTS",
+   "join_ref": "J110",
+   "join_evidence": "control-evidence-link contract SCION-SOURCE-INGEST-R926.12 on scion-sdk main @ 95d0ec4; emitters on main: ciso-assistant-api @ e19cb57 (compliance_assessment; CONN-CISO-ASSISTANT-API-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_an_assessment_carries_its_framework_slug_and_reference), servicenow-api @ 611fc77 (Incident; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_an_incident_references_the_control_it_evidences); waits on the engine property declaration: medulla core @ c08fdc7 declares no evidencesControl (the derived-property row is planned in the gap-ledger, M-8)"
   },
   {
    "node": "servicenow-api",
    "class": "Incident",
    "via": "the incident record opens a Change on the affected CmdbApplication",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "mattermost-mcp",
    "class": "Channel",
    "via": "the incident timeline is posted to the response Channel of the Team",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "medulla-owl-reasoner",
@@ -308,16 +300,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "platform agent rolls workloads and re-points routes (human approval gate)",
   "compliance agent files the incident, the control verdicts and the timeline"
  ],
- "missing": [
-  "secret-repo-reference",
-  "identity-alias-links",
-  "workload-identity-link",
-  "workload-inventory-link",
-  "network-edge-link",
-  "service-slo-link",
-  "control-evidence-link",
-  "incident-timeline-link"
- ],
+ "missing": [],
  "domains": [
   "security",
   "identity",
@@ -325,32 +308,39 @@ Run against the fixture graph built from this question's own hop chain: walk the
  ],
  "competency_question": {
   "id": "CQ-UC-Q1",
-  "question": "Which joins are missing along the leaked-token reachability chain, and which proposed rows unblock them?",
+  "question": "Which joins carry the leaked-token reachability chain on main?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "join_ref"
   },
   "expected": [
-   "gap:secret-repo-reference",
-   "gap:identity-alias-links",
-   "gap:workload-identity-link",
-   "gap:workload-inventory-link",
-   "gap:network-edge-link",
-   "gap:network-edge-link",
-   "gap:network-edge-link",
-   "gap:secret-repo-reference",
-   "gap:service-slo-link",
-   "gap:control-evidence-link",
-   "gap:control-evidence-link",
-   "gap:incident-timeline-link",
-   "gap:incident-timeline-link"
+   "J106",
+   "J052",
+   "J052",
+   "J102",
+   "J026",
+   "J107",
+   "J108",
+   "J109",
+   "J109",
+   "J109",
+   "J017",
+   "J106",
+   "J115",
+   "J110",
+   "J110",
+   "J111",
+   "J111",
+   "crates/medulla-shacl: Method::ShaclValidate and the commit-write guard (docs/capabilities.md)",
+   "crates/medulla-prover: Method::JustifyClaim with the lean-mcp client adapter (specs/lean-justification-engine)",
+   "crates/medulla-decision-outcome-types: outcomes, guards and trust marks (specs/decision-engine)"
   ]
  }
 }
@@ -370,19 +360,19 @@ Run against the fixture graph built from this question's own hop chain: walk the
 | 2 | `github-agent` | PullRequest | the mirrored change and its checks are PullRequests with CheckRuns | EXISTS · J003 |
 | 3 | `medulla-repository-index` | CodeEntity | the changed symbols are indexed code entities of the repository | INFERRABLE · J083 |
 | 4 | `medulla-repository-ingest` | IngestEnvelope | the index envelope commits the entities and the bridge edges in one scoped write | EXISTS · engine grounding |
-| 5 | `sql-mcp` | DatabaseTable | the changed symbols read and write the tables of the service schemas | MISSING · gap:code-data-link |
+| 5 | `sql-mcp` | DatabaseTable | the changed symbols read and write the tables of the service schemas | EXISTS · J113 · waits on the engine property declaration |
 | 6 | `kafka-mcp` | Topic | the changed code also produces to the topics whose CdcConnector carries table changes | MISSING · gap:cdc-table-link |
 | 7 | `documentdb-mcp` | Document | document-store collections touched by the change are served by a DatabaseServer | EXISTS · J052 |
-| 8 | `lgtm-mcp` | Alert | the static analysis gate reports Alerts and Traces for the changed files | MISSING · gap:secret-repo-reference |
-| 9 | `langfuse-agent` | Generation | the runtime behaviour of the touched services is observed as Generations and Scores | MISSING · gap:service-slo-link |
-| 10 | `uptime-kuma-agent` | UptimeMonitor | the SLO monitors of the touched services are UptimeMonitors with StatusPages | MISSING · gap:service-slo-link |
+| 8 | `lgtm-mcp` | Alert | the static analysis gate reports Alerts and Traces for the changed files | EXISTS · J106 · waits on the engine property declaration |
+| 9 | `langfuse-agent` | Generation | the runtime behaviour of the touched services is observed as Generations and Scores | EXISTS · J115 · waits on the engine property declaration |
+| 10 | `uptime-kuma-agent` | UptimeMonitor | the SLO monitors of the touched services are UptimeMonitors with StatusPages | EXISTS · J115 · waits on the engine property declaration |
 | 11 | `medulla-federation` | FederationPlan | the impact query federates over the code, data and service graphs | EXISTS · engine grounding |
-| 12 | `salesforce-agent` | Contract | the accounts with contracted SLAs are the Contract and Account records | MISSING · gap:customer-commitment-link |
-| 13 | `twenty-mcp` | Opportunity | open opportunities of the same accounts carry the commercial weight | MISSING · gap:customer-commitment-link |
+| 12 | `salesforce-agent` | Contract | the accounts with contracted SLAs are the Contract and Account records | EXISTS · J112 |
+| 13 | `twenty-mcp` | Opportunity | open opportunities of the same accounts carry the commercial weight | EXISTS · J112 |
 | 14 | `servicenow-api` | Change | the open escalations and change records of the services are CmdbApplication changes | EXISTS · J021 |
-| 15 | `atlassian-agent` | ConfluencePage | the support runbooks and commitment pages are ConfluencePages with Comments | MISSING · gap:customer-commitment-link |
+| 15 | `atlassian-agent` | ConfluencePage | the support runbooks and commitment pages are ConfluencePages with Comments | EXISTS · J112 |
 | 16 | `plane-agent` | Issue | the delivery work items of the release cycle are plane Issues in a Cycle | EXISTS · J003 |
-| 17 | `mattermost-mcp` | Channel | the account owners are notified in the response channels | MISSING · gap:incident-timeline-link |
+| 17 | `mattermost-mcp` | Channel | the account owners are notified in the response channels | EXISTS · J111 · waits on the engine property declaration |
 | 18 | `medulla-owl-reasoner` | ClassAssertion | the change, service and commitment classes classify onto one vocabulary | EXISTS · engine grounding |
 | 19 | `medulla-document` | Document | the commitment pages and the support runbooks are governed documents the verdict cites | EXISTS · J071 |
 | 20 | `medulla-sdlc` | ControlGate | the verdict is a ControlGate verdict of the delivery lifecycle | EXISTS · engine grounding |
@@ -409,18 +399,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 
 ### Missing joins this question exposes
 
-- `code-data-link` → proposed SCION-CODE-DATA-R001 (SCION-scion-sdk): code-to-data link
-- `cdc-table-link` → proposed SCION-CDC-TABLE-R001 (SCION-scion-sdk): table-to-stream link
-- `secret-repo-reference` → proposed SCION-SECRET-REPO-REFERENCE-R001 (SCION-scion-sdk): secret-to-repository reference
-- `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
-- `customer-commitment-link` → proposed SCION-CUSTOMER-COMMITMENT-R001 (SCION-scion-sdk): commitment-to-service link
-- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+- `cdc-table-link` → SCION-CDC-TABLE-R001 filed in scion-sdk (3a7edf06); the join waits on kafka-mcp: the table side emits on main, the stream side never landed
 
 ### Competency question (executable form)
 
 > Which nodes does the merge-request risk walk mark MISSING, and what do they gate?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 9 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 1 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -466,9 +451,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "sql-mcp",
    "class": "DatabaseTable",
    "via": "the changed symbols read and write the tables of the service schemas",
-   "join_state": "MISSING",
-   "join_ref": "gap:code-data-link",
-   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
+   "join_state": "EXISTS",
+   "join_ref": "J113",
+   "join_evidence": "code-data-link contract SCION-SOURCE-INGEST-R926.9 on scion-sdk main @ 95d0ec4; emitters on main: sql-mcp @ c42ec95 (DatabaseTable; CONN-SQL-MCP-CONNECTOR-CONTENT-R009; tests/test_link_emission.py::test_a_table_carries_the_normalized_key_of_each_contract), vector-mcp @ 0eee79d (VectorCollection; CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003; tests/test_link_emission.py::test_a_collection_carries_the_normalized_key_of_its_store_and_name); waits on the engine property declaration: medulla core @ c08fdc7 declares no readsData (only readsDataset for transformation runs; the derived-property row is planned in the gap-ledger, M-5)"
   },
   {
    "node": "kafka-mcp",
@@ -490,25 +475,25 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "lgtm-mcp",
    "class": "Alert",
    "via": "the static analysis gate reports Alerts and Traces for the changed files",
-   "join_state": "MISSING",
-   "join_ref": "gap:secret-repo-reference",
-   "join_evidence": "No contract key links a repository to its secret-store entry or its scan findings; UC-Q1, UC-Q2 and UC-Q20 need the leak query to walk repository to secret to scan."
+   "join_state": "EXISTS",
+   "join_ref": "J106",
+   "join_evidence": "secret-repo-reference contract SCION-SOURCE-INGEST-R926.14 on scion-sdk main @ 95d0ec4; emitters on main: github-agent @ 077199c (Repository; CONN-GITHUB-AGENT-CONNECTOR-CONTENT-R011; tests/test_secret_repo_link.py::test_repository_edge_mints_the_shared_key_through_the_contract), openbao-mcp @ d2d4eaa (SecretMount; CONN-OPENBAO-MCP-CONNECTOR-CONTENT-R007; tests/test_secret_repo_link.py::test_mount_edge_mints_the_shared_key_through_the_contract), lgtm-mcp @ cbd4cb1 (Alert; CONN-LGTM-MCP-CONNECTOR-CONTENT-R004); waits on the engine property declaration: medulla core @ c08fdc7 declares no securesRepository (the derived-property row is planned in the gap-ledger, M-10)"
   },
   {
    "node": "langfuse-agent",
    "class": "Generation",
    "via": "the runtime behaviour of the touched services is observed as Generations and Scores",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "uptime-kuma-agent",
    "class": "UptimeMonitor",
    "via": "the SLO monitors of the touched services are UptimeMonitors with StatusPages",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "medulla-federation",
@@ -522,17 +507,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "salesforce-agent",
    "class": "Contract",
    "via": "the accounts with contracted SLAs are the Contract and Account records",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "twenty-mcp",
    "class": "Opportunity",
    "via": "open opportunities of the same accounts carry the commercial weight",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "servicenow-api",
@@ -546,9 +531,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "atlassian-agent",
    "class": "ConfluencePage",
    "via": "the support runbooks and commitment pages are ConfluencePages with Comments",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "plane-agent",
@@ -562,9 +547,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "mattermost-mcp",
    "class": "Channel",
    "via": "the account owners are notified in the response channels",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "medulla-owl-reasoner",
@@ -639,12 +624,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "comms agent drafts the notifications (human approval gate)"
  ],
  "missing": [
-  "code-data-link",
-  "cdc-table-link",
-  "secret-repo-reference",
-  "service-slo-link",
-  "customer-commitment-link",
-  "incident-timeline-link"
+  "cdc-table-link"
  ],
  "domains": [
   "engineering",
@@ -665,15 +645,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "collect": "node"
   },
   "expected": [
-   "sql-mcp",
-   "kafka-mcp",
-   "lgtm-mcp",
-   "langfuse-agent",
-   "uptime-kuma-agent",
-   "salesforce-agent",
-   "twenty-mcp",
-   "atlassian-agent",
-   "mattermost-mcp"
+   "kafka-mcp"
   ]
  }
 }
@@ -693,15 +665,15 @@ Run against the fixture graph built from this question's own hop chain: walk the
 | 2 | `erpnext-agent` | Invoice | the sales invoices are ERPNext documents with a DocumentLifecycle | EXISTS · J021 |
 | 3 | `emerald-exchange` | Account | the market side of the books: accounts, positions and exchange candles | EXISTS · J004 |
 | 4 | `medulla-finance` | LedgerTransaction | the finance kernel books both ledgers onto the same core vocabulary | EXISTS · J074 |
-| 5 | `salesforce-agent` | Contract | the revenue contracts behind the invoices are Contracts of Accounts | MISSING · gap:customer-commitment-link |
+| 5 | `salesforce-agent` | Contract | the revenue contracts behind the invoices are Contracts of Accounts | EXISTS · J112 |
 | 6 | `twenty-mcp` | CrmNote | the negotiation notes of the same accounts are CrmNotes (a Document) | EXISTS · J021 |
 | 7 | `paperless-ngx-mcp` | PaperlessDocumentReference | the scanned invoices and statements live in the document archive | EXISTS · J021 |
 | 8 | `stirlingpdf-agent` | PdfPipeline | the statement PDFs are parsed and normalized through the PDF pipeline | EXISTS · J005 |
 | 9 | `medulla-document` | Document | the parsed invoices become governed document spans the queries cite | EXISTS · J071 |
-| 10 | `clarity-api` | BehaviorInsight | the usage analytics explain demand-side drops behind the margin | MISSING · gap:service-slo-link |
+| 10 | `clarity-api` | BehaviorInsight | the usage analytics explain demand-side drops behind the margin | EXISTS · J115 · waits on the engine property declaration |
 | 11 | `plane-agent` | Issue | the project overruns are the delivery issues of the cycle | EXISTS · J003 |
-| 12 | `microsoft-agent` | Calendar | the meeting and approval load behind the overruns is on the calendars | MISSING · gap:process-instance-link |
-| 13 | `nextcloud-agent` | File | the shared budget files and versions are Nextcloud files | MISSING · gap:customer-commitment-link |
+| 12 | `microsoft-agent` | Calendar | the meeting and approval load behind the overruns is on the calendars | EXISTS · J116 · waits on the engine property declaration |
+| 13 | `nextcloud-agent` | File | the shared budget files and versions are Nextcloud files | EXISTS · J112 |
 | 14 | `data-science-mcp` | Experiment | the margin decomposition runs as reproducible experiments on the dataset | EXISTS · engine grounding |
 | 15 | `medulla-tsdb` | TimeSeries | price, volume and cost series are time buckets joined as-of the invoice dates | EXISTS · engine grounding |
 | 16 | `medulla-finance-market` | Bar | the vendor price change shows up as bars and quotes of the instrument | EXISTS · J073 |
@@ -732,16 +704,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 5. report agent files the variance report (human approval gate)
 
 ### Missing joins this question exposes
-
-- `customer-commitment-link` → proposed SCION-CUSTOMER-COMMITMENT-R001 (SCION-scion-sdk): commitment-to-service link
-- `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
-- `process-instance-link` → proposed SCION-PROCESS-INSTANCE-R001 (SCION-scion-sdk): process-to-instance link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which classes on the margin-decomposition chain lack a join on main?
+> Which classes on the margin-decomposition chain have a join on main?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `class`. Expected: 4 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `class`. Expected: 21 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -787,9 +756,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "salesforce-agent",
    "class": "Contract",
    "via": "the revenue contracts behind the invoices are Contracts of Accounts",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "twenty-mcp",
@@ -827,9 +796,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "clarity-api",
    "class": "BehaviorInsight",
    "via": "the usage analytics explain demand-side drops behind the margin",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "plane-agent",
@@ -843,17 +812,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "microsoft-agent",
    "class": "Calendar",
    "via": "the meeting and approval load behind the overruns is on the calendars",
-   "join_state": "MISSING",
-   "join_ref": "gap:process-instance-link",
-   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
+   "join_state": "EXISTS",
+   "join_ref": "J116",
+   "join_evidence": "process-instance-link contract SCION-SOURCE-INGEST-R926.11 on scion-sdk main @ 95d0ec4; emitters on main: camunda-mcp @ fea2785 (CamundaProcessDefinition; CONN-CAMUNDA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_definitions_of_one_key_share_the_process_key_node), archimate-mcp @ d3d38b2 (ArchimateElement; CONN-ARCHIMATE-MCP-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_an_application_element_mints_the_shared_application_key), leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no loadsProcess (the derived-property row is planned in the gap-ledger, M-7)"
   },
   {
    "node": "nextcloud-agent",
    "class": "File",
    "via": "the shared budget files and versions are Nextcloud files",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "data-science-mcp",
@@ -956,33 +925,46 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "decision agent ranks the fixes (human approval gate)",
   "report agent files the variance report (human approval gate)"
  ],
- "missing": [
-  "customer-commitment-link",
-  "service-slo-link",
-  "process-instance-link"
- ],
+ "missing": [],
  "domains": [
   "finance"
  ],
  "competency_question": {
   "id": "CQ-UC-Q3",
-  "question": "Which classes on the margin-decomposition chain lack a join on main?",
+  "question": "Which classes on the margin-decomposition chain have a join on main?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "class"
   },
   "expected": [
+   "Transaction",
+   "Invoice",
+   "Account",
+   "LedgerTransaction",
    "Contract",
+   "CrmNote",
+   "PaperlessDocumentReference",
+   "PdfPipeline",
+   "Document",
    "BehaviorInsight",
+   "Issue",
    "Calendar",
-   "File"
+   "File",
+   "Experiment",
+   "TimeSeries",
+   "Bar",
+   "AssociationRule",
+   "ClassAssertion",
+   "NodeShape",
+   "RankedOption",
+   "Outcome"
   ]
  }
 }
@@ -998,18 +980,18 @@ Run against the fixture graph built from this question's own hop chain: walk the
 
 | # | Node | Class | What this hop contributes | Join |
 |---|---|---|---|---|
-| 1 | `leanix-agent` | Application | the application to retire is a FactSheet with its ITComponents and Interfaces | MISSING · gap:process-instance-link |
-| 2 | `archimate-mcp` | ApplicationService | the services it realizes are ArchiMate elements of the model | MISSING · gap:process-instance-link |
+| 1 | `leanix-agent` | Application | the application to retire is a FactSheet with its ITComponents and Interfaces | EXISTS · J116 · waits on the engine property declaration |
+| 2 | `archimate-mcp` | ApplicationService | the services it realizes are ArchiMate elements of the model | EXISTS · J116 · waits on the engine property declaration |
 | 3 | `aris-mcp` | EpcApplicationSystem | the same system in the process view is an EPC application system with its EpcDocument | EXISTS · J021 |
 | 4 | `egeria-mcp` | CatalogLineageRelationship | the metadata lineage shows what reads and writes its data assets | EXISTS · engine grounding |
 | 5 | `camunda-mcp` | BpmnDefinitions | the processes that invoke it are BPMN definitions with their lanes and events | EXISTS · J021 |
 | 6 | `servicenow-api` | CmdbBusinessService | the business services it supports are CmdbBusinessServices linked by CIRelationships | EXISTS · J021 |
-| 7 | `onetrust-api` | Inventory | the personal-data flows through it are Inventory records with DataElements and ConsentReceipts | MISSING · gap:control-evidence-link |
-| 8 | `ciso-assistant-api` | Control | the controls that depend on it are Controls with their Evidence | MISSING · gap:control-evidence-link |
+| 7 | `onetrust-api` | Inventory | the personal-data flows through it are Inventory records with DataElements and ConsentReceipts | EXISTS · J110 · waits on the engine property declaration |
+| 8 | `ciso-assistant-api` | Control | the controls that depend on it are Controls with their Evidence | EXISTS · J110 · waits on the engine property declaration |
 | 9 | `okta-agent` | Application | the federated applications and their GroupRules break with it | EXISTS · J026 |
-| 10 | `salesforce-agent` | Account | the customer accounts served by it are Accounts with Cases | MISSING · gap:customer-commitment-link |
-| 11 | `sql-mcp` | DatabaseSchema | the schemas it owns are DatabaseSchemas with their tables and views | MISSING · gap:code-data-link |
-| 12 | `microsoft-agent` | Account | the mailboxes, sites and shared accounts of its team are Microsoft accounts | MISSING · gap:workload-identity-link |
+| 10 | `salesforce-agent` | Account | the customer accounts served by it are Accounts with Cases | EXISTS · J112 |
+| 11 | `sql-mcp` | DatabaseSchema | the schemas it owns are DatabaseSchemas with their tables and views | EXISTS · J113 · waits on the engine property declaration |
+| 12 | `microsoft-agent` | Account | the mailboxes, sites and shared accounts of its team are Microsoft accounts | EXISTS · J107 · waits on the engine property declaration |
 | 13 | `plane-agent` | ProjectState | the open work items that depend on it are plane ProjectStates | EXISTS · J003 |
 | 14 | `medulla-virtual-graph` | VirtualMapping | the decommission query maps over the virtual graphs of every source instead of moving data | EXISTS · engine grounding |
 | 15 | `medulla-shacl` | NodeShape | every personal-data flow keeps a lawful basis after the change or the shape rejects the plan | EXISTS · engine grounding |
@@ -1034,18 +1016,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 4. lifecycle agent routes the approvals (human approval gate)
 
 ### Missing joins this question exposes
-
-- `process-instance-link` → proposed SCION-PROCESS-INSTANCE-R001 (SCION-scion-sdk): process-to-instance link
-- `control-evidence-link` → proposed SCION-CONTROL-EVIDENCE-R001 (SCION-scion-sdk): control-to-evidence link
-- `customer-commitment-link` → proposed SCION-CUSTOMER-COMMITMENT-R001 (SCION-scion-sdk): commitment-to-service link
-- `code-data-link` → proposed SCION-CODE-DATA-R001 (SCION-scion-sdk): code-to-data link
-- `workload-identity-link` → proposed SCION-WORKLOAD-IDENTITY-R001 (SCION-scion-sdk): identity-to-workload link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which retirement-walk nodes are missing their links, and what breaks with them?
+> Which retirement-walk nodes are linked on main, and what do they gate?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 7 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `node`. Expected: 17 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -1059,17 +1036,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "leanix-agent",
    "class": "Application",
    "via": "the application to retire is a FactSheet with its ITComponents and Interfaces",
-   "join_state": "MISSING",
-   "join_ref": "gap:process-instance-link",
-   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
+   "join_state": "EXISTS",
+   "join_ref": "J116",
+   "join_evidence": "process-instance-link contract SCION-SOURCE-INGEST-R926.11 on scion-sdk main @ 95d0ec4; emitters on main: camunda-mcp @ fea2785 (CamundaProcessDefinition; CONN-CAMUNDA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_definitions_of_one_key_share_the_process_key_node), archimate-mcp @ d3d38b2 (ArchimateElement; CONN-ARCHIMATE-MCP-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_an_application_element_mints_the_shared_application_key), leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no loadsProcess (the derived-property row is planned in the gap-ledger, M-7)"
   },
   {
    "node": "archimate-mcp",
    "class": "ApplicationService",
    "via": "the services it realizes are ArchiMate elements of the model",
-   "join_state": "MISSING",
-   "join_ref": "gap:process-instance-link",
-   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
+   "join_state": "EXISTS",
+   "join_ref": "J116",
+   "join_evidence": "process-instance-link contract SCION-SOURCE-INGEST-R926.11 on scion-sdk main @ 95d0ec4; emitters on main: camunda-mcp @ fea2785 (CamundaProcessDefinition; CONN-CAMUNDA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_definitions_of_one_key_share_the_process_key_node), archimate-mcp @ d3d38b2 (ArchimateElement; CONN-ARCHIMATE-MCP-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_an_application_element_mints_the_shared_application_key), leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no loadsProcess (the derived-property row is planned in the gap-ledger, M-7)"
   },
   {
    "node": "aris-mcp",
@@ -1107,17 +1084,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "onetrust-api",
    "class": "Inventory",
    "via": "the personal-data flows through it are Inventory records with DataElements and ConsentReceipts",
-   "join_state": "MISSING",
-   "join_ref": "gap:control-evidence-link",
-   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
+   "join_state": "EXISTS",
+   "join_ref": "J110",
+   "join_evidence": "control-evidence-link contract SCION-SOURCE-INGEST-R926.12 on scion-sdk main @ 95d0ec4; emitters on main: ciso-assistant-api @ e19cb57 (compliance_assessment; CONN-CISO-ASSISTANT-API-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_an_assessment_carries_its_framework_slug_and_reference), servicenow-api @ 611fc77 (Incident; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_an_incident_references_the_control_it_evidences); waits on the engine property declaration: medulla core @ c08fdc7 declares no evidencesControl (the derived-property row is planned in the gap-ledger, M-8)"
   },
   {
    "node": "ciso-assistant-api",
    "class": "Control",
    "via": "the controls that depend on it are Controls with their Evidence",
-   "join_state": "MISSING",
-   "join_ref": "gap:control-evidence-link",
-   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
+   "join_state": "EXISTS",
+   "join_ref": "J110",
+   "join_evidence": "control-evidence-link contract SCION-SOURCE-INGEST-R926.12 on scion-sdk main @ 95d0ec4; emitters on main: ciso-assistant-api @ e19cb57 (compliance_assessment; CONN-CISO-ASSISTANT-API-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_an_assessment_carries_its_framework_slug_and_reference), servicenow-api @ 611fc77 (Incident; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_an_incident_references_the_control_it_evidences); waits on the engine property declaration: medulla core @ c08fdc7 declares no evidencesControl (the derived-property row is planned in the gap-ledger, M-8)"
   },
   {
    "node": "okta-agent",
@@ -1131,25 +1108,25 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "salesforce-agent",
    "class": "Account",
    "via": "the customer accounts served by it are Accounts with Cases",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "sql-mcp",
    "class": "DatabaseSchema",
    "via": "the schemas it owns are DatabaseSchemas with their tables and views",
-   "join_state": "MISSING",
-   "join_ref": "gap:code-data-link",
-   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
+   "join_state": "EXISTS",
+   "join_ref": "J113",
+   "join_evidence": "code-data-link contract SCION-SOURCE-INGEST-R926.9 on scion-sdk main @ 95d0ec4; emitters on main: sql-mcp @ c42ec95 (DatabaseTable; CONN-SQL-MCP-CONNECTOR-CONTENT-R009; tests/test_link_emission.py::test_a_table_carries_the_normalized_key_of_each_contract), vector-mcp @ 0eee79d (VectorCollection; CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003; tests/test_link_emission.py::test_a_collection_carries_the_normalized_key_of_its_store_and_name); waits on the engine property declaration: medulla core @ c08fdc7 declares no readsData (only readsDataset for transformation runs; the derived-property row is planned in the gap-ledger, M-5)"
   },
   {
    "node": "microsoft-agent",
    "class": "Account",
    "via": "the mailboxes, sites and shared accounts of its team are Microsoft accounts",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-identity-link",
-   "join_evidence": "No contract key links an identity-provider application to the workloads it protects; UC-Q1 and UC-Q4 need the access question to walk identity to workload."
+   "join_state": "EXISTS",
+   "join_ref": "J107",
+   "join_evidence": "workload-identity-link contract SCION-SOURCE-INGEST-R926.18 on scion-sdk main @ 95d0ec4; emitters on main: keycloak-agent @ 4b8a4e6 (Client; CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_client_mints_the_shared_app_key_through_the_contract), portainer-agent @ 9d92a58 (Stack; CONN-PORTAINER-AGENT-CONNECTOR-CONTENT-R009; tests/test_link_emission.py::test_a_stack_references_the_shared_app_key_through_its_app_id_entry), okta-agent @ 60ba7ae (Application; CONN-OKTA-AGENT-CONNECTOR-CONTENT-R005); waits on the engine property declaration: medulla core @ c08fdc7 declares no protectedByApp (the derived-property row is planned in the gap-ledger, M-14)"
   },
   {
    "node": "plane-agent",
@@ -1219,13 +1196,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "planner agent solves the decommission order under constraints (human approval gate)",
   "lifecycle agent routes the approvals (human approval gate)"
  ],
- "missing": [
-  "process-instance-link",
-  "control-evidence-link",
-  "customer-commitment-link",
-  "code-data-link",
-  "workload-identity-link"
- ],
+ "missing": [],
  "domains": [
   "enterprise-architecture-privacy",
   "engineering",
@@ -1233,14 +1204,14 @@ Run against the fixture graph built from this question's own hop chain: walk the
  ],
  "competency_question": {
   "id": "CQ-UC-Q4",
-  "question": "Which retirement-walk nodes are missing their links, and what breaks with them?",
+  "question": "Which retirement-walk nodes are linked on main, and what do they gate?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "node"
@@ -1248,11 +1219,21 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "expected": [
    "leanix-agent",
    "archimate-mcp",
+   "aris-mcp",
+   "egeria-mcp",
+   "camunda-mcp",
+   "servicenow-api",
    "onetrust-api",
    "ciso-assistant-api",
+   "okta-agent",
    "salesforce-agent",
    "sql-mcp",
-   "microsoft-agent"
+   "microsoft-agent",
+   "plane-agent",
+   "medulla-virtual-graph",
+   "medulla-shacl",
+   "medulla-decision-policy",
+   "medulla-sdlc"
   ]
  }
 }
@@ -1288,9 +1269,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
 | 18 | `medulla-document` | Document | the evacuation orders and the site safety plans are governed documents | EXISTS · engine grounding |
 | 19 | `medulla-mining` | AssociationRule | what worked in past incidents on similar feeds is mined as rules | EXISTS · engine grounding |
 | 20 | `medulla-shex` | ShapeExpression | the public feeds conform to their boundary shapes before the plan trusts them | EXISTS · engine grounding |
-| 21 | `home-assistant-agent` | Device | the building devices: air handling, alarms and shutters of the threatened Area | MISSING · gap:workload-inventory-link |
-| 22 | `systems-manager` | HardwareNode | the workloads to move are HardwareNodes and SystemServices | MISSING · gap:workload-inventory-link |
-| 23 | `mattermost-mcp` | Channel | the affected-route notifications go to the response channels | MISSING · gap:incident-timeline-link |
+| 21 | `home-assistant-agent` | Device | the building devices: air handling, alarms and shutters of the threatened Area | EXISTS · J108 · waits on the engine property declaration |
+| 22 | `systems-manager` | HardwareNode | the workloads to move are HardwareNodes and SystemServices | EXISTS · J108 · waits on the engine property declaration |
+| 23 | `mattermost-mcp` | Channel | the affected-route notifications go to the response channels | EXISTS · J111 · waits on the engine property declaration |
 | 24 | `plane-agent` | Issue | the protection work items are plane Issues in the incident cycle | EXISTS · J003 |
 | 25 | `medulla-shacl` | NodeShape | every threatened site keeps an evacuation route, an air-handling state and a notification target or the shape rejects the plan | EXISTS · engine grounding |
 | 26 | `medulla-decision-rank` | RankedOption | the protection options are ranked under spread uncertainty | EXISTS · engine grounding |
@@ -1323,15 +1304,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 6. decision agent ranks and seals the outcome
 
 ### Missing joins this question exposes
-
-- `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
-- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which joins are missing along the wildfire walk from detection to the sealed protection plan?
+> Which joins carry the wildfire walk from detection to the sealed protection plan on main?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `join_ref`. Expected: 3 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `join_ref`. Expected: 32 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -1505,25 +1484,25 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "home-assistant-agent",
    "class": "Device",
    "via": "the building devices: air handling, alarms and shutters of the threatened Area",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "systems-manager",
    "class": "HardwareNode",
    "via": "the workloads to move are HardwareNodes and SystemServices",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "mattermost-mcp",
    "class": "Channel",
    "via": "the affected-route notifications go to the response channels",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "plane-agent",
@@ -1635,31 +1614,57 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "comms agent notifies routes and channels (human approval gate)",
   "decision agent ranks and seals the outcome"
  ],
- "missing": [
-  "workload-inventory-link",
-  "incident-timeline-link"
- ],
+ "missing": [],
  "domains": [
   "earth-and-safety"
  ],
  "competency_question": {
   "id": "CQ-UC-Q5",
-  "question": "Which joins are missing along the wildfire walk from detection to the sealed protection plan?",
+  "question": "Which joins carry the wildfire walk from detection to the sealed protection plan on main?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "join_ref"
   },
   "expected": [
-   "gap:workload-inventory-link",
-   "gap:workload-inventory-link",
-   "gap:incident-timeline-link"
+   "J002",
+   "the geospatial vocabulary declares predictedFor (geospatial-v1); the cyclone connector's streams map to Prediction on main",
+   "the air-quality stream maps onto the core environment vocabulary on main (environment-v1 WeatherObservation family)",
+   "earth-observation streams map to CoverageVolume on main (geospatial-v1)",
+   "orbital-catalog streams map to SpaceObject on main (geospatial-v1)",
+   "seismic streams map to EarthquakeEvent on main (geospatial-v1)",
+   "public-cameras streams map to Camera on main (geospatial-v1)",
+   "crates/medulla-video: governed video serving (docs/capabilities.md)",
+   "the transit streams resolve their ontology hints against the packaged core vocabulary on main (transit-mobility connector_sources.py)",
+   "J002",
+   "the geo-news streams declare their record types on main (geo-news-mcp connector_sources.py)",
+   "crates/medulla-geo: spatial index over the OGC model (docs/capabilities.md)",
+   "crates/medulla-tsdb: time_bucket and ASOF joins",
+   "the core mappings on main: geospatial-v1 twenty classes",
+   "crates/medulla-federation",
+   "crates/medulla-virtual-graph (specs/source-authority)",
+   "crates/medulla-image (docs/capabilities.md)",
+   "crates/medulla-document (docs/capabilities.md)",
+   "crates/medulla-mining",
+   "crates/medulla-shex: Method::ShexValidate (docs/capabilities.md)",
+   "J108",
+   "J108",
+   "J111",
+   "J003",
+   "crates/medulla-shacl",
+   "crates/medulla-decision-rank",
+   "crates/medulla-decision-policy",
+   "crates/medulla-decision-outcome-types",
+   "crates/medulla-tts-piper (docs/architecture/native_tts_piper.md)",
+   "crates/medulla-asr-whisper (docs/architecture/native_asr.md)",
+   "crates/medulla-sdlc; ontology sdlc_lifecycle-v1",
+   "crates/medulla-prover: Method::JustifyClaim"
   ]
  }
 }
@@ -1678,13 +1683,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 | 1 | `scholarx` | Paper | the paper is a Paper with its sources and research category | EXISTS · J021 |
 | 2 | `world-reference-mcp` | ReferenceTerm | the theorem's terms align to reference terms and taxa | EXISTS · engine grounding |
 | 3 | `searxng-mcp` | SearchResult | the related work is retrieved from the self-hosted search engine | EXISTS · J052 |
-| 4 | `webarchiver` | WebPageScreenshot | the primary web sources are captured with screenshots and link lists | MISSING · gap:source-citation-link |
+| 4 | `webarchiver` | WebPageScreenshot | the primary web sources are captured with screenshots and link lists | EXISTS · J119 · waits on the engine property declaration |
 | 5 | `freshrss-agent` | RssFeed | the field's feeds are tracked as RssFeeds with their Documents | EXISTS · J021 |
-| 6 | `archivebox-api` | WebSnapshot | the durable captures are WebSnapshots of the ArchiveCrawl | MISSING · gap:source-citation-link |
+| 6 | `archivebox-api` | WebSnapshot | the durable captures are WebSnapshots of the ArchiveCrawl | EXISTS · J119 · waits on the engine property declaration |
 | 7 | `lean-mcp` | Theorem | the stated theorem is checked in its Lean declaration through lean_check | EXISTS · engine grounding |
 | 8 | `medulla-prover` | ProofReceipt | the proof receipt and the justified claims are engine-side facts | EXISTS · engine grounding |
 | 9 | `jena-mcp` | RdfGraph | the paper's RDF statements are queried in the triple store | EXISTS · J052 |
-| 10 | `vector-mcp` | VectorChunk | the embeddings of the paper and the code comments are VectorChunks of a VectorCollection | MISSING · gap:code-data-link |
+| 10 | `vector-mcp` | VectorChunk | the embeddings of the paper and the code comments are VectorChunks of a VectorCollection | EXISTS · J113 · waits on the engine property declaration |
 | 11 | `data-science-mcp` | Experiment | the reproduction experiment runs against the same dataset splits | EXISTS · engine grounding |
 | 12 | `gitlab-api` | MergeRequest | the implementation lives in the merge requests of the project | EXISTS · J003 |
 | 13 | `repository-manager` | GitRepository | the checked-out repository is a GitRepository with its worktrees | EXISTS · J003 |
@@ -1716,15 +1721,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 4. decision agent ranks the disagreements (human approval gate)
 
 ### Missing joins this question exposes
-
-- `source-citation-link` → proposed SCION-SOURCE-CITATION-R001 (SCION-scion-sdk): citation-to-capture link
-- `code-data-link` → proposed SCION-CODE-DATA-R001 (SCION-scion-sdk): code-to-data link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which classes on the paper-reproduction chain lack a join on main?
+> Which classes on the paper-reproduction chain have a join on main?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `class`. Expected: 3 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `class`. Expected: 21 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -1762,9 +1765,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "webarchiver",
    "class": "WebPageScreenshot",
    "via": "the primary web sources are captured with screenshots and link lists",
-   "join_state": "MISSING",
-   "join_ref": "gap:source-citation-link",
-   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+   "join_state": "EXISTS",
+   "join_ref": "J119",
+   "join_evidence": "source-citation-link contract SCION-SOURCE-INGEST-R926.17 on scion-sdk main @ 95d0ec4; emitters on main: archivebox-api @ a70474b (WebSnapshot; CONN-ARCHIVEBOX-API-CONNECTOR-CONTENT-R012; tests/test_link_emission.py::test_a_snapshot_carries_the_normalized_citation_key), lucerna-mcp @ 648c25f (SearchResult; CONN-LUCERNA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_a_record_carries_the_normalized_key), webarchiver @ bd181ae, gramps-mcp @ cfa2180, pulselink-mcp @ a7fa510; waits on the engine property declaration: medulla core @ c08fdc7 declares no citesCapture (the derived-property row is planned in the gap-ledger, M-13)"
   },
   {
    "node": "freshrss-agent",
@@ -1778,9 +1781,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "archivebox-api",
    "class": "WebSnapshot",
    "via": "the durable captures are WebSnapshots of the ArchiveCrawl",
-   "join_state": "MISSING",
-   "join_ref": "gap:source-citation-link",
-   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+   "join_state": "EXISTS",
+   "join_ref": "J119",
+   "join_evidence": "source-citation-link contract SCION-SOURCE-INGEST-R926.17 on scion-sdk main @ 95d0ec4; emitters on main: archivebox-api @ a70474b (WebSnapshot; CONN-ARCHIVEBOX-API-CONNECTOR-CONTENT-R012; tests/test_link_emission.py::test_a_snapshot_carries_the_normalized_citation_key), lucerna-mcp @ 648c25f (SearchResult; CONN-LUCERNA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_a_record_carries_the_normalized_key), webarchiver @ bd181ae, gramps-mcp @ cfa2180, pulselink-mcp @ a7fa510; waits on the engine property declaration: medulla core @ c08fdc7 declares no citesCapture (the derived-property row is planned in the gap-ledger, M-13)"
   },
   {
    "node": "lean-mcp",
@@ -1810,9 +1813,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "vector-mcp",
    "class": "VectorChunk",
    "via": "the embeddings of the paper and the code comments are VectorChunks of a VectorCollection",
-   "join_state": "MISSING",
-   "join_ref": "gap:code-data-link",
-   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
+   "join_state": "EXISTS",
+   "join_ref": "J113",
+   "join_evidence": "code-data-link contract SCION-SOURCE-INGEST-R926.9 on scion-sdk main @ 95d0ec4; emitters on main: sql-mcp @ c42ec95 (DatabaseTable; CONN-SQL-MCP-CONNECTOR-CONTENT-R009; tests/test_link_emission.py::test_a_table_carries_the_normalized_key_of_each_contract), vector-mcp @ 0eee79d (VectorCollection; CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003; tests/test_link_emission.py::test_a_collection_carries_the_normalized_key_of_its_store_and_name); waits on the engine property declaration: medulla core @ c08fdc7 declares no readsData (only readsDataset for transformation runs; the derived-property row is planned in the gap-ledger, M-5)"
   },
   {
    "node": "data-science-mcp",
@@ -1938,32 +1941,47 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "code agent indexes the implementation and walks the bridge to the claims",
   "decision agent ranks the disagreements (human approval gate)"
  ],
- "missing": [
-  "source-citation-link",
-  "code-data-link"
- ],
+ "missing": [],
  "domains": [
   "science-research",
   "engineering"
  ],
  "competency_question": {
   "id": "CQ-UC-Q6",
-  "question": "Which classes on the paper-reproduction chain lack a join on main?",
+  "question": "Which classes on the paper-reproduction chain have a join on main?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "class"
   },
   "expected": [
+   "Paper",
+   "ReferenceTerm",
+   "SearchResult",
    "WebPageScreenshot",
+   "RssFeed",
    "WebSnapshot",
-   "VectorChunk"
+   "Theorem",
+   "ProofReceipt",
+   "RdfGraph",
+   "VectorChunk",
+   "Experiment",
+   "MergeRequest",
+   "GitRepository",
+   "Issue",
+   "Document",
+   "ClassAssertion",
+   "FederationPlan",
+   "NodeShape",
+   "TimeBucket",
+   "RankedOption",
+   "Outcome"
   ]
  }
 }
@@ -1979,18 +1997,18 @@ Run against the fixture graph built from this question's own hop chain: walk the
 
 | # | Node | Class | What this hop contributes | Join |
 |---|---|---|---|---|
-| 1 | `gramps-mcp` | Person | the family tree gives the guests: Persons, Families and their Events and Places | MISSING · gap:identity-alias-links |
-| 2 | `immich-api` | ImmichPersonRecord | the photos of them together are ImmichAssets tagged with ImmichPersonRecords | MISSING · gap:identity-alias-links |
-| 3 | `mealie-mcp` | MealPlan | the menu is a MealPlan of Recipes with their Ingredients | MISSING · gap:meal-nutrition-link |
-| 4 | `wger-agent` | MealEntry | everyone's diet limits are MealEntries against their NutrientProfiles | MISSING · gap:meal-nutrition-link |
-| 5 | `nextcloud-agent` | AddressBook | the contact lists are the AddressBooks and ContactCards | MISSING · gap:identity-alias-links |
-| 6 | `microsoft-agent` | Calendar | the trip dates are checked against everyone's calendars | MISSING · gap:process-instance-link |
+| 1 | `gramps-mcp` | Person | the family tree gives the guests: Persons, Families and their Events and Places | EXISTS · J102 |
+| 2 | `immich-api` | ImmichPersonRecord | the photos of them together are ImmichAssets tagged with ImmichPersonRecords | EXISTS · J102 |
+| 3 | `mealie-mcp` | MealPlan | the menu is a MealPlan of Recipes with their Ingredients | EXISTS · J117 |
+| 4 | `wger-agent` | MealEntry | everyone's diet limits are MealEntries against their NutrientProfiles | EXISTS · J117 |
+| 5 | `nextcloud-agent` | AddressBook | the contact lists are the AddressBooks and ContactCards | EXISTS · J102 |
+| 6 | `microsoft-agent` | Calendar | the trip dates are checked against everyone's calendars | EXISTS · J116 · waits on the engine property declaration |
 | 7 | `weather-observations-mcp` | Prediction | the forecast for the reunion weekend comes from the weather feeds | EXISTS · engine grounding |
 | 8 | `transit-mobility-mcp` | BikeshareStation | the local moves are transit routes and bikeshare stations | EXISTS · engine grounding |
 | 9 | `flight-sources-mcp` | Fix | the long-distance guests arrive on flights tracked as Fixes | EXISTS · J002 |
-| 10 | `home-assistant-agent` | Area | the house prepares itself: the guest Area's devices and readings | MISSING · gap:workload-inventory-link |
-| 11 | `jellyfin-mcp` | MediaLibrary | the slideshow of old photos plays from the media library | MISSING · gap:media-library-link |
-| 12 | `listmonk-api` | Campaign | the invitations go out as a Campaign of the SubscriptionList | MISSING · gap:incident-timeline-link |
+| 10 | `home-assistant-agent` | Area | the house prepares itself: the guest Area's devices and readings | EXISTS · J108 · waits on the engine property declaration |
+| 11 | `jellyfin-mcp` | MediaLibrary | the slideshow of old photos plays from the media library | EXISTS · J118 · waits on the engine property declaration |
+| 12 | `listmonk-api` | Campaign | the invitations go out as a Campaign of the SubscriptionList | EXISTS · J111 · waits on the engine property declaration |
 | 13 | `medulla-image` | PerceptualHash | the same faces and places are grouped by perceptual hash across the albums | EXISTS · engine grounding |
 | 14 | `medulla-geo` | Geometry | the gathering places are geometries near each other (nearest, within) | EXISTS · engine grounding |
 | 15 | `medulla-decision-rank` | RankedOption | the date, menu and route options are ranked under weather and availability | EXISTS · engine grounding |
@@ -2014,19 +2032,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 4. comms agent sends the invitations (human approval gate)
 
 ### Missing joins this question exposes
-
-- `identity-alias-links` → proposed SCION-IDENTITY-LINKS-R001 (SCION-scion-sdk): identity alias emission
-- `meal-nutrition-link` → proposed SCION-MEAL-NUTRITION-R001 (SCION-scion-sdk): recipe-to-nutrient link
-- `process-instance-link` → proposed SCION-PROCESS-INSTANCE-R001 (SCION-scion-sdk): process-to-instance link
-- `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
-- `media-library-link` → proposed SCION-MEDIA-LIBRARY-R001 (SCION-scion-sdk): media-item link
-- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which nodes does the reunion-planning walk mark MISSING, and what do they gate?
+> Which nodes of the reunion-planning walk are linked on main, and what do they gate?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 9 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `node`. Expected: 15 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -2040,49 +2052,49 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "gramps-mcp",
    "class": "Person",
    "via": "the family tree gives the guests: Persons, Families and their Events and Places",
-   "join_state": "MISSING",
-   "join_ref": "gap:identity-alias-links",
-   "join_evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
+   "join_state": "EXISTS",
+   "join_ref": "J102",
+   "join_evidence": "identity-alias-links contract SCION-SOURCE-INGEST-R926.13 on scion-sdk main @ 95d0ec4; emitters on main: keycloak-agent @ 4b8a4e6 (User; CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_a_user_mints_the_shared_person_key_through_the_contract), gramps-mcp @ cfa2180 (Person; CONN-GRAMPS-MCP-CONNECTOR-CONTENT-R006; tests/test_identity_alias_link.py::test_the_email_entry_alone_mints_the_case_folded_key); aliasOf is declared in medulla core (core-foundation-v1 and identity-links-v1), so the join carries no engine wait"
   },
   {
    "node": "immich-api",
    "class": "ImmichPersonRecord",
    "via": "the photos of them together are ImmichAssets tagged with ImmichPersonRecords",
-   "join_state": "MISSING",
-   "join_ref": "gap:identity-alias-links",
-   "join_evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
+   "join_state": "EXISTS",
+   "join_ref": "J102",
+   "join_evidence": "identity-alias-links contract SCION-SOURCE-INGEST-R926.13 on scion-sdk main @ 95d0ec4; emitters on main: keycloak-agent @ 4b8a4e6 (User; CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_a_user_mints_the_shared_person_key_through_the_contract), gramps-mcp @ cfa2180 (Person; CONN-GRAMPS-MCP-CONNECTOR-CONTENT-R006; tests/test_identity_alias_link.py::test_the_email_entry_alone_mints_the_case_folded_key); aliasOf is declared in medulla core (core-foundation-v1 and identity-links-v1), so the join carries no engine wait"
   },
   {
    "node": "mealie-mcp",
    "class": "MealPlan",
    "via": "the menu is a MealPlan of Recipes with their Ingredients",
-   "join_state": "MISSING",
-   "join_ref": "gap:meal-nutrition-link",
-   "join_evidence": "The recipe connector declares no core mapping yet, so no contract key links a recipe meal plan to the nutrient requirements it satisfies; UC-Q7 and UC-Q17 need the meal-to-nutrient walk."
+   "join_state": "EXISTS",
+   "join_ref": "J117",
+   "join_evidence": "meal-nutrition-link contract SCION-SOURCE-INGEST-R926.20 on scion-sdk main @ 95d0ec4; emitters on main: mealie-mcp @ 5d10c7c (MealPlan; CONN-MEALIE-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_recipe_carries_one_normalized_key_per_stated_nutrient), wger-agent @ 5495fcf (NutritionTarget; CONN-WGER-AGENT-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_plan_with_goals_links_its_target_to_one_key_per_goal); requiresNutrient is declared in medulla core (nutrition-v1, with the chain bearerOf . requirementForNutrient), so the join carries no engine wait"
   },
   {
    "node": "wger-agent",
    "class": "MealEntry",
    "via": "everyone's diet limits are MealEntries against their NutrientProfiles",
-   "join_state": "MISSING",
-   "join_ref": "gap:meal-nutrition-link",
-   "join_evidence": "The recipe connector declares no core mapping yet, so no contract key links a recipe meal plan to the nutrient requirements it satisfies; UC-Q7 and UC-Q17 need the meal-to-nutrient walk."
+   "join_state": "EXISTS",
+   "join_ref": "J117",
+   "join_evidence": "meal-nutrition-link contract SCION-SOURCE-INGEST-R926.20 on scion-sdk main @ 95d0ec4; emitters on main: mealie-mcp @ 5d10c7c (MealPlan; CONN-MEALIE-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_recipe_carries_one_normalized_key_per_stated_nutrient), wger-agent @ 5495fcf (NutritionTarget; CONN-WGER-AGENT-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_plan_with_goals_links_its_target_to_one_key_per_goal); requiresNutrient is declared in medulla core (nutrition-v1, with the chain bearerOf . requirementForNutrient), so the join carries no engine wait"
   },
   {
    "node": "nextcloud-agent",
    "class": "AddressBook",
    "via": "the contact lists are the AddressBooks and ContactCards",
-   "join_state": "MISSING",
-   "join_ref": "gap:identity-alias-links",
-   "join_evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
+   "join_state": "EXISTS",
+   "join_ref": "J102",
+   "join_evidence": "identity-alias-links contract SCION-SOURCE-INGEST-R926.13 on scion-sdk main @ 95d0ec4; emitters on main: keycloak-agent @ 4b8a4e6 (User; CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_a_user_mints_the_shared_person_key_through_the_contract), gramps-mcp @ cfa2180 (Person; CONN-GRAMPS-MCP-CONNECTOR-CONTENT-R006; tests/test_identity_alias_link.py::test_the_email_entry_alone_mints_the_case_folded_key); aliasOf is declared in medulla core (core-foundation-v1 and identity-links-v1), so the join carries no engine wait"
   },
   {
    "node": "microsoft-agent",
    "class": "Calendar",
    "via": "the trip dates are checked against everyone's calendars",
-   "join_state": "MISSING",
-   "join_ref": "gap:process-instance-link",
-   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
+   "join_state": "EXISTS",
+   "join_ref": "J116",
+   "join_evidence": "process-instance-link contract SCION-SOURCE-INGEST-R926.11 on scion-sdk main @ 95d0ec4; emitters on main: camunda-mcp @ fea2785 (CamundaProcessDefinition; CONN-CAMUNDA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_definitions_of_one_key_share_the_process_key_node), archimate-mcp @ d3d38b2 (ArchimateElement; CONN-ARCHIMATE-MCP-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_an_application_element_mints_the_shared_application_key), leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no loadsProcess (the derived-property row is planned in the gap-ledger, M-7)"
   },
   {
    "node": "weather-observations-mcp",
@@ -2112,25 +2124,25 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "home-assistant-agent",
    "class": "Area",
    "via": "the house prepares itself: the guest Area's devices and readings",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "jellyfin-mcp",
    "class": "MediaLibrary",
    "via": "the slideshow of old photos plays from the media library",
-   "join_state": "MISSING",
-   "join_ref": "gap:media-library-link",
-   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+   "join_state": "EXISTS",
+   "join_ref": "J118",
+   "join_evidence": "media-library-link contract SCION-SOURCE-INGEST-R926.15 on scion-sdk main @ 95d0ec4; emitters on main: hdhomerun-mcp @ 0ffb937 (Recording; CONN-HDHOMERUN-MCP-CONNECTOR-CONTENT-R008; tests/test_media_link_emission.py::test_a_recorded_movie_carries_the_key_the_contract_mints), media-downloader @ 0429798 (MediaArtifact; CONN-MEDIA-DOWNLOADER-R003; tests/test_media_link_emission.py::test_a_download_carries_the_key_the_contract_mints), audiobookshelf-mcp @ efb257c, owncast-agent @ 4b66b15, rom-manager @ 327541e, jellyfin-mcp @ 800dcef; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameMediaItem (the derived-property row is planned in the gap-ledger, M-11)"
   },
   {
    "node": "listmonk-api",
    "class": "Campaign",
    "via": "the invitations go out as a Campaign of the SubscriptionList",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "medulla-image",
@@ -2188,27 +2200,20 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "travel agent checks weather, flights and local moves",
   "comms agent sends the invitations (human approval gate)"
  ],
- "missing": [
-  "identity-alias-links",
-  "meal-nutrition-link",
-  "process-instance-link",
-  "workload-inventory-link",
-  "media-library-link",
-  "incident-timeline-link"
- ],
+ "missing": [],
  "domains": [
   "home-and-family"
  ],
  "competency_question": {
   "id": "CQ-UC-Q7",
-  "question": "Which nodes does the reunion-planning walk mark MISSING, and what do they gate?",
+  "question": "Which nodes of the reunion-planning walk are linked on main, and what do they gate?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "node"
@@ -2220,9 +2225,15 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "wger-agent",
    "nextcloud-agent",
    "microsoft-agent",
+   "weather-observations-mcp",
+   "transit-mobility-mcp",
+   "flight-sources-mcp",
    "home-assistant-agent",
    "jellyfin-mcp",
-   "listmonk-api"
+   "listmonk-api",
+   "medulla-image",
+   "medulla-geo",
+   "medulla-decision-rank"
   ]
  }
 }
@@ -2263,8 +2274,8 @@ Run against the fixture graph built from this question's own hop chain: walk the
 
 ### Missing joins this question exposes
 
-- `pcb-fabrication` → proposed CONN-TRACEWRIGHT-R001 (CONN-tracewright-connector): PCB fabrication records
-- `firmware-toolchain` → proposed CONN-FIRMWRIGHT-R001 (CONN-firmwright-connector): firmware toolchain runs
+- `pcb-fabrication` → served on main by tracewright-connector (CONN-TRACEWRIGHT-CONNECTOR-R004); the join waits on repository-manager naming the carrier in the workspace manifest
+- `firmware-toolchain` → served on main by firmwright-connector (CONN-FIRMWRIGHT-CONNECTOR-R004); the join waits on repository-manager naming the carrier in the workspace manifest
 
 ### Competency question (executable form)
 
@@ -2437,13 +2448,13 @@ Run against the fixture graph built from this question's own hop chain: walk con
 | 28 | `firefly-iii-mcp` | Budget | the capital plan of the holding is the budget spine | EXISTS · J070 |
 | 29 | `erpnext-agent` | DocumentLifecycle | the cost lines, materials and vendor documents carry their lifecycle | EXISTS · J021 |
 | 30 | `emerald-exchange` | Account | the land and material prices are quoted from the market side | EXISTS · J004 |
-| 31 | `salesforce-agent` | Opportunity | the buyers, builders and tenants are the CRM opportunities | MISSING · gap:customer-commitment-link |
-| 32 | `twenty-mcp` | Company | the same counterparties are tracked in the second CRM | MISSING · gap:customer-commitment-link |
+| 31 | `salesforce-agent` | Opportunity | the buyers, builders and tenants are the CRM opportunities | EXISTS · J112 |
+| 32 | `twenty-mcp` | Company | the same counterparties are tracked in the second CRM | EXISTS · J112 |
 | 33 | `paperless-ngx-mcp` | PaperlessDocumentReference | the deeds, surveys and easements are archived references | EXISTS · J021 |
 | 34 | `stirlingpdf-agent` | PdfPipeline | the recorded deeds and plats are normalized through the PDF pipeline | EXISTS · J005 |
-| 35 | `nextcloud-agent` | File | the plan files and versions are shared from the file hub | MISSING · gap:customer-commitment-link |
+| 35 | `nextcloud-agent` | File | the plan files and versions are shared from the file hub | EXISTS · J112 |
 | 36 | `plane-agent` | Issue | the due-diligence tasks per parcel are plane Issues | EXISTS · J003 |
-| 37 | `listmonk-api` | Campaign | the buyer outreach runs as campaigns | MISSING · gap:incident-timeline-link |
+| 37 | `listmonk-api` | Campaign | the buyer outreach runs as campaigns | EXISTS · J111 · waits on the engine property declaration |
 | 38 | `postiz-agent` | Message | the public progress posts are messages of the outreach | EXISTS · J034 |
 | 39 | `medulla-mining` | FrequentItemset | the growth and permitting patterns are mined from the change history to propose the next phases | EXISTS · engine grounding |
 
@@ -2465,7 +2476,7 @@ Run against the fixture graph built from this question's own hop chain: walk con
 
 ### Agent graph
 
-1. land agent assembles the parcel evidence base (public feeds plus the proposed public-data connectors below)
+1. land agent assembles the parcel evidence base (public feeds plus the public-data carriers named below)
 2. risk agent computes flood, storm, heat and growth exposure
 3. optimiser agent proposes the parcel-to-use assignment (proposal only; exact solver confirms)
 4. plan agent writes the phased plan and the permit packets (human approval gates)
@@ -2475,31 +2486,30 @@ Run against the fixture graph built from this question's own hop chain: walk con
 
 ### Missing joins this question exposes
 
-- `parcel-records` → proposed CONN-LAND-RECORDS-R001 (CONN-land-records-connector): parcel and appraisal records
-- `zoning-land-use` → proposed CONN-LAND-RECORDS-R002 (CONN-land-records-connector): zoning and land-use maps
-- `flood-hazard` → proposed CONN-BREAKWATER-R001 (CONN-breakwater-connector): flood hazard and gauges
-- `storm-tracks` → proposed CONN-BREAKWATER-R002 (CONN-breakwater-connector): storm tracks
-- `crime-incidents` → proposed CONN-COMMUNITY-DATA-R002 (CONN-community-data-connector): crime incidents
-- `census-community` → proposed CONN-COMMUNITY-DATA-R001 (CONN-community-data-connector): census and community survey
-- `soils` → proposed CONN-STRATIGRAPH-R001 (CONN-stratigraph-connector): soils
-- `elevation-lidar` → proposed CONN-STRATIGRAPH-R002 (CONN-stratigraph-connector): elevation and lidar
-- `wetlands` → proposed CONN-STRATIGRAPH-R003 (CONN-stratigraph-connector): wetlands
-- `protected-species` → proposed CONN-FIELDGUIDE-R001 (CONN-fieldguide-connector): protected species ranges
-- `environmental-sites` → proposed CONN-INFRA-SITES-R004 (CONN-infra-sites-connector): environmental sites
-- `oil-gas-wells` → proposed CONN-INFRA-SITES-R003 (CONN-infra-sites-connector): wells and pipelines
-- `power-grid` → proposed CONN-INFRA-SITES-R001 (CONN-infra-sites-connector): power grid and interconnection
-- `groundwater` → proposed CONN-INFRA-SITES-R002 (CONN-infra-sites-connector): groundwater and water districts
-- `broadband` → proposed CONN-COMMUNITY-DATA-R004 (CONN-community-data-connector): broadband availability
-- `traffic-planning` → proposed CONN-TRANSIT-MOBILITY-MCP-R006 (CONN-transit-mobility-mcp): traffic counts and planned roads
-- `school-districts` → proposed CONN-COMMUNITY-DATA-R003 (CONN-community-data-connector): school districts
-- `permits-comparables` → proposed CONN-LAND-RECORDS-R003 (CONN-land-records-connector): permits and sales comparables
+- `parcel-records` → served on main by deedline-connector (CONN-DEEDLINE-CONNECTOR-R004); the join waits on repository-manager naming the carrier in the workspace manifest
+- `zoning-land-use` → served on main by deedline-connector (CONN-DEEDLINE-CONNECTOR-R005); the join waits on repository-manager naming the carrier in the workspace manifest
+- `flood-hazard` → served on main by breakwater-connector (CONN-BREAKWATER-CONNECTOR-R004); the join waits on repository-manager naming the carrier in the workspace manifest
+- `storm-tracks` → served on main by breakwater-connector (CONN-BREAKWATER-CONNECTOR-R005); the join waits on repository-manager naming the carrier in the workspace manifest
+- `crime-incidents` → served on main by townsquare-connector (CONN-TOWNSQUARE-CONNECTOR-R004); the join waits on repository-manager naming the carrier in the workspace manifest
+- `census-community` → served on main by townsquare-connector (ACS 5-year census source); the join waits on repository-manager naming the carrier in the workspace manifest
+- `soils` → served on main by stratigraph-connector (CONN-STRATIGRAPH-CONNECTOR-R004); the join waits on repository-manager naming the carrier in the workspace manifest
+- `elevation-lidar` → served on main by stratigraph-connector (CONN-STRATIGRAPH-CONNECTOR-R005); the join waits on repository-manager naming the carrier in the workspace manifest
+- `wetlands` → served on main by stratigraph-connector (CONN-STRATIGRAPH-CONNECTOR-R006); the join waits on repository-manager naming the carrier in the workspace manifest
+- `protected-species` → served on main by fieldguide-connector (CONN-FIELDGUIDE-CONNECTOR-R004); the join waits on repository-manager naming the carrier in the workspace manifest
+- `environmental-sites` → served on main by utilityline-connector (CONN-UTILITYLINE-CONNECTOR-R007); the join waits on repository-manager naming the carrier in the workspace manifest
+- `oil-gas-wells` → served on main by utilityline-connector (CONN-UTILITYLINE-CONNECTOR-R006); the join waits on repository-manager naming the carrier in the workspace manifest
+- `power-grid` → served on main by utilityline-connector (CONN-UTILITYLINE-CONNECTOR-R004); the join waits on repository-manager naming the carrier in the workspace manifest
+- `groundwater` → served on main by utilityline-connector (CONN-UTILITYLINE-CONNECTOR-R005); the join waits on repository-manager naming the carrier in the workspace manifest
+- `broadband` → served on main by townsquare-connector (CONN-TOWNSQUARE-CONNECTOR-R006); the join waits on repository-manager naming the carrier in the workspace manifest
+- `school-districts` → served on main by townsquare-connector (CONN-TOWNSQUARE-CONNECTOR-R005); the join waits on repository-manager naming the carrier in the workspace manifest
+- `permits-comparables` → served on main by deedline-connector (CONN-DEEDLINE-CONNECTOR-R006); the join waits on repository-manager naming the carrier in the workspace manifest
 - `living-city-render` → proposed ARBORA-LIVING-CITY-R001 (ARBORA-arbora): living-city venue
 
 ### Competency question (executable form)
 
-> Which entities on the counterparty and outreach spine of the parcel plan lack a join on main?
+> Which entities on the counterparty and outreach spine of the parcel plan have a join on main?
 
-Run against the fixture graph built from this question's own hop chain: walk contiguous subsequence salesforce-agent → twenty-mcp → paperless-ngx-mcp → stirlingpdf-agent → nextcloud-agent → plane-agent → listmonk-api → postiz-agent; filter join_state == 'MISSING'; collect `class`. Expected: 4 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk contiguous subsequence salesforce-agent → twenty-mcp → paperless-ngx-mcp → stirlingpdf-agent → nextcloud-agent → plane-agent → listmonk-api → postiz-agent; filter join_state == 'EXISTS'; collect `class`. Expected: 8 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -2748,17 +2758,17 @@ Run against the fixture graph built from this question's own hop chain: walk con
    "node": "salesforce-agent",
    "class": "Opportunity",
    "via": "the buyers, builders and tenants are the CRM opportunities",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "twenty-mcp",
    "class": "Company",
    "via": "the same counterparties are tracked in the second CRM",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "paperless-ngx-mcp",
@@ -2780,9 +2790,9 @@ Run against the fixture graph built from this question's own hop chain: walk con
    "node": "nextcloud-agent",
    "class": "File",
    "via": "the plan files and versions are shared from the file hub",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "plane-agent",
@@ -2796,9 +2806,9 @@ Run against the fixture graph built from this question's own hop chain: walk con
    "node": "listmonk-api",
    "class": "Campaign",
    "via": "the buyer outreach runs as campaigns",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "postiz-agent",
@@ -2887,7 +2897,6 @@ Run against the fixture graph built from this question's own hop chain: walk con
   "power-grid",
   "groundwater",
   "broadband",
-  "traffic-planning",
   "school-districts",
   "permits-comparables",
   "living-city-render"
@@ -2900,7 +2909,7 @@ Run against the fixture graph built from this question's own hop chain: walk con
  ],
  "competency_question": {
   "id": "CQ-UC-Q9",
-  "question": "Which entities on the counterparty and outreach spine of the parcel plan lack a join on main?",
+  "question": "Which entities on the counterparty and outreach spine of the parcel plan have a join on main?",
   "query": {
    "fixture": "hop-chain",
    "path": [
@@ -2917,7 +2926,7 @@ Run against the fixture graph built from this question's own hop chain: walk con
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "class"
@@ -2925,8 +2934,12 @@ Run against the fixture graph built from this question's own hop chain: walk con
   "expected": [
    "Opportunity",
    "Company",
+   "PaperlessDocumentReference",
+   "PdfPipeline",
    "File",
-   "Campaign"
+   "Issue",
+   "Campaign",
+   "Message"
   ]
  }
 }
@@ -2942,19 +2955,19 @@ Run against the fixture graph built from this question's own hop chain: walk con
 
 | # | Node | Class | What this hop contributes | Join |
 |---|---|---|---|---|
-| 1 | `grafana-mcp` | Panel | the degraded dashboards are Panels over their data sources | MISSING · gap:service-slo-link |
+| 1 | `grafana-mcp` | Panel | the degraded dashboards are Panels over their data sources | EXISTS · J115 · waits on the engine property declaration |
 | 2 | `uptime-kuma-agent` | UptimeMonitor | the availability monitors show which endpoints failed since when | EXISTS · J052 |
-| 3 | `sql-mcp` | DatabaseSchema | the warehouse schemas behind the dashboards are DatabaseSchemas | MISSING · gap:code-data-link |
+| 3 | `sql-mcp` | DatabaseSchema | the warehouse schemas behind the dashboards are DatabaseSchemas | EXISTS · J113 · waits on the engine property declaration |
 | 4 | `kafka-mcp` | Topic | the streaming topics and their consumer groups are the moving parts | EXISTS · J052 |
 | 5 | `trino-mcp` | SparqlEndpoint | the federation engine queries across the sources | EXISTS · J060 |
-| 6 | `spark-mcp` | Dataset | the batch jobs that feed the warehouse are the datasets of the cluster | MISSING · gap:workload-inventory-link |
+| 6 | `spark-mcp` | Dataset | the batch jobs that feed the warehouse are the datasets of the cluster | EXISTS · J108 · waits on the engine property declaration |
 | 7 | `lakekeeper-mcp` | DataCatalog | the lake catalog holds the table metadata and its assets | EXISTS · J018 |
-| 8 | `objectstore-mcp` | Collection | the raw buckets are the object-store collections | MISSING · gap:workload-inventory-link |
+| 8 | `objectstore-mcp` | Collection | the raw buckets are the object-store collections | EXISTS · J108 · waits on the engine property declaration |
 | 9 | `documentdb-mcp` | DatabaseServer | the document store serves its databases from the same servers | EXISTS · J052 |
-| 10 | `data-science-mcp` | Dataset | the feature pipelines downstream of the degraded tables are its datasets | MISSING · gap:code-data-link |
-| 11 | `ansible-tower-mcp` | Job | the repair jobs run as job templates of the automation tower | MISSING · gap:workload-inventory-link |
-| 12 | `tunnel-manager` | Tunnel | the private routes to the sources are the tunnels | MISSING · gap:network-edge-link |
-| 13 | `portainer-agent` | EndpointGroup | the platform endpoints hosting the services are the EndpointGroups | MISSING · gap:workload-inventory-link |
+| 10 | `data-science-mcp` | Dataset | the feature pipelines downstream of the degraded tables are its datasets | EXISTS · J113 · waits on the engine property declaration |
+| 11 | `ansible-tower-mcp` | Job | the repair jobs run as job templates of the automation tower | EXISTS · J108 · waits on the engine property declaration |
+| 12 | `tunnel-manager` | Tunnel | the private routes to the sources are the tunnels | EXISTS · J109 · waits on the engine property declaration |
+| 13 | `portainer-agent` | EndpointGroup | the platform endpoints hosting the services are the EndpointGroups | EXISTS · J108 · waits on the engine property declaration |
 | 14 | `medulla-federation` | FederationPlan | one plan federates the repair query over all sources | EXISTS · engine grounding |
 | 15 | `medulla-virtual-graph` | VirtualMapping | the virtual mappings name each source's authority so the repair query reads in place | EXISTS · engine grounding |
 | 16 | `medulla-tsdb` | TimeBucket | the degradation window is a time bucket joined as-of the monitor history | EXISTS · engine grounding |
@@ -2978,17 +2991,13 @@ Run against the fixture graph built from this question's own hop chain: walk con
 3. repair agent stages the fixes (human approval gate)
 
 ### Missing joins this question exposes
-
-- `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
-- `code-data-link` → proposed SCION-CODE-DATA-R001 (SCION-scion-sdk): code-to-data link
-- `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
-- `network-edge-link` → proposed SCION-NETWORK-EDGE-R001 (SCION-scion-sdk): network edge link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which nodes does the degraded-platform walk mark MISSING, and what do they gate?
+> Which nodes of the degraded-platform walk are linked on main, and what do they gate?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 8 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `node`. Expected: 18 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -3002,9 +3011,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "grafana-mcp",
    "class": "Panel",
    "via": "the degraded dashboards are Panels over their data sources",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "uptime-kuma-agent",
@@ -3018,9 +3027,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "sql-mcp",
    "class": "DatabaseSchema",
    "via": "the warehouse schemas behind the dashboards are DatabaseSchemas",
-   "join_state": "MISSING",
-   "join_ref": "gap:code-data-link",
-   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
+   "join_state": "EXISTS",
+   "join_ref": "J113",
+   "join_evidence": "code-data-link contract SCION-SOURCE-INGEST-R926.9 on scion-sdk main @ 95d0ec4; emitters on main: sql-mcp @ c42ec95 (DatabaseTable; CONN-SQL-MCP-CONNECTOR-CONTENT-R009; tests/test_link_emission.py::test_a_table_carries_the_normalized_key_of_each_contract), vector-mcp @ 0eee79d (VectorCollection; CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003; tests/test_link_emission.py::test_a_collection_carries_the_normalized_key_of_its_store_and_name); waits on the engine property declaration: medulla core @ c08fdc7 declares no readsData (only readsDataset for transformation runs; the derived-property row is planned in the gap-ledger, M-5)"
   },
   {
    "node": "kafka-mcp",
@@ -3042,9 +3051,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "spark-mcp",
    "class": "Dataset",
    "via": "the batch jobs that feed the warehouse are the datasets of the cluster",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "lakekeeper-mcp",
@@ -3058,9 +3067,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "objectstore-mcp",
    "class": "Collection",
    "via": "the raw buckets are the object-store collections",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "documentdb-mcp",
@@ -3074,33 +3083,33 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "data-science-mcp",
    "class": "Dataset",
    "via": "the feature pipelines downstream of the degraded tables are its datasets",
-   "join_state": "MISSING",
-   "join_ref": "gap:code-data-link",
-   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
+   "join_state": "EXISTS",
+   "join_ref": "J113",
+   "join_evidence": "code-data-link contract SCION-SOURCE-INGEST-R926.9 on scion-sdk main @ 95d0ec4; emitters on main: sql-mcp @ c42ec95 (DatabaseTable; CONN-SQL-MCP-CONNECTOR-CONTENT-R009; tests/test_link_emission.py::test_a_table_carries_the_normalized_key_of_each_contract), vector-mcp @ 0eee79d (VectorCollection; CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003; tests/test_link_emission.py::test_a_collection_carries_the_normalized_key_of_its_store_and_name); waits on the engine property declaration: medulla core @ c08fdc7 declares no readsData (only readsDataset for transformation runs; the derived-property row is planned in the gap-ledger, M-5)"
   },
   {
    "node": "ansible-tower-mcp",
    "class": "Job",
    "via": "the repair jobs run as job templates of the automation tower",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "tunnel-manager",
    "class": "Tunnel",
    "via": "the private routes to the sources are the tunnels",
-   "join_state": "MISSING",
-   "join_ref": "gap:network-edge-link",
-   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J109",
+   "join_evidence": "network-edge-link contract SCION-SOURCE-INGEST-R926.10 on scion-sdk main @ 95d0ec4; emitters on main: caddy-mcp @ a58cdd7 (Upstream; CONN-CADDY-MCP-R003; tests/test_link_emission.py::test_an_upstream_source_record_mints_the_key_of_its_dial_host), cloudflare-mcp @ 5c7a149 (CloudflareOperation; CONN-CLOUDFLARE-MCP-R026; tests/test_link_emission.py::test_a_record_mints_the_shared_hostname_key_through_the_contract), adguard-home-agent @ a25584b, technitium-dns-mcp @ 8885b7a; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHostname (the derived-property row is planned in the gap-ledger, M-6)"
   },
   {
    "node": "portainer-agent",
    "class": "EndpointGroup",
    "via": "the platform endpoints hosting the services are the EndpointGroups",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "medulla-federation",
@@ -3169,39 +3178,44 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "lineage agent walks the catalog and federation mappings",
   "repair agent stages the fixes (human approval gate)"
  ],
- "missing": [
-  "service-slo-link",
-  "code-data-link",
-  "workload-inventory-link",
-  "network-edge-link"
- ],
+ "missing": [],
  "domains": [
   "data-platforms",
   "engineering"
  ],
  "competency_question": {
   "id": "CQ-UC-Q10",
-  "question": "Which nodes does the degraded-platform walk mark MISSING, and what do they gate?",
+  "question": "Which nodes of the degraded-platform walk are linked on main, and what do they gate?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "node"
   },
   "expected": [
    "grafana-mcp",
+   "uptime-kuma-agent",
    "sql-mcp",
+   "kafka-mcp",
+   "trino-mcp",
    "spark-mcp",
+   "lakekeeper-mcp",
    "objectstore-mcp",
+   "documentdb-mcp",
    "data-science-mcp",
    "ansible-tower-mcp",
    "tunnel-manager",
-   "portainer-agent"
+   "portainer-agent",
+   "medulla-federation",
+   "medulla-virtual-graph",
+   "medulla-tsdb",
+   "medulla-shacl",
+   "medulla-decision-rank"
   ]
  }
 }
@@ -3231,7 +3245,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
 | 12 | `medulla-owl-reasoner` | ClassAssertion | the vessel, fix and infrastructure classes classify onto the geospatial vocabulary | EXISTS · engine grounding |
 | 13 | `medulla-shacl` | NodeShape | every affected vessel keeps an identity, a position history and a notification target | EXISTS · engine grounding |
 | 14 | `medulla-decision-rank` | RankedOption | the rerouting and the message options are ranked under weather and queue uncertainty | EXISTS · engine grounding |
-| 15 | `mattermost-mcp` | Channel | the operator messages go to the coordination channels | MISSING · gap:incident-timeline-link |
+| 15 | `mattermost-mcp` | Channel | the operator messages go to the coordination channels | EXISTS · J111 · waits on the engine property declaration |
 
 ### Checks
 
@@ -3251,14 +3265,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 3. comms agent drafts the operator messages (human approval gate)
 
 ### Missing joins this question exposes
-
-- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which nodes does the cable-and-congestion walk mark MISSING, and what do they gate?
+> Which nodes of the cable-and-congestion walk are linked on main, and what do they gate?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 1 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `node`. Expected: 14 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -3384,9 +3397,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "mattermost-mcp",
    "class": "Channel",
    "via": "the operator messages go to the coordination channels",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   }
  ],
  "hop_count": 15,
@@ -3419,9 +3432,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "corridor agent computes the shore and landside effects",
   "comms agent drafts the operator messages (human approval gate)"
  ],
- "missing": [
-  "incident-timeline-link"
- ],
+ "missing": [],
  "domains": [
   "land-and-cities",
   "engineering",
@@ -3429,19 +3440,32 @@ Run against the fixture graph built from this question's own hop chain: walk the
  ],
  "competency_question": {
   "id": "CQ-UC-Q11",
-  "question": "Which nodes does the cable-and-congestion walk mark MISSING, and what do they gate?",
+  "question": "Which nodes of the cable-and-congestion walk are linked on main, and what do they gate?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "node"
   },
   "expected": [
+   "medulla-geo",
+   "static-infra-content",
+   "flight-sources-mcp",
+   "transit-mobility-mcp",
+   "weather-observations-mcp",
+   "public-cameras-mcp",
+   "geo-news-mcp",
+   "medulla-tsdb",
+   "medulla-federation",
+   "medulla-virtual-graph",
+   "medulla-owl-reasoner",
+   "medulla-shacl",
+   "medulla-decision-rank",
    "mattermost-mcp"
   ]
  }
@@ -3678,14 +3702,14 @@ Run against the fixture graph built from this question's own hop chain: walk con
 
 | # | Node | Class | What this hop contributes | Join |
 |---|---|---|---|---|
-| 1 | `jellyfin-mcp` | MediaLibrary | the served library is the MediaLibrary with its collections | MISSING · gap:media-library-link |
+| 1 | `jellyfin-mcp` | MediaLibrary | the served library is the MediaLibrary with its collections | EXISTS · J118 · waits on the engine property declaration |
 | 2 | `arr-mcp` | AssetInstance | the acquisition automation holds the library assets and their collection settings | EXISTS · J011 |
 | 3 | `qbittorrent-agent` | AssetInstance | the downloads in flight are the same asset kind on the transfer side | EXISTS · J011 |
-| 4 | `media-downloader` | MediaItem | the incoming media is the downloader's item queue | MISSING · gap:media-library-link |
-| 5 | `audiobookshelf-mcp` | Library | the audiobooks are their own library with its items | MISSING · gap:media-library-link |
-| 6 | `hdhomerun-mcp` | MediaItem | the live television captures are media items of the tuners | MISSING · gap:media-library-link |
-| 7 | `owncast-agent` | MediaItem | the stream archive is media items of the streaming events | MISSING · gap:media-library-link |
-| 8 | `rom-manager` | MediaItem | the retro collection is organized by its own metadata rules | MISSING · gap:media-library-link |
+| 4 | `media-downloader` | MediaItem | the incoming media is the downloader's item queue | EXISTS · J118 · waits on the engine property declaration |
+| 5 | `audiobookshelf-mcp` | Library | the audiobooks are their own library with its items | EXISTS · J118 · waits on the engine property declaration |
+| 6 | `hdhomerun-mcp` | MediaItem | the live television captures are media items of the tuners | EXISTS · J118 · waits on the engine property declaration |
+| 7 | `owncast-agent` | MediaItem | the stream archive is media items of the streaming events | EXISTS · J118 · waits on the engine property declaration |
+| 8 | `rom-manager` | MediaItem | the retro collection is organized by its own metadata rules | EXISTS · J118 · waits on the engine property declaration |
 | 9 | `audio-transcriber` | Transcript | the spoken content is transcribed to text | EXISTS · J076 |
 | 10 | `medulla-audio-asr` | Transcript | the transcripts are aligned engine-side to the audio they came from | EXISTS · J076 |
 | 11 | `medulla-video` | Video | the video items are governed video with frame timing and keyframe identity | EXISTS · engine grounding |
@@ -3697,8 +3721,8 @@ Run against the fixture graph built from this question's own hop chain: walk con
 | 17 | `medulla-owl-reasoner` | ClassAssertion | the media item classes classify onto the media vocabulary | EXISTS · engine grounding |
 | 18 | `medulla-tsdb` | TimeBucket | the watch and play history is a time bucket as-of the reorganization | EXISTS · engine grounding |
 | 19 | `medulla-federation` | FederationPlan | one plan federates the libraries, the transfers and the photo library | EXISTS · engine grounding |
-| 20 | `immich-api` | ImmichAsset | the family photos that belong to the same events are assets of the photo library | MISSING · gap:media-library-link |
-| 21 | `nextcloud-agent` | File | the shared files behind the library live in the file hub | MISSING · gap:media-library-link |
+| 20 | `immich-api` | ImmichAsset | the family photos that belong to the same events are assets of the photo library | EXISTS · J118 · waits on the engine property declaration |
+| 21 | `nextcloud-agent` | File | the shared files behind the library live in the file hub | EXISTS · J118 · waits on the engine property declaration |
 
 ### Checks
 
@@ -3717,14 +3741,13 @@ Run against the fixture graph built from this question's own hop chain: walk con
 3. curator agent proposes the merges (human approval gate)
 
 ### Missing joins this question exposes
-
-- `media-library-link` → proposed SCION-MEDIA-LIBRARY-R001 (SCION-scion-sdk): media-item link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which classes on the media-library chain lack a join on main?
+> Which classes on the media-library chain have a join on main?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `class`. Expected: 8 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `class`. Expected: 21 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -3738,9 +3761,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "jellyfin-mcp",
    "class": "MediaLibrary",
    "via": "the served library is the MediaLibrary with its collections",
-   "join_state": "MISSING",
-   "join_ref": "gap:media-library-link",
-   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+   "join_state": "EXISTS",
+   "join_ref": "J118",
+   "join_evidence": "media-library-link contract SCION-SOURCE-INGEST-R926.15 on scion-sdk main @ 95d0ec4; emitters on main: hdhomerun-mcp @ 0ffb937 (Recording; CONN-HDHOMERUN-MCP-CONNECTOR-CONTENT-R008; tests/test_media_link_emission.py::test_a_recorded_movie_carries_the_key_the_contract_mints), media-downloader @ 0429798 (MediaArtifact; CONN-MEDIA-DOWNLOADER-R003; tests/test_media_link_emission.py::test_a_download_carries_the_key_the_contract_mints), audiobookshelf-mcp @ efb257c, owncast-agent @ 4b66b15, rom-manager @ 327541e, jellyfin-mcp @ 800dcef; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameMediaItem (the derived-property row is planned in the gap-ledger, M-11)"
   },
   {
    "node": "arr-mcp",
@@ -3762,41 +3785,41 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "media-downloader",
    "class": "MediaItem",
    "via": "the incoming media is the downloader's item queue",
-   "join_state": "MISSING",
-   "join_ref": "gap:media-library-link",
-   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+   "join_state": "EXISTS",
+   "join_ref": "J118",
+   "join_evidence": "media-library-link contract SCION-SOURCE-INGEST-R926.15 on scion-sdk main @ 95d0ec4; emitters on main: hdhomerun-mcp @ 0ffb937 (Recording; CONN-HDHOMERUN-MCP-CONNECTOR-CONTENT-R008; tests/test_media_link_emission.py::test_a_recorded_movie_carries_the_key_the_contract_mints), media-downloader @ 0429798 (MediaArtifact; CONN-MEDIA-DOWNLOADER-R003; tests/test_media_link_emission.py::test_a_download_carries_the_key_the_contract_mints), audiobookshelf-mcp @ efb257c, owncast-agent @ 4b66b15, rom-manager @ 327541e, jellyfin-mcp @ 800dcef; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameMediaItem (the derived-property row is planned in the gap-ledger, M-11)"
   },
   {
    "node": "audiobookshelf-mcp",
    "class": "Library",
    "via": "the audiobooks are their own library with its items",
-   "join_state": "MISSING",
-   "join_ref": "gap:media-library-link",
-   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+   "join_state": "EXISTS",
+   "join_ref": "J118",
+   "join_evidence": "media-library-link contract SCION-SOURCE-INGEST-R926.15 on scion-sdk main @ 95d0ec4; emitters on main: hdhomerun-mcp @ 0ffb937 (Recording; CONN-HDHOMERUN-MCP-CONNECTOR-CONTENT-R008; tests/test_media_link_emission.py::test_a_recorded_movie_carries_the_key_the_contract_mints), media-downloader @ 0429798 (MediaArtifact; CONN-MEDIA-DOWNLOADER-R003; tests/test_media_link_emission.py::test_a_download_carries_the_key_the_contract_mints), audiobookshelf-mcp @ efb257c, owncast-agent @ 4b66b15, rom-manager @ 327541e, jellyfin-mcp @ 800dcef; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameMediaItem (the derived-property row is planned in the gap-ledger, M-11)"
   },
   {
    "node": "hdhomerun-mcp",
    "class": "MediaItem",
    "via": "the live television captures are media items of the tuners",
-   "join_state": "MISSING",
-   "join_ref": "gap:media-library-link",
-   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+   "join_state": "EXISTS",
+   "join_ref": "J118",
+   "join_evidence": "media-library-link contract SCION-SOURCE-INGEST-R926.15 on scion-sdk main @ 95d0ec4; emitters on main: hdhomerun-mcp @ 0ffb937 (Recording; CONN-HDHOMERUN-MCP-CONNECTOR-CONTENT-R008; tests/test_media_link_emission.py::test_a_recorded_movie_carries_the_key_the_contract_mints), media-downloader @ 0429798 (MediaArtifact; CONN-MEDIA-DOWNLOADER-R003; tests/test_media_link_emission.py::test_a_download_carries_the_key_the_contract_mints), audiobookshelf-mcp @ efb257c, owncast-agent @ 4b66b15, rom-manager @ 327541e, jellyfin-mcp @ 800dcef; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameMediaItem (the derived-property row is planned in the gap-ledger, M-11)"
   },
   {
    "node": "owncast-agent",
    "class": "MediaItem",
    "via": "the stream archive is media items of the streaming events",
-   "join_state": "MISSING",
-   "join_ref": "gap:media-library-link",
-   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+   "join_state": "EXISTS",
+   "join_ref": "J118",
+   "join_evidence": "media-library-link contract SCION-SOURCE-INGEST-R926.15 on scion-sdk main @ 95d0ec4; emitters on main: hdhomerun-mcp @ 0ffb937 (Recording; CONN-HDHOMERUN-MCP-CONNECTOR-CONTENT-R008; tests/test_media_link_emission.py::test_a_recorded_movie_carries_the_key_the_contract_mints), media-downloader @ 0429798 (MediaArtifact; CONN-MEDIA-DOWNLOADER-R003; tests/test_media_link_emission.py::test_a_download_carries_the_key_the_contract_mints), audiobookshelf-mcp @ efb257c, owncast-agent @ 4b66b15, rom-manager @ 327541e, jellyfin-mcp @ 800dcef; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameMediaItem (the derived-property row is planned in the gap-ledger, M-11)"
   },
   {
    "node": "rom-manager",
    "class": "MediaItem",
    "via": "the retro collection is organized by its own metadata rules",
-   "join_state": "MISSING",
-   "join_ref": "gap:media-library-link",
-   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+   "join_state": "EXISTS",
+   "join_ref": "J118",
+   "join_evidence": "media-library-link contract SCION-SOURCE-INGEST-R926.15 on scion-sdk main @ 95d0ec4; emitters on main: hdhomerun-mcp @ 0ffb937 (Recording; CONN-HDHOMERUN-MCP-CONNECTOR-CONTENT-R008; tests/test_media_link_emission.py::test_a_recorded_movie_carries_the_key_the_contract_mints), media-downloader @ 0429798 (MediaArtifact; CONN-MEDIA-DOWNLOADER-R003; tests/test_media_link_emission.py::test_a_download_carries_the_key_the_contract_mints), audiobookshelf-mcp @ efb257c, owncast-agent @ 4b66b15, rom-manager @ 327541e, jellyfin-mcp @ 800dcef; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameMediaItem (the derived-property row is planned in the gap-ledger, M-11)"
   },
   {
    "node": "audio-transcriber",
@@ -3890,17 +3913,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "immich-api",
    "class": "ImmichAsset",
    "via": "the family photos that belong to the same events are assets of the photo library",
-   "join_state": "MISSING",
-   "join_ref": "gap:media-library-link",
-   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+   "join_state": "EXISTS",
+   "join_ref": "J118",
+   "join_evidence": "media-library-link contract SCION-SOURCE-INGEST-R926.15 on scion-sdk main @ 95d0ec4; emitters on main: hdhomerun-mcp @ 0ffb937 (Recording; CONN-HDHOMERUN-MCP-CONNECTOR-CONTENT-R008; tests/test_media_link_emission.py::test_a_recorded_movie_carries_the_key_the_contract_mints), media-downloader @ 0429798 (MediaArtifact; CONN-MEDIA-DOWNLOADER-R003; tests/test_media_link_emission.py::test_a_download_carries_the_key_the_contract_mints), audiobookshelf-mcp @ efb257c, owncast-agent @ 4b66b15, rom-manager @ 327541e, jellyfin-mcp @ 800dcef; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameMediaItem (the derived-property row is planned in the gap-ledger, M-11)"
   },
   {
    "node": "nextcloud-agent",
    "class": "File",
    "via": "the shared files behind the library live in the file hub",
-   "join_state": "MISSING",
-   "join_ref": "gap:media-library-link",
-   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+   "join_state": "EXISTS",
+   "join_ref": "J118",
+   "join_evidence": "media-library-link contract SCION-SOURCE-INGEST-R926.15 on scion-sdk main @ 95d0ec4; emitters on main: hdhomerun-mcp @ 0ffb937 (Recording; CONN-HDHOMERUN-MCP-CONNECTOR-CONTENT-R008; tests/test_media_link_emission.py::test_a_recorded_movie_carries_the_key_the_contract_mints), media-downloader @ 0429798 (MediaArtifact; CONN-MEDIA-DOWNLOADER-R003; tests/test_media_link_emission.py::test_a_download_carries_the_key_the_contract_mints), audiobookshelf-mcp @ efb257c, owncast-agent @ 4b66b15, rom-manager @ 327541e, jellyfin-mcp @ 800dcef; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameMediaItem (the derived-property row is planned in the gap-ledger, M-11)"
   }
  ],
  "hop_count": 21,
@@ -3929,34 +3952,45 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "index agent decodes, transcribes and hashes the items",
   "curator agent proposes the merges (human approval gate)"
  ],
- "missing": [
-  "media-library-link"
- ],
+ "missing": [],
  "domains": [
   "media",
   "home-and-family"
  ],
  "competency_question": {
   "id": "CQ-UC-Q13",
-  "question": "Which classes on the media-library chain lack a join on main?",
+  "question": "Which classes on the media-library chain have a join on main?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "class"
   },
   "expected": [
    "MediaLibrary",
+   "AssetInstance",
+   "AssetInstance",
    "MediaItem",
    "Library",
    "MediaItem",
    "MediaItem",
    "MediaItem",
+   "Transcript",
+   "Transcript",
+   "Video",
+   "Image",
+   "Document",
+   "SynthesizedAudio",
+   "NodeShape",
+   "AssociationRule",
+   "ClassAssertion",
+   "TimeBucket",
+   "FederationPlan",
    "ImmichAsset",
    "File"
   ]
@@ -3974,16 +4008,16 @@ Run against the fixture graph built from this question's own hop chain: walk the
 
 | # | Node | Class | What this hop contributes | Join |
 |---|---|---|---|---|
-| 1 | `frigate-mcp` | FrigateEvent | the motion detections are FrigateEvents with their clips | MISSING · gap:workload-inventory-link |
-| 2 | `home-assistant-agent` | Observation | the device state and sensor readings are the home's own observations | MISSING · gap:workload-inventory-link |
-| 3 | `adguard-home-agent` | AdGuardRewrite | the blocking and rewrite rules are the AdGuardRewrite entries | MISSING · gap:network-edge-link |
+| 1 | `frigate-mcp` | FrigateEvent | the motion detections are FrigateEvents with their clips | EXISTS · J108 · waits on the engine property declaration |
+| 2 | `home-assistant-agent` | Observation | the device state and sensor readings are the home's own observations | EXISTS · J108 · waits on the engine property declaration |
+| 3 | `adguard-home-agent` | AdGuardRewrite | the blocking and rewrite rules are the AdGuardRewrite entries | EXISTS · J109 · waits on the engine property declaration |
 | 4 | `technitium-dns-mcp` | DnsZone | the internal zones and their records resolve the same names | EXISTS · J044 |
-| 5 | `caddy-mcp` | ReverseProxy | the local services are behind the reverse proxy routes | MISSING · gap:network-edge-link |
-| 6 | `cloudflare-mcp` | CloudflareOperation | the edge and the public DNS are the cloudflare operations | MISSING · gap:network-edge-link |
-| 7 | `fan-manager` | HardwareNode | the thermals and the fans of the boxes are the hardware state | MISSING · gap:workload-inventory-link |
-| 8 | `systems-manager` | SystemService | the packages and services that wake at night are the system state | MISSING · gap:workload-inventory-link |
-| 9 | `tunnel-manager` | Tunnel | the remote-access tunnels are the way in from outside | MISSING · gap:network-edge-link |
-| 10 | `grafana-mcp` | Panel | the panels show the traffic and the wakes over time | MISSING · gap:service-slo-link |
+| 5 | `caddy-mcp` | ReverseProxy | the local services are behind the reverse proxy routes | EXISTS · J109 · waits on the engine property declaration |
+| 6 | `cloudflare-mcp` | CloudflareOperation | the edge and the public DNS are the cloudflare operations | EXISTS · J109 · waits on the engine property declaration |
+| 7 | `fan-manager` | HardwareNode | the thermals and the fans of the boxes are the hardware state | EXISTS · J108 · waits on the engine property declaration |
+| 8 | `systems-manager` | SystemService | the packages and services that wake at night are the system state | EXISTS · J108 · waits on the engine property declaration |
+| 9 | `tunnel-manager` | Tunnel | the remote-access tunnels are the way in from outside | EXISTS · J109 · waits on the engine property declaration |
+| 10 | `grafana-mcp` | Panel | the panels show the traffic and the wakes over time | EXISTS · J115 · waits on the engine property declaration |
 | 11 | `uptime-kuma-agent` | UptimeMonitor |  the monitors show which services flapped | EXISTS · J052 |
 | 12 | `medulla-image` | Image | the detection frames are images the operator can review | EXISTS · engine grounding |
 | 13 | `medulla-tsdb` | TimeBucket | the traffic and wake history are time buckets as-of the incident | EXISTS · engine grounding |
@@ -4008,16 +4042,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 3. fix agent stages the changes with rollback (human approval gate)
 
 ### Missing joins this question exposes
-
-- `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
-- `network-edge-link` → proposed SCION-NETWORK-EDGE-R001 (SCION-scion-sdk): network edge link
-- `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which nodes does the home-network walk mark MISSING, and what do they gate?
+> Which nodes of the home-network walk are linked on main, and what do they gate?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 9 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `node`. Expected: 16 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -4031,25 +4062,25 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "frigate-mcp",
    "class": "FrigateEvent",
    "via": "the motion detections are FrigateEvents with their clips",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "home-assistant-agent",
    "class": "Observation",
    "via": "the device state and sensor readings are the home's own observations",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "adguard-home-agent",
    "class": "AdGuardRewrite",
    "via": "the blocking and rewrite rules are the AdGuardRewrite entries",
-   "join_state": "MISSING",
-   "join_ref": "gap:network-edge-link",
-   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J109",
+   "join_evidence": "network-edge-link contract SCION-SOURCE-INGEST-R926.10 on scion-sdk main @ 95d0ec4; emitters on main: caddy-mcp @ a58cdd7 (Upstream; CONN-CADDY-MCP-R003; tests/test_link_emission.py::test_an_upstream_source_record_mints_the_key_of_its_dial_host), cloudflare-mcp @ 5c7a149 (CloudflareOperation; CONN-CLOUDFLARE-MCP-R026; tests/test_link_emission.py::test_a_record_mints_the_shared_hostname_key_through_the_contract), adguard-home-agent @ a25584b, technitium-dns-mcp @ 8885b7a; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHostname (the derived-property row is planned in the gap-ledger, M-6)"
   },
   {
    "node": "technitium-dns-mcp",
@@ -4063,49 +4094,49 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "caddy-mcp",
    "class": "ReverseProxy",
    "via": "the local services are behind the reverse proxy routes",
-   "join_state": "MISSING",
-   "join_ref": "gap:network-edge-link",
-   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J109",
+   "join_evidence": "network-edge-link contract SCION-SOURCE-INGEST-R926.10 on scion-sdk main @ 95d0ec4; emitters on main: caddy-mcp @ a58cdd7 (Upstream; CONN-CADDY-MCP-R003; tests/test_link_emission.py::test_an_upstream_source_record_mints_the_key_of_its_dial_host), cloudflare-mcp @ 5c7a149 (CloudflareOperation; CONN-CLOUDFLARE-MCP-R026; tests/test_link_emission.py::test_a_record_mints_the_shared_hostname_key_through_the_contract), adguard-home-agent @ a25584b, technitium-dns-mcp @ 8885b7a; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHostname (the derived-property row is planned in the gap-ledger, M-6)"
   },
   {
    "node": "cloudflare-mcp",
    "class": "CloudflareOperation",
    "via": "the edge and the public DNS are the cloudflare operations",
-   "join_state": "MISSING",
-   "join_ref": "gap:network-edge-link",
-   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J109",
+   "join_evidence": "network-edge-link contract SCION-SOURCE-INGEST-R926.10 on scion-sdk main @ 95d0ec4; emitters on main: caddy-mcp @ a58cdd7 (Upstream; CONN-CADDY-MCP-R003; tests/test_link_emission.py::test_an_upstream_source_record_mints_the_key_of_its_dial_host), cloudflare-mcp @ 5c7a149 (CloudflareOperation; CONN-CLOUDFLARE-MCP-R026; tests/test_link_emission.py::test_a_record_mints_the_shared_hostname_key_through_the_contract), adguard-home-agent @ a25584b, technitium-dns-mcp @ 8885b7a; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHostname (the derived-property row is planned in the gap-ledger, M-6)"
   },
   {
    "node": "fan-manager",
    "class": "HardwareNode",
    "via": "the thermals and the fans of the boxes are the hardware state",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "systems-manager",
    "class": "SystemService",
    "via": "the packages and services that wake at night are the system state",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "tunnel-manager",
    "class": "Tunnel",
    "via": "the remote-access tunnels are the way in from outside",
-   "join_state": "MISSING",
-   "join_ref": "gap:network-edge-link",
-   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J109",
+   "join_evidence": "network-edge-link contract SCION-SOURCE-INGEST-R926.10 on scion-sdk main @ 95d0ec4; emitters on main: caddy-mcp @ a58cdd7 (Upstream; CONN-CADDY-MCP-R003; tests/test_link_emission.py::test_an_upstream_source_record_mints_the_key_of_its_dial_host), cloudflare-mcp @ 5c7a149 (CloudflareOperation; CONN-CLOUDFLARE-MCP-R026; tests/test_link_emission.py::test_a_record_mints_the_shared_hostname_key_through_the_contract), adguard-home-agent @ a25584b, technitium-dns-mcp @ 8885b7a; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHostname (the derived-property row is planned in the gap-ledger, M-6)"
   },
   {
    "node": "grafana-mcp",
    "class": "Panel",
    "via": "the panels show the traffic and the wakes over time",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "uptime-kuma-agent",
@@ -4182,11 +4213,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "host agent reads the device and thermal state",
   "fix agent stages the changes with rollback (human approval gate)"
  ],
- "missing": [
-  "workload-inventory-link",
-  "network-edge-link",
-  "service-slo-link"
- ],
+ "missing": [],
  "domains": [
   "home-and-family",
   "security",
@@ -4194,14 +4221,14 @@ Run against the fixture graph built from this question's own hop chain: walk the
  ],
  "competency_question": {
   "id": "CQ-UC-Q14",
-  "question": "Which nodes does the home-network walk mark MISSING, and what do they gate?",
+  "question": "Which nodes of the home-network walk are linked on main, and what do they gate?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "node"
@@ -4210,12 +4237,19 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "frigate-mcp",
    "home-assistant-agent",
    "adguard-home-agent",
+   "technitium-dns-mcp",
    "caddy-mcp",
    "cloudflare-mcp",
    "fan-manager",
    "systems-manager",
    "tunnel-manager",
-   "grafana-mcp"
+   "grafana-mcp",
+   "uptime-kuma-agent",
+   "medulla-image",
+   "medulla-tsdb",
+   "medulla-owl-reasoner",
+   "medulla-decision-policy",
+   "medulla-shacl"
   ]
  }
 }
@@ -4231,15 +4265,15 @@ Run against the fixture graph built from this question's own hop chain: walk the
 
 | # | Node | Class | What this hop contributes | Join |
 |---|---|---|---|---|
-| 1 | `global-law-connector` | ReferenceTerm | the statutes and guidance are the legal reference set | MISSING · gap:control-evidence-link |
+| 1 | `global-law-connector` | ReferenceTerm | the statutes and guidance are the legal reference set | EXISTS · J110 · waits on the engine property declaration |
 | 2 | `legal-peripherals-mcp` | AgencyGuidance | the agency filings and guidance letters are AgencyGuidance documents | EXISTS · J021 |
 | 3 | `paperless-ngx-mcp` | PaperlessDocumentReference | the executed contracts are archived references in the document hub | EXISTS · J021 |
 | 4 | `stirlingpdf-agent` | PdfOperation | the scanned contracts are normalized through the PDF pipeline | EXISTS · J005 |
 | 5 | `medulla-document` | Document | the obligations are cited from governed document spans | EXISTS · J071 |
-| 6 | `onetrust-api` | ComplianceIssue | the privacy side of the same filings is the ComplianceIssue set with its assessments | MISSING · gap:control-evidence-link |
-| 7 | `ciso-assistant-api` | Control | the security controls that answer the obligations are the Control records | MISSING · gap:control-evidence-link |
-| 8 | `nextcloud-agent` | File | the negotiation drafts and versions are the file hub's files | MISSING · gap:customer-commitment-link |
-| 9 | `microsoft-agent` | Calendar | the filing deadlines are on the counsel calendar | MISSING · gap:process-instance-link |
+| 6 | `onetrust-api` | ComplianceIssue | the privacy side of the same filings is the ComplianceIssue set with its assessments | EXISTS · J110 · waits on the engine property declaration |
+| 7 | `ciso-assistant-api` | Control | the security controls that answer the obligations are the Control records | EXISTS · J110 · waits on the engine property declaration |
+| 8 | `nextcloud-agent` | File | the negotiation drafts and versions are the file hub's files | EXISTS · J112 |
+| 9 | `microsoft-agent` | Calendar | the filing deadlines are on the counsel calendar | EXISTS · J116 · waits on the engine property declaration |
 | 10 | `medulla-shacl` | NodeShape | every obligation keeps a statute cite, an owner and a deadline or the shape rejects it | EXISTS · engine grounding |
 | 11 | `medulla-shex` | ShapeExpression | the contract data shapes are validated with ShEx conformance at the boundary | EXISTS · engine grounding |
 | 12 | `medulla-owl-reasoner` | ClassAssertion | the statute, guidance and obligation classes classify onto one vocabulary | EXISTS · engine grounding |
@@ -4264,16 +4298,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 3. filing agent stages the response packets (human approval gate)
 
 ### Missing joins this question exposes
-
-- `control-evidence-link` → proposed SCION-CONTROL-EVIDENCE-R001 (SCION-scion-sdk): control-to-evidence link
-- `customer-commitment-link` → proposed SCION-CUSTOMER-COMMITMENT-R001 (SCION-scion-sdk): commitment-to-service link
-- `process-instance-link` → proposed SCION-PROCESS-INSTANCE-R001 (SCION-scion-sdk): process-to-instance link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which joins are missing for the contract wall to reach its controls, evidence and deadlines?
+> Which joins carry the contract wall to its controls, evidence and deadlines on main?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `join_ref`. Expected: 5 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `join_ref`. Expected: 14 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -4287,9 +4318,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "global-law-connector",
    "class": "ReferenceTerm",
    "via": "the statutes and guidance are the legal reference set",
-   "join_state": "MISSING",
-   "join_ref": "gap:control-evidence-link",
-   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
+   "join_state": "EXISTS",
+   "join_ref": "J110",
+   "join_evidence": "control-evidence-link contract SCION-SOURCE-INGEST-R926.12 on scion-sdk main @ 95d0ec4; emitters on main: ciso-assistant-api @ e19cb57 (compliance_assessment; CONN-CISO-ASSISTANT-API-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_an_assessment_carries_its_framework_slug_and_reference), servicenow-api @ 611fc77 (Incident; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_an_incident_references_the_control_it_evidences); waits on the engine property declaration: medulla core @ c08fdc7 declares no evidencesControl (the derived-property row is planned in the gap-ledger, M-8)"
   },
   {
    "node": "legal-peripherals-mcp",
@@ -4327,33 +4358,33 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "onetrust-api",
    "class": "ComplianceIssue",
    "via": "the privacy side of the same filings is the ComplianceIssue set with its assessments",
-   "join_state": "MISSING",
-   "join_ref": "gap:control-evidence-link",
-   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
+   "join_state": "EXISTS",
+   "join_ref": "J110",
+   "join_evidence": "control-evidence-link contract SCION-SOURCE-INGEST-R926.12 on scion-sdk main @ 95d0ec4; emitters on main: ciso-assistant-api @ e19cb57 (compliance_assessment; CONN-CISO-ASSISTANT-API-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_an_assessment_carries_its_framework_slug_and_reference), servicenow-api @ 611fc77 (Incident; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_an_incident_references_the_control_it_evidences); waits on the engine property declaration: medulla core @ c08fdc7 declares no evidencesControl (the derived-property row is planned in the gap-ledger, M-8)"
   },
   {
    "node": "ciso-assistant-api",
    "class": "Control",
    "via": "the security controls that answer the obligations are the Control records",
-   "join_state": "MISSING",
-   "join_ref": "gap:control-evidence-link",
-   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
+   "join_state": "EXISTS",
+   "join_ref": "J110",
+   "join_evidence": "control-evidence-link contract SCION-SOURCE-INGEST-R926.12 on scion-sdk main @ 95d0ec4; emitters on main: ciso-assistant-api @ e19cb57 (compliance_assessment; CONN-CISO-ASSISTANT-API-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_an_assessment_carries_its_framework_slug_and_reference), servicenow-api @ 611fc77 (Incident; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_an_incident_references_the_control_it_evidences); waits on the engine property declaration: medulla core @ c08fdc7 declares no evidencesControl (the derived-property row is planned in the gap-ledger, M-8)"
   },
   {
    "node": "nextcloud-agent",
    "class": "File",
    "via": "the negotiation drafts and versions are the file hub's files",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "microsoft-agent",
    "class": "Calendar",
    "via": "the filing deadlines are on the counsel calendar",
-   "join_state": "MISSING",
-   "join_ref": "gap:process-instance-link",
-   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
+   "join_state": "EXISTS",
+   "join_ref": "J116",
+   "join_evidence": "process-instance-link contract SCION-SOURCE-INGEST-R926.11 on scion-sdk main @ 95d0ec4; emitters on main: camunda-mcp @ fea2785 (CamundaProcessDefinition; CONN-CAMUNDA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_definitions_of_one_key_share_the_process_key_node), archimate-mcp @ d3d38b2 (ArchimateElement; CONN-ARCHIMATE-MCP-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_an_application_element_mints_the_shared_application_key), leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no loadsProcess (the derived-property row is planned in the gap-ledger, M-7)"
   },
   {
    "node": "medulla-shacl",
@@ -4426,35 +4457,40 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "obligation agent cites the spans and builds the obligation map",
   "filing agent stages the response packets (human approval gate)"
  ],
- "missing": [
-  "control-evidence-link",
-  "customer-commitment-link",
-  "process-instance-link"
- ],
+ "missing": [],
  "domains": [
   "enterprise-architecture-privacy",
   "finance"
  ],
  "competency_question": {
   "id": "CQ-UC-Q15",
-  "question": "Which joins are missing for the contract wall to reach its controls, evidence and deadlines?",
+  "question": "Which joins carry the contract wall to its controls, evidence and deadlines on main?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "join_ref"
   },
   "expected": [
-   "gap:control-evidence-link",
-   "gap:control-evidence-link",
-   "gap:control-evidence-link",
-   "gap:customer-commitment-link",
-   "gap:process-instance-link"
+   "J110",
+   "J021",
+   "J021",
+   "J005",
+   "J071",
+   "J110",
+   "J110",
+   "J112",
+   "J116",
+   "crates/medulla-shacl",
+   "crates/medulla-shex: Method::ShexValidate (docs/capabilities.md)",
+   "the core mappings on main",
+   "crates/medulla-decision-rank",
+   "crates/medulla-decision-outcome-types"
   ]
  }
 }
@@ -4470,15 +4506,15 @@ Run against the fixture graph built from this question's own hop chain: walk the
 
 | # | Node | Class | What this hop contributes | Join |
 |---|---|---|---|---|
-| 1 | `gramps-mcp` | Person | the tree is the spine: Persons, Families, Events and Places with their Source citations | MISSING · gap:source-citation-link |
-| 2 | `immich-api` | ImmichAsset | the family photos are assets tagged with the people they show | MISSING · gap:identity-alias-links |
+| 1 | `gramps-mcp` | Person | the tree is the spine: Persons, Families, Events and Places with their Source citations | EXISTS · J119 · waits on the engine property declaration |
+| 2 | `immich-api` | ImmichAsset | the family photos are assets tagged with the people they show | EXISTS · J102 |
 | 3 | `world-reference-mcp` | Place | the places and terms are aligned to the reference vocabulary | EXISTS · engine grounding |
 | 4 | `scholarx` | Paper | the published genealogies and local histories are the paper set | EXISTS · J021 |
 | 5 | `searxng-mcp` | SearchResult | the open web leads are retrieved from the self-hosted engine | EXISTS · J052 |
-| 6 | `lucerna-mcp` | SearchResult | the second search surface covers what the first missed | MISSING · gap:source-citation-link |
-| 7 | `pulselink-mcp` | SearchResult | the open-web and social research source covers the living memory | MISSING · gap:source-citation-link |
-| 8 | `webarchiver` | WebPageScreenshot | the fragile pages are captured with screenshots and link lists | MISSING · gap:source-citation-link |
-| 9 | `archivebox-api` | WebSnapshot | the durable captures are the archive snapshots | MISSING · gap:source-citation-link |
+| 6 | `lucerna-mcp` | SearchResult | the second search surface covers what the first missed | EXISTS · J119 · waits on the engine property declaration |
+| 7 | `pulselink-mcp` | SearchResult | the open-web and social research source covers the living memory | EXISTS · J119 · waits on the engine property declaration |
+| 8 | `webarchiver` | WebPageScreenshot | the fragile pages are captured with screenshots and link lists | EXISTS · J119 · waits on the engine property declaration |
+| 9 | `archivebox-api` | WebSnapshot | the durable captures are the archive snapshots | EXISTS · J119 · waits on the engine property declaration |
 | 10 | `freshrss-agent` | RssFeed | the local history feeds are tracked for new material | EXISTS · J021 |
 | 11 | `medulla-document` | Document | the letters and the typed pages are decoded into governed document spans | EXISTS · J071 |
 | 12 | `medulla-image` | PerceptualHash | the same photograph in different albums is one hash family | EXISTS · engine grounding |
@@ -4503,15 +4539,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 3. editor agent drafts the chapters (human approval gate)
 
 ### Missing joins this question exposes
-
-- `source-citation-link` → proposed SCION-SOURCE-CITATION-R001 (SCION-scion-sdk): citation-to-capture link
-- `identity-alias-links` → proposed SCION-IDENTITY-LINKS-R001 (SCION-scion-sdk): identity alias emission
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which classes on the family-history chain lack a join on main?
+> Which classes on the family-history chain have a join on main?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `class`. Expected: 6 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `class`. Expected: 15 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -4525,17 +4559,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "gramps-mcp",
    "class": "Person",
    "via": "the tree is the spine: Persons, Families, Events and Places with their Source citations",
-   "join_state": "MISSING",
-   "join_ref": "gap:source-citation-link",
-   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+   "join_state": "EXISTS",
+   "join_ref": "J119",
+   "join_evidence": "source-citation-link contract SCION-SOURCE-INGEST-R926.17 on scion-sdk main @ 95d0ec4; emitters on main: archivebox-api @ a70474b (WebSnapshot; CONN-ARCHIVEBOX-API-CONNECTOR-CONTENT-R012; tests/test_link_emission.py::test_a_snapshot_carries_the_normalized_citation_key), lucerna-mcp @ 648c25f (SearchResult; CONN-LUCERNA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_a_record_carries_the_normalized_key), webarchiver @ bd181ae, gramps-mcp @ cfa2180, pulselink-mcp @ a7fa510; waits on the engine property declaration: medulla core @ c08fdc7 declares no citesCapture (the derived-property row is planned in the gap-ledger, M-13)"
   },
   {
    "node": "immich-api",
    "class": "ImmichAsset",
    "via": "the family photos are assets tagged with the people they show",
-   "join_state": "MISSING",
-   "join_ref": "gap:identity-alias-links",
-   "join_evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
+   "join_state": "EXISTS",
+   "join_ref": "J102",
+   "join_evidence": "identity-alias-links contract SCION-SOURCE-INGEST-R926.13 on scion-sdk main @ 95d0ec4; emitters on main: keycloak-agent @ 4b8a4e6 (User; CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_a_user_mints_the_shared_person_key_through_the_contract), gramps-mcp @ cfa2180 (Person; CONN-GRAMPS-MCP-CONNECTOR-CONTENT-R006; tests/test_identity_alias_link.py::test_the_email_entry_alone_mints_the_case_folded_key); aliasOf is declared in medulla core (core-foundation-v1 and identity-links-v1), so the join carries no engine wait"
   },
   {
    "node": "world-reference-mcp",
@@ -4565,33 +4599,33 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "lucerna-mcp",
    "class": "SearchResult",
    "via": "the second search surface covers what the first missed",
-   "join_state": "MISSING",
-   "join_ref": "gap:source-citation-link",
-   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+   "join_state": "EXISTS",
+   "join_ref": "J119",
+   "join_evidence": "source-citation-link contract SCION-SOURCE-INGEST-R926.17 on scion-sdk main @ 95d0ec4; emitters on main: archivebox-api @ a70474b (WebSnapshot; CONN-ARCHIVEBOX-API-CONNECTOR-CONTENT-R012; tests/test_link_emission.py::test_a_snapshot_carries_the_normalized_citation_key), lucerna-mcp @ 648c25f (SearchResult; CONN-LUCERNA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_a_record_carries_the_normalized_key), webarchiver @ bd181ae, gramps-mcp @ cfa2180, pulselink-mcp @ a7fa510; waits on the engine property declaration: medulla core @ c08fdc7 declares no citesCapture (the derived-property row is planned in the gap-ledger, M-13)"
   },
   {
    "node": "pulselink-mcp",
    "class": "SearchResult",
    "via": "the open-web and social research source covers the living memory",
-   "join_state": "MISSING",
-   "join_ref": "gap:source-citation-link",
-   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+   "join_state": "EXISTS",
+   "join_ref": "J119",
+   "join_evidence": "source-citation-link contract SCION-SOURCE-INGEST-R926.17 on scion-sdk main @ 95d0ec4; emitters on main: archivebox-api @ a70474b (WebSnapshot; CONN-ARCHIVEBOX-API-CONNECTOR-CONTENT-R012; tests/test_link_emission.py::test_a_snapshot_carries_the_normalized_citation_key), lucerna-mcp @ 648c25f (SearchResult; CONN-LUCERNA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_a_record_carries_the_normalized_key), webarchiver @ bd181ae, gramps-mcp @ cfa2180, pulselink-mcp @ a7fa510; waits on the engine property declaration: medulla core @ c08fdc7 declares no citesCapture (the derived-property row is planned in the gap-ledger, M-13)"
   },
   {
    "node": "webarchiver",
    "class": "WebPageScreenshot",
    "via": "the fragile pages are captured with screenshots and link lists",
-   "join_state": "MISSING",
-   "join_ref": "gap:source-citation-link",
-   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+   "join_state": "EXISTS",
+   "join_ref": "J119",
+   "join_evidence": "source-citation-link contract SCION-SOURCE-INGEST-R926.17 on scion-sdk main @ 95d0ec4; emitters on main: archivebox-api @ a70474b (WebSnapshot; CONN-ARCHIVEBOX-API-CONNECTOR-CONTENT-R012; tests/test_link_emission.py::test_a_snapshot_carries_the_normalized_citation_key), lucerna-mcp @ 648c25f (SearchResult; CONN-LUCERNA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_a_record_carries_the_normalized_key), webarchiver @ bd181ae, gramps-mcp @ cfa2180, pulselink-mcp @ a7fa510; waits on the engine property declaration: medulla core @ c08fdc7 declares no citesCapture (the derived-property row is planned in the gap-ledger, M-13)"
   },
   {
    "node": "archivebox-api",
    "class": "WebSnapshot",
    "via": "the durable captures are the archive snapshots",
-   "join_state": "MISSING",
-   "join_ref": "gap:source-citation-link",
-   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+   "join_state": "EXISTS",
+   "join_ref": "J119",
+   "join_evidence": "source-citation-link contract SCION-SOURCE-INGEST-R926.17 on scion-sdk main @ 95d0ec4; emitters on main: archivebox-api @ a70474b (WebSnapshot; CONN-ARCHIVEBOX-API-CONNECTOR-CONTENT-R012; tests/test_link_emission.py::test_a_snapshot_carries_the_normalized_citation_key), lucerna-mcp @ 648c25f (SearchResult; CONN-LUCERNA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_a_record_carries_the_normalized_key), webarchiver @ bd181ae, gramps-mcp @ cfa2180, pulselink-mcp @ a7fa510; waits on the engine property declaration: medulla core @ c08fdc7 declares no citesCapture (the derived-property row is planned in the gap-ledger, M-13)"
   },
   {
    "node": "freshrss-agent",
@@ -4668,10 +4702,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "claim agent ties each claim to its sources",
   "editor agent drafts the chapters (human approval gate)"
  ],
- "missing": [
-  "source-citation-link",
-  "identity-alias-links"
- ],
+ "missing": [],
  "domains": [
   "home-and-family",
   "science-research",
@@ -4680,14 +4711,14 @@ Run against the fixture graph built from this question's own hop chain: walk the
  ],
  "competency_question": {
   "id": "CQ-UC-Q16",
-  "question": "Which classes on the family-history chain lack a join on main?",
+  "question": "Which classes on the family-history chain have a join on main?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "class"
@@ -4695,10 +4726,19 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "expected": [
    "Person",
    "ImmichAsset",
+   "Place",
+   "Paper",
+   "SearchResult",
    "SearchResult",
    "SearchResult",
    "WebPageScreenshot",
-   "WebSnapshot"
+   "WebSnapshot",
+   "RssFeed",
+   "Document",
+   "PerceptualHash",
+   "Transcript",
+   "ClassAssertion",
+   "RankedOption"
   ]
  }
 }
@@ -4714,17 +4754,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
 
 | # | Node | Class | What this hop contributes | Join |
 |---|---|---|---|---|
-| 1 | `mealie-mcp` | MealPlan | the week's meals are a MealPlan of Recipes with Ingredients and a ShoppingList | MISSING · gap:meal-nutrition-link |
-| 2 | `wger-agent` | DailyNutrientSummary | the nutrient summaries and the training load set the diet limits | MISSING · gap:meal-nutrition-link |
+| 1 | `mealie-mcp` | MealPlan | the week's meals are a MealPlan of Recipes with Ingredients and a ShoppingList | EXISTS · J117 |
+| 2 | `wger-agent` | DailyNutrientSummary | the nutrient summaries and the training load set the diet limits | EXISTS · J117 |
 | 3 | `firefly-iii-mcp` | Budget | the grocery budget is the budget spine with its BudgetLimits | EXISTS · J070 |
 | 4 | `medulla-finance` | Budget | the budget kernel reads the same budget vocabulary as the ledger | EXISTS · J070 |
 | 5 | `medulla-tsdb` | TimeSeries | the grocery price history is a time series as-of the shopping dates | EXISTS · engine grounding |
-| 6 | `nextcloud-agent` | CalendarEvent | the family calendar holds the school runs and the activities | MISSING · gap:process-instance-link |
-| 7 | `microsoft-agent` | Calendar | the work calendars that collide with the school runs are the Microsoft calendars | MISSING · gap:process-instance-link |
-| 8 | `home-assistant-agent` | Event | the home events (the freezer alarm, the filter change) are the household's own events | MISSING · gap:workload-inventory-link |
+| 6 | `nextcloud-agent` | CalendarEvent | the family calendar holds the school runs and the activities | EXISTS · J116 · waits on the engine property declaration |
+| 7 | `microsoft-agent` | Calendar | the work calendars that collide with the school runs are the Microsoft calendars | EXISTS · J116 · waits on the engine property declaration |
+| 8 | `home-assistant-agent` | Event | the home events (the freezer alarm, the filter change) are the household's own events | EXISTS · J108 · waits on the engine property declaration |
 | 9 | `weather-observations-mcp` | Prediction | the weather sets the outdoor meals and the school-run risk | EXISTS · engine grounding |
 | 10 | `transit-mobility-mcp` | BikeshareStation | the school runs use the transit and bike options when cars fail | EXISTS · engine grounding |
-| 11 | `listmonk-api` | SubscriptionList | the family newsletter and the group orders run on the lists | MISSING · gap:incident-timeline-link |
+| 11 | `listmonk-api` | SubscriptionList | the family newsletter and the group orders run on the lists | EXISTS · J111 · waits on the engine property declaration |
 | 12 | `postiz-agent` | Message | the group-order announcements are the outreach messages | EXISTS · J034 |
 | 13 | `medulla-shacl` | NodeShape | every meal keeps its diet lines and every budget line its category or the shape flags it | EXISTS · engine grounding |
 | 14 | `medulla-decision-rank` | RankedOption | the meal and spend options are ranked under budget and diet constraints | EXISTS · engine grounding |
@@ -4746,17 +4786,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 3. schedule agent fits the runs into the calendars
 
 ### Missing joins this question exposes
-
-- `meal-nutrition-link` → proposed SCION-MEAL-NUTRITION-R001 (SCION-scion-sdk): recipe-to-nutrient link
-- `process-instance-link` → proposed SCION-PROCESS-INSTANCE-R001 (SCION-scion-sdk): process-to-instance link
-- `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
-- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which nodes does the household-week walk mark MISSING, and what do they gate?
+> Which nodes of the household-week walk are linked on main, and what do they gate?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 6 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `node`. Expected: 14 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -4770,17 +4806,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "mealie-mcp",
    "class": "MealPlan",
    "via": "the week's meals are a MealPlan of Recipes with Ingredients and a ShoppingList",
-   "join_state": "MISSING",
-   "join_ref": "gap:meal-nutrition-link",
-   "join_evidence": "The recipe connector declares no core mapping yet, so no contract key links a recipe meal plan to the nutrient requirements it satisfies; UC-Q7 and UC-Q17 need the meal-to-nutrient walk."
+   "join_state": "EXISTS",
+   "join_ref": "J117",
+   "join_evidence": "meal-nutrition-link contract SCION-SOURCE-INGEST-R926.20 on scion-sdk main @ 95d0ec4; emitters on main: mealie-mcp @ 5d10c7c (MealPlan; CONN-MEALIE-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_recipe_carries_one_normalized_key_per_stated_nutrient), wger-agent @ 5495fcf (NutritionTarget; CONN-WGER-AGENT-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_plan_with_goals_links_its_target_to_one_key_per_goal); requiresNutrient is declared in medulla core (nutrition-v1, with the chain bearerOf . requirementForNutrient), so the join carries no engine wait"
   },
   {
    "node": "wger-agent",
    "class": "DailyNutrientSummary",
    "via": "the nutrient summaries and the training load set the diet limits",
-   "join_state": "MISSING",
-   "join_ref": "gap:meal-nutrition-link",
-   "join_evidence": "The recipe connector declares no core mapping yet, so no contract key links a recipe meal plan to the nutrient requirements it satisfies; UC-Q7 and UC-Q17 need the meal-to-nutrient walk."
+   "join_state": "EXISTS",
+   "join_ref": "J117",
+   "join_evidence": "meal-nutrition-link contract SCION-SOURCE-INGEST-R926.20 on scion-sdk main @ 95d0ec4; emitters on main: mealie-mcp @ 5d10c7c (MealPlan; CONN-MEALIE-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_recipe_carries_one_normalized_key_per_stated_nutrient), wger-agent @ 5495fcf (NutritionTarget; CONN-WGER-AGENT-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_plan_with_goals_links_its_target_to_one_key_per_goal); requiresNutrient is declared in medulla core (nutrition-v1, with the chain bearerOf . requirementForNutrient), so the join carries no engine wait"
   },
   {
    "node": "firefly-iii-mcp",
@@ -4810,25 +4846,25 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "nextcloud-agent",
    "class": "CalendarEvent",
    "via": "the family calendar holds the school runs and the activities",
-   "join_state": "MISSING",
-   "join_ref": "gap:process-instance-link",
-   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
+   "join_state": "EXISTS",
+   "join_ref": "J116",
+   "join_evidence": "process-instance-link contract SCION-SOURCE-INGEST-R926.11 on scion-sdk main @ 95d0ec4; emitters on main: camunda-mcp @ fea2785 (CamundaProcessDefinition; CONN-CAMUNDA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_definitions_of_one_key_share_the_process_key_node), archimate-mcp @ d3d38b2 (ArchimateElement; CONN-ARCHIMATE-MCP-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_an_application_element_mints_the_shared_application_key), leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no loadsProcess (the derived-property row is planned in the gap-ledger, M-7)"
   },
   {
    "node": "microsoft-agent",
    "class": "Calendar",
    "via": "the work calendars that collide with the school runs are the Microsoft calendars",
-   "join_state": "MISSING",
-   "join_ref": "gap:process-instance-link",
-   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
+   "join_state": "EXISTS",
+   "join_ref": "J116",
+   "join_evidence": "process-instance-link contract SCION-SOURCE-INGEST-R926.11 on scion-sdk main @ 95d0ec4; emitters on main: camunda-mcp @ fea2785 (CamundaProcessDefinition; CONN-CAMUNDA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_definitions_of_one_key_share_the_process_key_node), archimate-mcp @ d3d38b2 (ArchimateElement; CONN-ARCHIMATE-MCP-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_an_application_element_mints_the_shared_application_key), leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no loadsProcess (the derived-property row is planned in the gap-ledger, M-7)"
   },
   {
    "node": "home-assistant-agent",
    "class": "Event",
    "via": "the home events (the freezer alarm, the filter change) are the household's own events",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "weather-observations-mcp",
@@ -4850,9 +4886,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "listmonk-api",
    "class": "SubscriptionList",
    "via": "the family newsletter and the group orders run on the lists",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "postiz-agent",
@@ -4905,26 +4941,21 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "budget agent prices the list against the budget",
   "schedule agent fits the runs into the calendars"
  ],
- "missing": [
-  "meal-nutrition-link",
-  "process-instance-link",
-  "workload-inventory-link",
-  "incident-timeline-link"
- ],
+ "missing": [],
  "domains": [
   "home-and-family",
   "finance"
  ],
  "competency_question": {
   "id": "CQ-UC-Q17",
-  "question": "Which nodes does the household-week walk mark MISSING, and what do they gate?",
+  "question": "Which nodes of the household-week walk are linked on main, and what do they gate?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "node"
@@ -4932,10 +4963,18 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "expected": [
    "mealie-mcp",
    "wger-agent",
+   "firefly-iii-mcp",
+   "medulla-finance",
+   "medulla-tsdb",
    "nextcloud-agent",
    "microsoft-agent",
    "home-assistant-agent",
-   "listmonk-api"
+   "weather-observations-mcp",
+   "transit-mobility-mcp",
+   "listmonk-api",
+   "postiz-agent",
+   "medulla-shacl",
+   "medulla-decision-rank"
   ]
  }
 }
@@ -4952,12 +4991,12 @@ Run against the fixture graph built from this question's own hop chain: walk the
 | # | Node | Class | What this hop contributes | Join |
 |---|---|---|---|---|
 | 1 | `emerald-exchange` | Position | the current positions and their attribution are the market side of the books | EXISTS · J004 |
-| 2 | `bellwether-mcp` | MacroPanel | the rate and macro vintages are the panel with its point-in-time series | MISSING · gap:customer-commitment-link |
+| 2 | `bellwether-mcp` | MacroPanel | the rate and macro vintages are the panel with its point-in-time series | EXISTS · J112 |
 | 3 | `firefly-iii-mcp` | Account | the internal accounts and the cash position are the ledger side | EXISTS · J004 |
 | 4 | `erpnext-agent` | DocumentLifecycle | the project budgets and the paydown schedules carry their document lifecycle | EXISTS · J021 |
-| 5 | `salesforce-agent` | Opportunity | the demand side: the pipeline opportunities behind the project cases | MISSING · gap:customer-commitment-link |
-| 6 | `twenty-mcp` | PipelineStage | the second CRM's stage view confirms the same pipeline | MISSING · gap:customer-commitment-link |
-| 7 | `clarity-api` | ClaritySession | the product usage sessions back the demand signals | MISSING · gap:service-slo-link |
+| 5 | `salesforce-agent` | Opportunity | the demand side: the pipeline opportunities behind the project cases | EXISTS · J112 |
+| 6 | `twenty-mcp` | PipelineStage | the second CRM's stage view confirms the same pipeline | EXISTS · J112 |
+| 7 | `clarity-api` | ClaritySession | the product usage sessions back the demand signals | EXISTS · J115 · waits on the engine property declaration |
 | 8 | `medulla-finance` | FinancialInstrument | the instruments price through the finance kernel on the core vocabulary | EXISTS · J073 |
 | 9 | `medulla-finance-market` | Bar | the prices and the regime shifts are the bars and quotes | EXISTS · J073 |
 | 10 | `medulla-finance-quant` | Portfolio | the quant kernels size and filter the allocation options | EXISTS · engine grounding |
@@ -4993,15 +5032,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 4. board agent packages the decision (human approval gate)
 
 ### Missing joins this question exposes
-
-- `customer-commitment-link` → proposed SCION-CUSTOMER-COMMITMENT-R001 (SCION-scion-sdk): commitment-to-service link
-- `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which joins are missing for the capital allocation to seal its decision?
+> Which joins carry the capital allocation to its sealed decision on main?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `join_ref`. Expected: 4 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `join_ref`. Expected: 22 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -5023,9 +5060,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "bellwether-mcp",
    "class": "MacroPanel",
    "via": "the rate and macro vintages are the panel with its point-in-time series",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "firefly-iii-mcp",
@@ -5047,25 +5084,25 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "salesforce-agent",
    "class": "Opportunity",
    "via": "the demand side: the pipeline opportunities behind the project cases",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "twenty-mcp",
    "class": "PipelineStage",
    "via": "the second CRM's stage view confirms the same pipeline",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "clarity-api",
    "class": "ClaritySession",
    "via": "the product usage sessions back the demand signals",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "medulla-finance",
@@ -5219,33 +5256,48 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "policy agent enforces the mandate constraints",
   "board agent packages the decision (human approval gate)"
  ],
- "missing": [
-  "customer-commitment-link",
-  "service-slo-link"
- ],
+ "missing": [],
  "domains": [
   "finance",
   "quantum"
  ],
  "competency_question": {
   "id": "CQ-UC-Q18",
-  "question": "Which joins are missing for the capital allocation to seal its decision?",
+  "question": "Which joins carry the capital allocation to its sealed decision on main?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "join_ref"
   },
   "expected": [
-   "gap:customer-commitment-link",
-   "gap:customer-commitment-link",
-   "gap:customer-commitment-link",
-   "gap:service-slo-link"
+   "J004",
+   "J112",
+   "J004",
+   "J021",
+   "J112",
+   "J112",
+   "J115",
+   "J073",
+   "J073",
+   "crates/medulla-finance-quant: pricing, factor and optimizer kernels (specs/finance-primitives)",
+   "crates/medulla-quantum-*: deterministic planner, proposal only",
+   "crates/medulla-tsdb",
+   "crates/medulla-mining",
+   "crates/medulla-federation",
+   "crates/medulla-virtual-graph",
+   "the core mappings on main (finance-v1)",
+   "crates/medulla-shacl",
+   "crates/medulla-decision-policy",
+   "crates/medulla-decision-rank",
+   "crates/medulla-decision-outcome-types",
+   "J071",
+   "J021"
   ]
  }
 }
@@ -5266,10 +5318,10 @@ Run against the fixture graph built from this question's own hop chain: walk the
 | 3 | `atlassian-agent` | Issue | the delivery work items carry the hand-offs | EXISTS · J003 |
 | 4 | `plane-agent` | Cycle | the cycle history shows the planned versus actual flow | EXISTS · J003 |
 | 5 | `kafka-mcp` | Topic | the event streams of the tools are the topics with their consumer groups | EXISTS · J052 |
-| 6 | `sql-mcp` | DatabaseTable | the tool databases hold the audit tables the mining reads | MISSING · gap:code-data-link |
-| 7 | `langfuse-agent` | Observation | the agent-side runs are the observations with their scores | MISSING · gap:service-slo-link |
+| 6 | `sql-mcp` | DatabaseTable | the tool databases hold the audit tables the mining reads | EXISTS · J113 · waits on the engine property declaration |
+| 7 | `langfuse-agent` | Observation | the agent-side runs are the observations with their scores | EXISTS · J115 · waits on the engine property declaration |
 | 8 | `data-science-mcp` | Dataset | the mined event log is assembled as a dataset with its splits | EXISTS · engine grounding |
-| 9 | `grafana-mcp` | Panel | the process KPIs are the panels the changes must move | MISSING · gap:service-slo-link |
+| 9 | `grafana-mcp` | Panel | the process KPIs are the panels the changes must move | EXISTS · J115 · waits on the engine property declaration |
 | 10 | `erpnext-agent` | DocumentLifecycleState | the back-office document states are the lifecycle states of the process | EXISTS · J021 |
 | 11 | `medulla-mining` | ProcessDeviation | the conformance check deviates the log from the model step by step | EXISTS · engine grounding |
 | 12 | `medulla-tsdb` | TimeBucket | the cycle times are time buckets as-of the release windows | EXISTS · engine grounding |
@@ -5280,7 +5332,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
 | 17 | `medulla-decision-policy` | HardConstraint | the change window, the approval chain and the rollback plan are hard constraints | EXISTS · engine grounding |
 | 18 | `medulla-decision-rank` | RankedOption | the change options are ranked by deviation mass and effort | EXISTS · engine grounding |
 | 19 | `medulla-decision-outcomes` | Outcome | the change decision and its outcome are sealed | EXISTS · engine grounding |
-| 20 | `mattermost-mcp` | Channel | the findings go to the process owners' channels | MISSING · gap:incident-timeline-link |
+| 20 | `mattermost-mcp` | Channel | the findings go to the process owners' channels | EXISTS · J111 · waits on the engine property declaration |
 | 21 | `uptime-kuma-agent` | UptimeMonitor | the service availability the process must protect is the monitor state | EXISTS · J052 |
 | 22 | `medulla-owl-reasoner` | ClassAssertion | the process, incident and work-item classes classify onto one vocabulary | EXISTS · engine grounding |
 
@@ -5301,16 +5353,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 3. change agent ranks and routes the fixes (human approval gate)
 
 ### Missing joins this question exposes
-
-- `code-data-link` → proposed SCION-CODE-DATA-R001 (SCION-scion-sdk): code-to-data link
-- `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
-- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which classes on the process-mining chain lack a join on main?
+> Which classes on the process-mining chain have a join on main?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `class`. Expected: 4 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `class`. Expected: 22 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -5364,17 +5413,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "sql-mcp",
    "class": "DatabaseTable",
    "via": "the tool databases hold the audit tables the mining reads",
-   "join_state": "MISSING",
-   "join_ref": "gap:code-data-link",
-   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
+   "join_state": "EXISTS",
+   "join_ref": "J113",
+   "join_evidence": "code-data-link contract SCION-SOURCE-INGEST-R926.9 on scion-sdk main @ 95d0ec4; emitters on main: sql-mcp @ c42ec95 (DatabaseTable; CONN-SQL-MCP-CONNECTOR-CONTENT-R009; tests/test_link_emission.py::test_a_table_carries_the_normalized_key_of_each_contract), vector-mcp @ 0eee79d (VectorCollection; CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003; tests/test_link_emission.py::test_a_collection_carries_the_normalized_key_of_its_store_and_name); waits on the engine property declaration: medulla core @ c08fdc7 declares no readsData (only readsDataset for transformation runs; the derived-property row is planned in the gap-ledger, M-5)"
   },
   {
    "node": "langfuse-agent",
    "class": "Observation",
    "via": "the agent-side runs are the observations with their scores",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "data-science-mcp",
@@ -5388,9 +5437,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "grafana-mcp",
    "class": "Panel",
    "via": "the process KPIs are the panels the changes must move",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "erpnext-agent",
@@ -5476,9 +5525,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "mattermost-mcp",
    "class": "Channel",
    "via": "the findings go to the process owners' channels",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "uptime-kuma-agent",
@@ -5523,34 +5572,48 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "mining agent runs the conformance and deviation analysis",
   "change agent ranks and routes the fixes (human approval gate)"
  ],
- "missing": [
-  "code-data-link",
-  "service-slo-link",
-  "incident-timeline-link"
- ],
+ "missing": [],
  "domains": [
   "data-platforms",
   "engineering"
  ],
  "competency_question": {
   "id": "CQ-UC-Q19",
-  "question": "Which classes on the process-mining chain lack a join on main?",
+  "question": "Which classes on the process-mining chain have a join on main?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "class"
   },
   "expected": [
+   "BpmnDefinitions",
+   "Incident",
+   "Issue",
+   "Cycle",
+   "Topic",
    "DatabaseTable",
    "Observation",
+   "Dataset",
    "Panel",
-   "Channel"
+   "DocumentLifecycleState",
+   "ProcessDeviation",
+   "TimeBucket",
+   "VirtualMapping",
+   "FederationPlan",
+   "NodeShape",
+   "Document",
+   "HardConstraint",
+   "RankedOption",
+   "Outcome",
+   "Channel",
+   "UptimeMonitor",
+   "ClassAssertion"
   ]
  }
 }
@@ -5570,23 +5633,23 @@ Run against the fixture graph built from this question's own hop chain: walk the
 | 2 | `gitlab-api` | MergeRequest | the mirrored merge request carries the pipeline checks | EXISTS · J003 |
 | 3 | `repository-manager` | GitRepository | the checked-out repository is the GitRepository with its worktrees | EXISTS · J003 |
 | 4 | `dockerhub-api` | ContainerImage | the built image is published with its access tokens and vulnerabilities | EXISTS · J017 |
-| 5 | `lgtm-mcp` | Alert | the analysis gate reports its alerts on the changed files | MISSING · gap:secret-repo-reference |
+| 5 | `lgtm-mcp` | Alert | the analysis gate reports its alerts on the changed files | EXISTS · J106 · waits on the engine property declaration |
 | 6 | `medulla-repository-index` | CodeEntity | the changed symbols are indexed code entities of the repository | INFERRABLE · J083 |
 | 7 | `medulla-repository-ingest` | IngestEnvelope | the index commits entities and bridge edges in one scoped envelope | EXISTS · engine grounding |
 | 8 | `medulla-sdlc` | ControlGate | the change verdict is a ControlGate verdict of the lifecycle | EXISTS · engine grounding |
 | 9 | `medulla-prover` | Claim | the migration claim is justified by the prover | EXISTS · engine grounding |
 | 10 | `lean-mcp` | Theorem | the theorem is checked with lean_check; the engine never spawns the toolchain | EXISTS · engine grounding |
 | 11 | `aris-mcp` | EpcBusinessRule | the process rule the change touches is an EPC business rule | EXISTS · J021 |
-| 12 | `leanix-agent` | FactSheet | the affected application's fact sheet carries its dependencies | MISSING · gap:process-instance-link |
+| 12 | `leanix-agent` | FactSheet | the affected application's fact sheet carries its dependencies | EXISTS · J116 · waits on the engine property declaration |
 | 13 | `egeria-mcp` | GovernanceRule | the metadata governance rule behind the spec is the GovernanceRule | EXISTS · engine grounding |
 | 14 | `plane-agent` | Issue | the delivery work items of the change are plane Issues | EXISTS · J003 |
-| 15 | `atlassian-agent` | ConfluencePage | the runbook and the decision record are ConfluencePages | MISSING · gap:customer-commitment-link |
+| 15 | `atlassian-agent` | ConfluencePage | the runbook and the decision record are ConfluencePages | EXISTS · J112 |
 | 16 | `servicenow-api` | Change | the change record on the CMDB application is the served-side anchor | EXISTS · J021 |
-| 17 | `mattermost-mcp` | Channel | the timeline is posted to the response channels | MISSING · gap:incident-timeline-link |
+| 17 | `mattermost-mcp` | Channel | the timeline is posted to the response channels | EXISTS · J111 · waits on the engine property declaration |
 | 18 | `uptime-kuma-agent` | UptimeMonitor | the post-deploy monitors show whether the services stayed up | EXISTS · J052 |
-| 19 | `grafana-mcp` | Panel | the platform metrics panels show the deploy effect | MISSING · gap:service-slo-link |
-| 20 | `langfuse-agent` | Generation | the agent-run behaviour on the new version is the observation set | MISSING · gap:service-slo-link |
-| 21 | `salesforce-agent` | Contract | the customer contracts at risk are the Contract records | MISSING · gap:customer-commitment-link |
+| 19 | `grafana-mcp` | Panel | the platform metrics panels show the deploy effect | EXISTS · J115 · waits on the engine property declaration |
+| 20 | `langfuse-agent` | Generation | the agent-run behaviour on the new version is the observation set | EXISTS · J115 · waits on the engine property declaration |
+| 21 | `salesforce-agent` | Contract | the customer contracts at risk are the Contract records | EXISTS · J112 |
 | 22 | `medulla-document` | Document | the governing specification is a governed document the claims cite | EXISTS · J071 |
 | 23 | `medulla-shacl` | NodeShape | the spec rows, the code entities and the change record must agree or the shape rejects the verdict | EXISTS · engine grounding |
 | 24 | `medulla-shex` | ShapeExpression | the source boundaries conform to their shape expressions before the verdict trusts them | EXISTS · engine grounding |
@@ -5619,18 +5682,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 4. record agent seals the outcome (human approval gate)
 
 ### Missing joins this question exposes
-
-- `secret-repo-reference` → proposed SCION-SECRET-REPO-REFERENCE-R001 (SCION-scion-sdk): secret-to-repository reference
-- `process-instance-link` → proposed SCION-PROCESS-INSTANCE-R001 (SCION-scion-sdk): process-to-instance link
-- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
-- `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
-- `customer-commitment-link` → proposed SCION-CUSTOMER-COMMITMENT-R001 (SCION-scion-sdk): commitment-to-service link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which nodes does the ship-or-revert walk mark MISSING, and what do they gate?
+> Which nodes of the ship-or-revert walk are linked on main, and what do they gate?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 7 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `node`. Expected: 31 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -5676,9 +5734,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "lgtm-mcp",
    "class": "Alert",
    "via": "the analysis gate reports its alerts on the changed files",
-   "join_state": "MISSING",
-   "join_ref": "gap:secret-repo-reference",
-   "join_evidence": "No contract key links a repository to its secret-store entry or its scan findings; UC-Q1, UC-Q2 and UC-Q20 need the leak query to walk repository to secret to scan."
+   "join_state": "EXISTS",
+   "join_ref": "J106",
+   "join_evidence": "secret-repo-reference contract SCION-SOURCE-INGEST-R926.14 on scion-sdk main @ 95d0ec4; emitters on main: github-agent @ 077199c (Repository; CONN-GITHUB-AGENT-CONNECTOR-CONTENT-R011; tests/test_secret_repo_link.py::test_repository_edge_mints_the_shared_key_through_the_contract), openbao-mcp @ d2d4eaa (SecretMount; CONN-OPENBAO-MCP-CONNECTOR-CONTENT-R007; tests/test_secret_repo_link.py::test_mount_edge_mints_the_shared_key_through_the_contract), lgtm-mcp @ cbd4cb1 (Alert; CONN-LGTM-MCP-CONNECTOR-CONTENT-R004); waits on the engine property declaration: medulla core @ c08fdc7 declares no securesRepository (the derived-property row is planned in the gap-ledger, M-10)"
   },
   {
    "node": "medulla-repository-index",
@@ -5732,9 +5790,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "leanix-agent",
    "class": "FactSheet",
    "via": "the affected application's fact sheet carries its dependencies",
-   "join_state": "MISSING",
-   "join_ref": "gap:process-instance-link",
-   "join_evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
+   "join_state": "EXISTS",
+   "join_ref": "J116",
+   "join_evidence": "process-instance-link contract SCION-SOURCE-INGEST-R926.11 on scion-sdk main @ 95d0ec4; emitters on main: camunda-mcp @ fea2785 (CamundaProcessDefinition; CONN-CAMUNDA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_definitions_of_one_key_share_the_process_key_node), archimate-mcp @ d3d38b2 (ArchimateElement; CONN-ARCHIMATE-MCP-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_an_application_element_mints_the_shared_application_key), leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no loadsProcess (the derived-property row is planned in the gap-ledger, M-7)"
   },
   {
    "node": "egeria-mcp",
@@ -5756,9 +5814,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "atlassian-agent",
    "class": "ConfluencePage",
    "via": "the runbook and the decision record are ConfluencePages",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "servicenow-api",
@@ -5772,9 +5830,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "mattermost-mcp",
    "class": "Channel",
    "via": "the timeline is posted to the response channels",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "uptime-kuma-agent",
@@ -5788,25 +5846,25 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "grafana-mcp",
    "class": "Panel",
    "via": "the platform metrics panels show the deploy effect",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "langfuse-agent",
    "class": "Generation",
    "via": "the agent-run behaviour on the new version is the observation set",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "salesforce-agent",
    "class": "Contract",
    "via": "the customer contracts at risk are the Contract records",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "medulla-document",
@@ -5932,39 +5990,57 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "verdict agent ranks the options under the constraints (human approval gate)",
   "record agent seals the outcome (human approval gate)"
  ],
- "missing": [
-  "secret-repo-reference",
-  "process-instance-link",
-  "incident-timeline-link",
-  "service-slo-link",
-  "customer-commitment-link"
- ],
+ "missing": [],
  "domains": [
   "engineering",
   "enterprise-architecture-privacy"
  ],
  "competency_question": {
   "id": "CQ-UC-Q20",
-  "question": "Which nodes does the ship-or-revert walk mark MISSING, and what do they gate?",
+  "question": "Which nodes of the ship-or-revert walk are linked on main, and what do they gate?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "node"
   },
   "expected": [
+   "github-agent",
+   "gitlab-api",
+   "repository-manager",
+   "dockerhub-api",
    "lgtm-mcp",
+   "medulla-repository-ingest",
+   "medulla-sdlc",
+   "medulla-prover",
+   "lean-mcp",
+   "aris-mcp",
    "leanix-agent",
+   "egeria-mcp",
+   "plane-agent",
    "atlassian-agent",
+   "servicenow-api",
    "mattermost-mcp",
+   "uptime-kuma-agent",
    "grafana-mcp",
    "langfuse-agent",
-   "salesforce-agent"
+   "salesforce-agent",
+   "medulla-document",
+   "medulla-shacl",
+   "medulla-shex",
+   "medulla-owl-reasoner",
+   "medulla-federation",
+   "medulla-virtual-graph",
+   "medulla-tsdb",
+   "medulla-mining",
+   "medulla-decision-rank",
+   "medulla-decision-policy",
+   "medulla-decision-outcomes"
   ]
  }
 }
@@ -5980,22 +6056,22 @@ Run against the fixture graph built from this question's own hop chain: walk the
 
 | # | Node | Class | What this hop contributes | Join |
 |---|---|---|---|---|
-| 1 | `microsoft-agent` | User | the departing executive's directory account; M365 is the employment system of record | MISSING · gap:identity-alias-links |
+| 1 | `microsoft-agent` | User | the departing executive's directory account; M365 is the employment system of record | EXISTS · J102 |
 | 2 | `keycloak-agent` | User | the same executive is a User of the IdP realm that mints their sessions | EXISTS · J040 |
 | 3 | `okta-agent` | User | the federated IdP carries the same population; their sessions and factors are governed by Policy | EXISTS · J027 |
 | 4 | `vaultwarden-mcp` | VaultwardenLoginItem | the personal vault logins keyed to them | EXISTS · J017 |
 | 5 | `openbao-mcp` | Credential | the service credentials they administered in the secret store | EXISTS · J052 |
-| 6 | `github-agent` | Person | their code authorship and the deploy tokens keyed to them | MISSING · gap:identity-alias-links |
+| 6 | `github-agent` | Person | their code authorship and the deploy tokens keyed to them | EXISTS · J102 |
 | 7 | `dockerhub-api` | AccessToken | the registry tokens they hold publish container images | EXISTS · J017 |
-| 8 | `container-manager-mcp` | Deployment | the workloads their tokens push run as Deployments | MISSING · gap:workload-identity-link |
-| 9 | `portainer-agent` | Container | the platform inventory shows the same Containers on their Endpoints | MISSING · gap:workload-inventory-link |
+| 8 | `container-manager-mcp` | Deployment | the workloads their tokens push run as Deployments | EXISTS · J107 · waits on the engine property declaration |
+| 9 | `portainer-agent` | Container | the platform inventory shows the same Containers on their Endpoints | EXISTS · J108 · waits on the engine property declaration |
 | 10 | `tunnel-manager` | SshKey | the SSH keys and tunnels they opened remain | EXISTS · J049 |
 | 11 | `nextcloud-agent` | FileVersion | the files and versions they own or shared | EXISTS · J023 |
 | 12 | `onetrust-api` | DataSubjectRequest | the data-subject requests and consents that name them | EXISTS · J062 |
-| 13 | `ciso-assistant-api` | Control | the offboarding controls — access review, token rotation, handover — are Framework Controls | MISSING · gap:control-evidence-link |
+| 13 | `ciso-assistant-api` | Control | the offboarding controls — access review, token rotation, handover — are Framework Controls | EXISTS · J110 · waits on the engine property declaration |
 | 14 | `legal-peripherals-mcp` | Obligation | the obligations that survive departure: NDA, IP assignment, handover | EXISTS · J021 |
 | 15 | `servicenow-api` | KnowledgeArticle | the handover knowledge articles they authored | EXISTS · J021 |
-| 16 | `mattermost-mcp` | Channel | the offboarding timeline posts to the response Channel of the Team | MISSING · gap:incident-timeline-link |
+| 16 | `mattermost-mcp` | Channel | the offboarding timeline posts to the response Channel of the Team | EXISTS · J111 · waits on the engine property declaration |
 | 17 | `medulla-owl-reasoner` | ClassAssertion | the departure closure (person to accounts to tokens to workloads to data) is a transitive access chain | EXISTS · engine grounding |
 | 18 | `medulla-shacl` | NodeShape | every account carries an owner, a rotation and a revocation or the shape rejects the state | EXISTS · engine grounding |
 | 19 | `medulla-prover` | Claim | the rotation order never leaves a running service without a valid credential: the prover checks the claim | EXISTS · engine grounding |
@@ -6024,18 +6100,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 4. compliance agent files the obligations, the control verdicts and the timeline (human approval gate)
 
 ### Missing joins this question exposes
-
-- `identity-alias-links` → proposed SCION-IDENTITY-LINKS-R001 (SCION-scion-sdk): identity alias emission
-- `workload-identity-link` → proposed SCION-WORKLOAD-IDENTITY-R001 (SCION-scion-sdk): identity-to-workload link
-- `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
-- `control-evidence-link` → proposed SCION-CONTROL-EVIDENCE-R001 (SCION-scion-sdk): control-to-evidence link
-- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which joins are missing along the offboarding chain from the directory account to the sealed verdict?
+> Which joins carry the offboarding chain from the directory account to the sealed verdict on main?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `join_ref`. Expected: 6 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `join_ref`. Expected: 22 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -6049,9 +6120,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "microsoft-agent",
    "class": "User",
    "via": "the departing executive's directory account; M365 is the employment system of record",
-   "join_state": "MISSING",
-   "join_ref": "gap:identity-alias-links",
-   "join_evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
+   "join_state": "EXISTS",
+   "join_ref": "J102",
+   "join_evidence": "identity-alias-links contract SCION-SOURCE-INGEST-R926.13 on scion-sdk main @ 95d0ec4; emitters on main: keycloak-agent @ 4b8a4e6 (User; CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_a_user_mints_the_shared_person_key_through_the_contract), gramps-mcp @ cfa2180 (Person; CONN-GRAMPS-MCP-CONNECTOR-CONTENT-R006; tests/test_identity_alias_link.py::test_the_email_entry_alone_mints_the_case_folded_key); aliasOf is declared in medulla core (core-foundation-v1 and identity-links-v1), so the join carries no engine wait"
   },
   {
    "node": "keycloak-agent",
@@ -6089,9 +6160,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "github-agent",
    "class": "Person",
    "via": "their code authorship and the deploy tokens keyed to them",
-   "join_state": "MISSING",
-   "join_ref": "gap:identity-alias-links",
-   "join_evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
+   "join_state": "EXISTS",
+   "join_ref": "J102",
+   "join_evidence": "identity-alias-links contract SCION-SOURCE-INGEST-R926.13 on scion-sdk main @ 95d0ec4; emitters on main: keycloak-agent @ 4b8a4e6 (User; CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_a_user_mints_the_shared_person_key_through_the_contract), gramps-mcp @ cfa2180 (Person; CONN-GRAMPS-MCP-CONNECTOR-CONTENT-R006; tests/test_identity_alias_link.py::test_the_email_entry_alone_mints_the_case_folded_key); aliasOf is declared in medulla core (core-foundation-v1 and identity-links-v1), so the join carries no engine wait"
   },
   {
    "node": "dockerhub-api",
@@ -6105,17 +6176,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "container-manager-mcp",
    "class": "Deployment",
    "via": "the workloads their tokens push run as Deployments",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-identity-link",
-   "join_evidence": "No contract key links an identity-provider application to the workloads it protects; UC-Q1 and UC-Q4 need the access question to walk identity to workload."
+   "join_state": "EXISTS",
+   "join_ref": "J107",
+   "join_evidence": "workload-identity-link contract SCION-SOURCE-INGEST-R926.18 on scion-sdk main @ 95d0ec4; emitters on main: keycloak-agent @ 4b8a4e6 (Client; CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_client_mints_the_shared_app_key_through_the_contract), portainer-agent @ 9d92a58 (Stack; CONN-PORTAINER-AGENT-CONNECTOR-CONTENT-R009; tests/test_link_emission.py::test_a_stack_references_the_shared_app_key_through_its_app_id_entry), okta-agent @ 60ba7ae (Application; CONN-OKTA-AGENT-CONNECTOR-CONTENT-R005); waits on the engine property declaration: medulla core @ c08fdc7 declares no protectedByApp (the derived-property row is planned in the gap-ledger, M-14)"
   },
   {
    "node": "portainer-agent",
    "class": "Container",
    "via": "the platform inventory shows the same Containers on their Endpoints",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "tunnel-manager",
@@ -6145,9 +6216,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "ciso-assistant-api",
    "class": "Control",
    "via": "the offboarding controls \u2014 access review, token rotation, handover \u2014 are Framework Controls",
-   "join_state": "MISSING",
-   "join_ref": "gap:control-evidence-link",
-   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
+   "join_state": "EXISTS",
+   "join_ref": "J110",
+   "join_evidence": "control-evidence-link contract SCION-SOURCE-INGEST-R926.12 on scion-sdk main @ 95d0ec4; emitters on main: ciso-assistant-api @ e19cb57 (compliance_assessment; CONN-CISO-ASSISTANT-API-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_an_assessment_carries_its_framework_slug_and_reference), servicenow-api @ 611fc77 (Incident; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_an_incident_references_the_control_it_evidences); waits on the engine property declaration: medulla core @ c08fdc7 declares no evidencesControl (the derived-property row is planned in the gap-ledger, M-8)"
   },
   {
    "node": "legal-peripherals-mcp",
@@ -6169,9 +6240,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "mattermost-mcp",
    "class": "Channel",
    "via": "the offboarding timeline posts to the response Channel of the Team",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "medulla-owl-reasoner",
@@ -6261,13 +6332,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "platform agent rolls the affected workloads and closes the tunnels (human approval gate)",
   "compliance agent files the obligations, the control verdicts and the timeline (human approval gate)"
  ],
- "missing": [
-  "identity-alias-links",
-  "workload-identity-link",
-  "workload-inventory-link",
-  "control-evidence-link",
-  "incident-timeline-link"
- ],
+ "missing": [],
  "domains": [
   "identity",
   "security",
@@ -6275,25 +6340,41 @@ Run against the fixture graph built from this question's own hop chain: walk the
  ],
  "competency_question": {
   "id": "CQ-UC-Q21",
-  "question": "Which joins are missing along the offboarding chain from the directory account to the sealed verdict?",
+  "question": "Which joins carry the offboarding chain from the directory account to the sealed verdict on main?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "join_ref"
   },
   "expected": [
-   "gap:identity-alias-links",
-   "gap:identity-alias-links",
-   "gap:workload-identity-link",
-   "gap:workload-inventory-link",
-   "gap:control-evidence-link",
-   "gap:incident-timeline-link"
+   "J102",
+   "J040",
+   "J027",
+   "J017",
+   "J052",
+   "J102",
+   "J017",
+   "J107",
+   "J108",
+   "J049",
+   "J023",
+   "J062",
+   "J110",
+   "J021",
+   "J021",
+   "J111",
+   "the core mappings on main: identity-v1 and the access vocabulary",
+   "crates/medulla-shacl: Method::ShaclValidate and the commit-write guard (docs/capabilities.md)",
+   "crates/medulla-prover: Method::JustifyClaim with the lean-mcp client adapter (specs/lean-justification-engine)",
+   "crates/medulla-decision-policy: bounded exact solve (specs/decision-engine)",
+   "crates/medulla-decision-outcome-types: outcomes, guards and trust marks (specs/decision-engine)",
+   "J071"
   ]
  }
 }
@@ -6347,8 +6428,8 @@ Run against the fixture graph built from this question's own hop chain: walk the
 
 ### Missing joins this question exposes
 
-- `robot-device-link` → proposed SCION-ROBOT-DEVICE-R001 (SCION-scion-sdk): robot-device link
-- `firmware-toolchain` → proposed CONN-FIRMWRIGHT-R001 (CONN-firmwright-connector): firmware toolchain runs
+- `robot-device-link` → SCION-ROBOT-DEVICE-R001 filed in scion-sdk (3a7edf06); the join waits on firmwright-connector: the device side emits on main, the board side never landed
+- `firmware-toolchain` → served on main by firmwright-connector (CONN-FIRMWRIGHT-CONNECTOR-R004); the join waits on repository-manager naming the carrier in the workspace manifest
 
 ### Competency question (executable form)
 
@@ -6596,12 +6677,12 @@ Run against the fixture graph built from this question's own hop chain: walk con
 | # | Node | Class | What this hop contributes | Join |
 |---|---|---|---|---|
 | 1 | `home-assistant-agent` | Device | the fleet's robots and docks are Devices in their Areas | MISSING · gap:robot-device-link |
-| 2 | `frigate-mcp` | FrigateEvent | the failed run is a FrigateEvent on the dock camera | MISSING · gap:workload-inventory-link |
-| 3 | `systems-manager` | SystemService | the hub runs the scheduler as a SystemService | MISSING · gap:workload-inventory-link |
-| 4 | `tunnel-manager` | Tunnel | the fleet is reached from outside through the Tunnel | MISSING · gap:network-edge-link |
-| 5 | `uptime-kuma-agent` | UptimeMonitor | the hub's uptime is watched; the failed run missed its heartbeat | MISSING · gap:service-slo-link |
-| 6 | `grafana-mcp` | Panel | the fleet dashboard shows the runs and the missed heartbeat | MISSING · gap:service-slo-link |
-| 7 | `mattermost-mcp` | Channel | the failure notice posts to the family Channel | MISSING · gap:incident-timeline-link |
+| 2 | `frigate-mcp` | FrigateEvent | the failed run is a FrigateEvent on the dock camera | EXISTS · J108 · waits on the engine property declaration |
+| 3 | `systems-manager` | SystemService | the hub runs the scheduler as a SystemService | EXISTS · J108 · waits on the engine property declaration |
+| 4 | `tunnel-manager` | Tunnel | the fleet is reached from outside through the Tunnel | EXISTS · J109 · waits on the engine property declaration |
+| 5 | `uptime-kuma-agent` | UptimeMonitor | the hub's uptime is watched; the failed run missed its heartbeat | EXISTS · J115 · waits on the engine property declaration |
+| 6 | `grafana-mcp` | Panel | the fleet dashboard shows the runs and the missed heartbeat | EXISTS · J115 · waits on the engine property declaration |
+| 7 | `mattermost-mcp` | Channel | the failure notice posts to the family Channel | EXISTS · J111 · waits on the engine property declaration |
 | 8 | `medulla-tsdb` | TimeBucket | the run telemetry (battery, dirt load, map coverage) is time buckets per robot | EXISTS · engine grounding |
 | 9 | `medulla-video` | Video | the dock recordings are videos with keyframes | EXISTS · engine grounding |
 | 10 | `medulla-image` | Image | the camera snapshots are images with regions | EXISTS · engine grounding |
@@ -6633,17 +6714,13 @@ Run against the fixture graph built from this question's own hop chain: walk con
 
 ### Missing joins this question exposes
 
-- `robot-device-link` → proposed SCION-ROBOT-DEVICE-R001 (SCION-scion-sdk): robot-device link
-- `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
-- `network-edge-link` → proposed SCION-NETWORK-EDGE-R001 (SCION-scion-sdk): network edge link
-- `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
-- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+- `robot-device-link` → SCION-ROBOT-DEVICE-R001 filed in scion-sdk (3a7edf06); the join waits on firmwright-connector: the device side emits on main, the board side never landed
 
 ### Competency question (executable form)
 
 > Which nodes does the robot-fleet walk mark MISSING, and what do they gate?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 7 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 1 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -6665,49 +6742,49 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "frigate-mcp",
    "class": "FrigateEvent",
    "via": "the failed run is a FrigateEvent on the dock camera",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "systems-manager",
    "class": "SystemService",
    "via": "the hub runs the scheduler as a SystemService",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "tunnel-manager",
    "class": "Tunnel",
    "via": "the fleet is reached from outside through the Tunnel",
-   "join_state": "MISSING",
-   "join_ref": "gap:network-edge-link",
-   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J109",
+   "join_evidence": "network-edge-link contract SCION-SOURCE-INGEST-R926.10 on scion-sdk main @ 95d0ec4; emitters on main: caddy-mcp @ a58cdd7 (Upstream; CONN-CADDY-MCP-R003; tests/test_link_emission.py::test_an_upstream_source_record_mints_the_key_of_its_dial_host), cloudflare-mcp @ 5c7a149 (CloudflareOperation; CONN-CLOUDFLARE-MCP-R026; tests/test_link_emission.py::test_a_record_mints_the_shared_hostname_key_through_the_contract), adguard-home-agent @ a25584b, technitium-dns-mcp @ 8885b7a; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHostname (the derived-property row is planned in the gap-ledger, M-6)"
   },
   {
    "node": "uptime-kuma-agent",
    "class": "UptimeMonitor",
    "via": "the hub's uptime is watched; the failed run missed its heartbeat",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "grafana-mcp",
    "class": "Panel",
    "via": "the fleet dashboard shows the runs and the missed heartbeat",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "mattermost-mcp",
    "class": "Channel",
    "via": "the failure notice posts to the family Channel",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "medulla-tsdb",
@@ -6818,11 +6895,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "notify agent posts the timeline and seals the verdict"
  ],
  "missing": [
-  "robot-device-link",
-  "workload-inventory-link",
-  "network-edge-link",
-  "service-slo-link",
-  "incident-timeline-link"
+  "robot-device-link"
  ],
  "domains": [
   "robotics",
@@ -6843,13 +6916,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "collect": "node"
   },
   "expected": [
-   "home-assistant-agent",
-   "frigate-mcp",
-   "systems-manager",
-   "tunnel-manager",
-   "uptime-kuma-agent",
-   "grafana-mcp",
-   "mattermost-mcp"
+   "home-assistant-agent"
   ]
  }
 }
@@ -6905,8 +6972,8 @@ Run against the fixture graph built from this question's own hop chain: walk the
 
 ### Missing joins this question exposes
 
-- `robot-device-link` → proposed SCION-ROBOT-DEVICE-R001 (SCION-scion-sdk): robot-device link
-- `firmware-toolchain` → proposed CONN-FIRMWRIGHT-R001 (CONN-firmwright-connector): firmware toolchain runs
+- `robot-device-link` → SCION-ROBOT-DEVICE-R001 filed in scion-sdk (3a7edf06); the join waits on firmwright-connector: the device side emits on main, the board side never landed
+- `firmware-toolchain` → served on main by firmwright-connector (CONN-FIRMWRIGHT-CONNECTOR-R004); the join waits on repository-manager naming the carrier in the workspace manifest
 
 ### Competency question (executable form)
 
@@ -7141,7 +7208,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
 | 1 | `emerald-exchange` | Instrument | the instruments the book holds carry the duration exposure | EXISTS · J073 |
 | 2 | `bellwether-mcp` | MacroSeries | the rate path scenarios come from the macro series | EXISTS · engine grounding |
 | 3 | `firefly-iii-mcp` | Budget | the hedge budget and the paydown plan are the budget spine | EXISTS · J070 |
-| 4 | `salesforce-agent` | Contract | the client contracts the hedge protects | MISSING · gap:customer-commitment-link |
+| 4 | `salesforce-agent` | Contract | the client contracts the hedge protects | EXISTS · J112 |
 | 5 | `erpnext-agent` | Invoice | the exposure's invoices and payables | EXISTS · J021 |
 | 6 | `medulla-finance` | FinancialInstrument | the book's instruments are the finance capability's first-class class | EXISTS · J073 |
 | 7 | `medulla-finance-market` | Bar | the rate and spread bars price the overlay | EXISTS · J073 |
@@ -7179,14 +7246,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 4. treasury agent seals the decision (human approval gate)
 
 ### Missing joins this question exposes
-
-- `customer-commitment-link` → proposed SCION-CUSTOMER-COMMITMENT-R001 (SCION-scion-sdk): commitment-to-service link
+None remain: every join this question exposes is on main.
 
 ### Competency question (executable form)
 
-> Which classes on the hedging chain lack a join on main?
+> Which classes on the hedging chain have a join on main?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `class`. Expected: 1 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `class`. Expected: 19 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -7224,9 +7290,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "salesforce-agent",
    "class": "Contract",
    "via": "the client contracts the hedge protects",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "erpnext-agent",
@@ -7388,29 +7454,45 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "risk agent checks the limits and proves the claim (human approval gate)",
   "treasury agent seals the decision (human approval gate)"
  ],
- "missing": [
-  "customer-commitment-link"
- ],
+ "missing": [],
  "domains": [
   "quantum",
   "finance"
  ],
  "competency_question": {
   "id": "CQ-UC-Q25",
-  "question": "Which classes on the hedging chain lack a join on main?",
+  "question": "Which classes on the hedging chain have a join on main?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "class"
   },
   "expected": [
-   "Contract"
+   "Instrument",
+   "MacroSeries",
+   "Budget",
+   "Contract",
+   "Invoice",
+   "FinancialInstrument",
+   "Bar",
+   "PricingModel",
+   "QuantumProgram",
+   "TimeBucket",
+   "Cluster",
+   "FederationPlan",
+   "VirtualMapping",
+   "ClassAssertion",
+   "NodeShape",
+   "HardConstraint",
+   "RankedOption",
+   "Claim",
+   "Outcome"
   ]
  }
 }
@@ -7465,8 +7547,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
 4. watch agent re-ranks when new closures or weather land
 
 ### Missing joins this question exposes
-
-- `traffic-planning` → proposed CONN-TRANSIT-MOBILITY-MCP-R006 (CONN-transit-mobility-mcp): traffic counts and planned roads
+None remain: traffic-planning is served inside the catalogued entry transit-mobility-mcp on main (join J099).
 
 ### Competency question (executable form)
 
@@ -7662,9 +7743,7 @@ Run against the fixture graph built from this question's own hop chain: walk con
   "route agent proposes the assignment and the solver confirms (human approval gate)",
   "watch agent re-ranks when new closures or weather land"
  ],
- "missing": [
-  "traffic-planning"
- ],
+ "missing": [],
  "domains": [
   "quantum",
   "land-and-cities",
@@ -7732,17 +7811,17 @@ Run against the fixture graph built from this question's own hop chain: walk con
 
 | # | Node | Class | What this hop contributes | Join |
 |---|---|---|---|---|
-| 1 | `hdhomerun-mcp` | Recording | the tuner's missed recordings are captured from the lineup | MISSING · gap:media-library-link |
-| 2 | `media-downloader` | MediaArtifact | the phone clips and the web videos are downloaded artifacts | MISSING · gap:media-library-link |
+| 1 | `hdhomerun-mcp` | Recording | the tuner's missed recordings are captured from the lineup | EXISTS · J118 · waits on the engine property declaration |
+| 2 | `media-downloader` | MediaArtifact | the phone clips and the web videos are downloaded artifacts | EXISTS · J118 · waits on the engine property declaration |
 | 3 | `audio-transcriber` | WhisperTranscript | the audio tracks are transcribed | EXISTS · J076 |
 | 4 | `medulla-audio-asr` | Transcript | the transcripts align with the engine's ASR vocabulary | EXISTS · J076 |
 | 5 | `medulla-video` | Video | the digitized tapes are videos with tracks and keyframes | EXISTS · engine grounding |
 | 6 | `medulla-image` | Image | the thumbnails and the frame grabs are images | EXISTS · engine grounding |
-| 7 | `immich-api` | ImmichAsset | the family photos and the frame grabs are Immich assets | MISSING · gap:media-library-link |
-| 8 | `jellyfin-mcp` | MediaLibrary | the archive is served from the media library | MISSING · gap:media-library-link |
-| 9 | `gramps-mcp` | MediaAsset | the family videos are media assets in the tree, each needing a citation to its capture | MISSING · gap:source-citation-link |
-| 10 | `archivebox-api` | WebSnapshot | the archived web pages around the family events are snapshots | MISSING · gap:source-citation-link |
-| 11 | `webarchiver` | WebPageScreenshot | the governed captures screenshot the family sites | MISSING · gap:source-citation-link |
+| 7 | `immich-api` | ImmichAsset | the family photos and the frame grabs are Immich assets | EXISTS · J118 · waits on the engine property declaration |
+| 8 | `jellyfin-mcp` | MediaLibrary | the archive is served from the media library | EXISTS · J118 · waits on the engine property declaration |
+| 9 | `gramps-mcp` | MediaAsset | the family videos are media assets in the tree, each needing a citation to its capture | EXISTS · J119 · waits on the engine property declaration |
+| 10 | `archivebox-api` | WebSnapshot | the archived web pages around the family events are snapshots | EXISTS · J119 · waits on the engine property declaration |
+| 11 | `webarchiver` | WebPageScreenshot | the governed captures screenshot the family sites | EXISTS · J119 · waits on the engine property declaration |
 | 12 | `paperless-ngx-mcp` | PaperlessDocumentReference | the tape logs and the digitization receipts are archived references | EXISTS · J021 |
 | 13 | `medulla-document` | Document | the digitization protocol and the provenance records are documents with spans | EXISTS · J071 |
 | 14 | `medulla-shacl` | NodeShape | every item keeps a title, a source, a playability verdict and a provenance citation | EXISTS · engine grounding |
@@ -7768,15 +7847,13 @@ Run against the fixture graph built from this question's own hop chain: walk con
 3. preserve agent ranks the preservation priorities (human approval gate)
 
 ### Missing joins this question exposes
-
-- `media-library-link` → proposed SCION-MEDIA-LIBRARY-R001 (SCION-scion-sdk): media-item link
-- `source-citation-link` → proposed SCION-SOURCE-CITATION-R001 (SCION-scion-sdk): citation-to-capture link
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which nodes does the video-archive walk mark MISSING, and what do they gate?
+> Which nodes of the video-archive walk are linked on main, and what do they gate?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 7 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `node`. Expected: 17 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -7790,17 +7867,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "hdhomerun-mcp",
    "class": "Recording",
    "via": "the tuner's missed recordings are captured from the lineup",
-   "join_state": "MISSING",
-   "join_ref": "gap:media-library-link",
-   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+   "join_state": "EXISTS",
+   "join_ref": "J118",
+   "join_evidence": "media-library-link contract SCION-SOURCE-INGEST-R926.15 on scion-sdk main @ 95d0ec4; emitters on main: hdhomerun-mcp @ 0ffb937 (Recording; CONN-HDHOMERUN-MCP-CONNECTOR-CONTENT-R008; tests/test_media_link_emission.py::test_a_recorded_movie_carries_the_key_the_contract_mints), media-downloader @ 0429798 (MediaArtifact; CONN-MEDIA-DOWNLOADER-R003; tests/test_media_link_emission.py::test_a_download_carries_the_key_the_contract_mints), audiobookshelf-mcp @ efb257c, owncast-agent @ 4b66b15, rom-manager @ 327541e, jellyfin-mcp @ 800dcef; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameMediaItem (the derived-property row is planned in the gap-ledger, M-11)"
   },
   {
    "node": "media-downloader",
    "class": "MediaArtifact",
    "via": "the phone clips and the web videos are downloaded artifacts",
-   "join_state": "MISSING",
-   "join_ref": "gap:media-library-link",
-   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+   "join_state": "EXISTS",
+   "join_ref": "J118",
+   "join_evidence": "media-library-link contract SCION-SOURCE-INGEST-R926.15 on scion-sdk main @ 95d0ec4; emitters on main: hdhomerun-mcp @ 0ffb937 (Recording; CONN-HDHOMERUN-MCP-CONNECTOR-CONTENT-R008; tests/test_media_link_emission.py::test_a_recorded_movie_carries_the_key_the_contract_mints), media-downloader @ 0429798 (MediaArtifact; CONN-MEDIA-DOWNLOADER-R003; tests/test_media_link_emission.py::test_a_download_carries_the_key_the_contract_mints), audiobookshelf-mcp @ efb257c, owncast-agent @ 4b66b15, rom-manager @ 327541e, jellyfin-mcp @ 800dcef; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameMediaItem (the derived-property row is planned in the gap-ledger, M-11)"
   },
   {
    "node": "audio-transcriber",
@@ -7838,41 +7915,41 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "immich-api",
    "class": "ImmichAsset",
    "via": "the family photos and the frame grabs are Immich assets",
-   "join_state": "MISSING",
-   "join_ref": "gap:media-library-link",
-   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+   "join_state": "EXISTS",
+   "join_ref": "J118",
+   "join_evidence": "media-library-link contract SCION-SOURCE-INGEST-R926.15 on scion-sdk main @ 95d0ec4; emitters on main: hdhomerun-mcp @ 0ffb937 (Recording; CONN-HDHOMERUN-MCP-CONNECTOR-CONTENT-R008; tests/test_media_link_emission.py::test_a_recorded_movie_carries_the_key_the_contract_mints), media-downloader @ 0429798 (MediaArtifact; CONN-MEDIA-DOWNLOADER-R003; tests/test_media_link_emission.py::test_a_download_carries_the_key_the_contract_mints), audiobookshelf-mcp @ efb257c, owncast-agent @ 4b66b15, rom-manager @ 327541e, jellyfin-mcp @ 800dcef; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameMediaItem (the derived-property row is planned in the gap-ledger, M-11)"
   },
   {
    "node": "jellyfin-mcp",
    "class": "MediaLibrary",
    "via": "the archive is served from the media library",
-   "join_state": "MISSING",
-   "join_ref": "gap:media-library-link",
-   "join_evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+   "join_state": "EXISTS",
+   "join_ref": "J118",
+   "join_evidence": "media-library-link contract SCION-SOURCE-INGEST-R926.15 on scion-sdk main @ 95d0ec4; emitters on main: hdhomerun-mcp @ 0ffb937 (Recording; CONN-HDHOMERUN-MCP-CONNECTOR-CONTENT-R008; tests/test_media_link_emission.py::test_a_recorded_movie_carries_the_key_the_contract_mints), media-downloader @ 0429798 (MediaArtifact; CONN-MEDIA-DOWNLOADER-R003; tests/test_media_link_emission.py::test_a_download_carries_the_key_the_contract_mints), audiobookshelf-mcp @ efb257c, owncast-agent @ 4b66b15, rom-manager @ 327541e, jellyfin-mcp @ 800dcef; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameMediaItem (the derived-property row is planned in the gap-ledger, M-11)"
   },
   {
    "node": "gramps-mcp",
    "class": "MediaAsset",
    "via": "the family videos are media assets in the tree, each needing a citation to its capture",
-   "join_state": "MISSING",
-   "join_ref": "gap:source-citation-link",
-   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+   "join_state": "EXISTS",
+   "join_ref": "J119",
+   "join_evidence": "source-citation-link contract SCION-SOURCE-INGEST-R926.17 on scion-sdk main @ 95d0ec4; emitters on main: archivebox-api @ a70474b (WebSnapshot; CONN-ARCHIVEBOX-API-CONNECTOR-CONTENT-R012; tests/test_link_emission.py::test_a_snapshot_carries_the_normalized_citation_key), lucerna-mcp @ 648c25f (SearchResult; CONN-LUCERNA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_a_record_carries_the_normalized_key), webarchiver @ bd181ae, gramps-mcp @ cfa2180, pulselink-mcp @ a7fa510; waits on the engine property declaration: medulla core @ c08fdc7 declares no citesCapture (the derived-property row is planned in the gap-ledger, M-13)"
   },
   {
    "node": "archivebox-api",
    "class": "WebSnapshot",
    "via": "the archived web pages around the family events are snapshots",
-   "join_state": "MISSING",
-   "join_ref": "gap:source-citation-link",
-   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+   "join_state": "EXISTS",
+   "join_ref": "J119",
+   "join_evidence": "source-citation-link contract SCION-SOURCE-INGEST-R926.17 on scion-sdk main @ 95d0ec4; emitters on main: archivebox-api @ a70474b (WebSnapshot; CONN-ARCHIVEBOX-API-CONNECTOR-CONTENT-R012; tests/test_link_emission.py::test_a_snapshot_carries_the_normalized_citation_key), lucerna-mcp @ 648c25f (SearchResult; CONN-LUCERNA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_a_record_carries_the_normalized_key), webarchiver @ bd181ae, gramps-mcp @ cfa2180, pulselink-mcp @ a7fa510; waits on the engine property declaration: medulla core @ c08fdc7 declares no citesCapture (the derived-property row is planned in the gap-ledger, M-13)"
   },
   {
    "node": "webarchiver",
    "class": "WebPageScreenshot",
    "via": "the governed captures screenshot the family sites",
-   "join_state": "MISSING",
-   "join_ref": "gap:source-citation-link",
-   "join_evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+   "join_state": "EXISTS",
+   "join_ref": "J119",
+   "join_evidence": "source-citation-link contract SCION-SOURCE-INGEST-R926.17 on scion-sdk main @ 95d0ec4; emitters on main: archivebox-api @ a70474b (WebSnapshot; CONN-ARCHIVEBOX-API-CONNECTOR-CONTENT-R012; tests/test_link_emission.py::test_a_snapshot_carries_the_normalized_citation_key), lucerna-mcp @ 648c25f (SearchResult; CONN-LUCERNA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_a_record_carries_the_normalized_key), webarchiver @ bd181ae, gramps-mcp @ cfa2180, pulselink-mcp @ a7fa510; waits on the engine property declaration: medulla core @ c08fdc7 declares no citesCapture (the derived-property row is planned in the gap-ledger, M-13)"
   },
   {
    "node": "paperless-ngx-mcp",
@@ -7953,24 +8030,21 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "index agent transcribes, indexes and links the provenance to the tree and the archive",
   "preserve agent ranks the preservation priorities (human approval gate)"
  ],
- "missing": [
-  "media-library-link",
-  "source-citation-link"
- ],
+ "missing": [],
  "domains": [
   "media",
   "home-and-family"
  ],
  "competency_question": {
   "id": "CQ-UC-Q27",
-  "question": "Which nodes does the video-archive walk mark MISSING, and what do they gate?",
+  "question": "Which nodes of the video-archive walk are linked on main, and what do they gate?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "node"
@@ -7978,11 +8052,21 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "expected": [
    "hdhomerun-mcp",
    "media-downloader",
+   "audio-transcriber",
+   "medulla-audio-asr",
+   "medulla-video",
+   "medulla-image",
    "immich-api",
    "jellyfin-mcp",
    "gramps-mcp",
    "archivebox-api",
-   "webarchiver"
+   "webarchiver",
+   "paperless-ngx-mcp",
+   "medulla-document",
+   "medulla-shacl",
+   "medulla-federation",
+   "medulla-tsdb",
+   "medulla-decision-rank"
   ]
  }
 }
@@ -8001,10 +8085,10 @@ Run against the fixture graph built from this question's own hop chain: walk the
 | 1 | `craft-suite-api` | CadDrawing | the enclosure and the board mount are CAD drawings | EXISTS · J068 |
 | 2 | `blender-connector` | Render | the product renders are made from the scene | EXISTS · J021 |
 | 3 | `erpnext-agent` | Quotation | the quote for the run carries its lifecycle | EXISTS · J021 |
-| 4 | `salesforce-agent` | Opportunity | the customer and the order are the CRM opportunity | MISSING · gap:customer-commitment-link |
+| 4 | `salesforce-agent` | Opportunity | the customer and the order are the CRM opportunity | EXISTS · J112 |
 | 5 | `paperless-ngx-mcp` | PaperlessDocumentReference | the purchase orders and the shipping papers are archived references | EXISTS · J021 |
 | 6 | `stirlingpdf-agent` | PdfPipeline | the labels and the packing lists are normalized through the PDF pipeline | EXISTS · J005 |
-| 7 | `nextcloud-agent` | File | the build files and the customer packet are shared from the file hub | MISSING · gap:customer-commitment-link |
+| 7 | `nextcloud-agent` | File | the build files and the customer packet are shared from the file hub | EXISTS · J112 |
 | 8 | `emerald-exchange` | Account | the material prices are quoted from the market side | EXISTS · J004 |
 | 9 | `medulla-shacl` | NodeShape | the fit and buildability shapes: clearance, wall thickness, connector keep-outs | EXISTS · engine grounding |
 | 10 | `medulla-document` | Document | the order packet, the QC record and the shipping notice are documents with spans | EXISTS · J071 |
@@ -8037,15 +8121,14 @@ Run against the fixture graph built from this question's own hop chain: walk the
 
 ### Missing joins this question exposes
 
-- `pcb-fabrication` → proposed CONN-TRACEWRIGHT-R001 (CONN-tracewright-connector): PCB fabrication records
-- `firmware-toolchain` → proposed CONN-FIRMWRIGHT-R001 (CONN-firmwright-connector): firmware toolchain runs
-- `customer-commitment-link` → proposed SCION-CUSTOMER-COMMITMENT-R001 (SCION-scion-sdk): commitment-to-service link
+- `pcb-fabrication` → served on main by tracewright-connector (CONN-TRACEWRIGHT-CONNECTOR-R004); the join waits on repository-manager naming the carrier in the workspace manifest
+- `firmware-toolchain` → served on main by firmwright-connector (CONN-FIRMWRIGHT-CONNECTOR-R004); the join waits on repository-manager naming the carrier in the workspace manifest
 
 ### Competency question (executable form)
 
-> Which classes on the print-and-ship chain lack a join on main?
+> Which classes on the print-and-ship chain have a join on main?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `class`. Expected: 2 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `class`. Expected: 17 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -8083,9 +8166,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "salesforce-agent",
    "class": "Opportunity",
    "via": "the customer and the order are the CRM opportunity",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "paperless-ngx-mcp",
@@ -8107,9 +8190,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "nextcloud-agent",
    "class": "File",
    "via": "the build files and the customer packet are shared from the file hub",
-   "join_state": "MISSING",
-   "join_ref": "gap:customer-commitment-link",
-   "join_evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J112",
+   "join_evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "node": "emerald-exchange",
@@ -8229,8 +8312,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
  ],
  "missing": [
   "pcb-fabrication",
-  "firmware-toolchain",
-  "customer-commitment-link"
+  "firmware-toolchain"
  ],
  "domains": [
   "making-hardware",
@@ -8238,21 +8320,36 @@ Run against the fixture graph built from this question's own hop chain: walk the
  ],
  "competency_question": {
   "id": "CQ-UC-Q28",
-  "question": "Which classes on the print-and-ship chain lack a join on main?",
+  "question": "Which classes on the print-and-ship chain have a join on main?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "class"
   },
   "expected": [
+   "CadDrawing",
+   "Render",
+   "Quotation",
    "Opportunity",
-   "File"
+   "PaperlessDocumentReference",
+   "PdfPipeline",
+   "File",
+   "Account",
+   "NodeShape",
+   "Document",
+   "RankedOption",
+   "HardConstraint",
+   "Outcome",
+   "Claim",
+   "AssociationRule",
+   "ClassAssertion",
+   "FederationPlan"
   ]
  }
 }
@@ -8272,16 +8369,16 @@ Run against the fixture graph built from this question's own hop chain: walk the
 | 2 | `trino-mcp` | TrinoCatalog | the query engine re-points at the new catalog | EXISTS · J018 |
 | 3 | `spark-mcp` | SparkApplication | the transform applications are re-pointed at the new tables | EXISTS · J009 |
 | 4 | `kafka-mcp` | CdcConnector | the CDC connectors are cut over topic by topic | MISSING · gap:cdc-table-link |
-| 5 | `sql-mcp` | DatabaseTable | the source tables whose changes flow through CDC | MISSING · gap:code-data-link |
-| 6 | `objectstore-mcp` | Bucket | the table data lands in the new buckets | MISSING · gap:workload-inventory-link |
+| 5 | `sql-mcp` | DatabaseTable | the source tables whose changes flow through CDC | EXISTS · J113 · waits on the engine property declaration |
+| 6 | `objectstore-mcp` | Bucket | the table data lands in the new buckets | EXISTS · J108 · waits on the engine property declaration |
 | 7 | `documentdb-mcp` | DatabaseServer | the document store migrates with the platform | EXISTS · J052 |
-| 8 | `data-science-mcp` | Dataset | the feature datasets are re-pointed at the new tables | MISSING · gap:code-data-link |
-| 9 | `grafana-mcp` | Dashboard | the dashboards are re-pointed at the new sources | MISSING · gap:service-slo-link |
-| 10 | `uptime-kuma-agent` | StatusPage | the status page is re-pointed at the new platform | MISSING · gap:service-slo-link |
-| 11 | `ansible-tower-mcp` | Job | the migration runbook runs as automation jobs | MISSING · gap:workload-inventory-link |
+| 8 | `data-science-mcp` | Dataset | the feature datasets are re-pointed at the new tables | EXISTS · J113 · waits on the engine property declaration |
+| 9 | `grafana-mcp` | Dashboard | the dashboards are re-pointed at the new sources | EXISTS · J115 · waits on the engine property declaration |
+| 10 | `uptime-kuma-agent` | StatusPage | the status page is re-pointed at the new platform | EXISTS · J115 · waits on the engine property declaration |
+| 11 | `ansible-tower-mcp` | Job | the migration runbook runs as automation jobs | EXISTS · J108 · waits on the engine property declaration |
 | 12 | `container-manager-mcp` | K8sCluster | the new cluster hosts the migration | EXISTS · J014 |
-| 13 | `portainer-agent` | Stack | the platform stacks are re-deployed on the new endpoints | MISSING · gap:workload-inventory-link |
-| 14 | `tunnel-manager` | Tunnel | the edge tunnels are cut over | MISSING · gap:network-edge-link |
+| 13 | `portainer-agent` | Stack | the platform stacks are re-deployed on the new endpoints | EXISTS · J108 · waits on the engine property declaration |
+| 14 | `tunnel-manager` | Tunnel | the edge tunnels are cut over | EXISTS · J109 · waits on the engine property declaration |
 | 15 | `medulla-federation` | FederationPlan | the old and new platforms are federated during the cutover | EXISTS · engine grounding |
 | 16 | `medulla-virtual-graph` | VirtualMapping | the virtual graph maps old and new tables one-to-one with source authority | EXISTS · engine grounding |
 | 17 | `medulla-tsdb` | TimeBucket | the freshness and lag metrics are time buckets during the cutover | EXISTS · engine grounding |
@@ -8298,8 +8395,8 @@ Run against the fixture graph built from this question's own hop chain: walk the
 | 28 | `github-agent` | PullRequest | the migration changes land as pull requests | EXISTS · J003 |
 | 29 | `plane-agent` | Issue | the migration tasks are plane Issues | EXISTS · J003 |
 | 30 | `servicenow-api` | Change | the cutover windows are service changes | EXISTS · J021 |
-| 31 | `mattermost-mcp` | Channel | the cutover timeline posts to the response Channel | MISSING · gap:incident-timeline-link |
-| 32 | `langfuse-agent` | Generation | the agent runs during the migration are traced | MISSING · gap:service-slo-link |
+| 31 | `mattermost-mcp` | Channel | the cutover timeline posts to the response Channel | EXISTS · J111 · waits on the engine property declaration |
+| 32 | `langfuse-agent` | Generation | the agent runs during the migration are traced | EXISTS · J115 · waits on the engine property declaration |
 | 33 | `medulla-owl-reasoner` | ClassAssertion | the catalog, table and pipeline classes classify onto one vocabulary | EXISTS · engine grounding |
 | 34 | `medulla-sdlc` | ControlGate | the cutover gate approves each wave | EXISTS · engine grounding |
 
@@ -8326,18 +8423,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 
 ### Missing joins this question exposes
 
-- `code-data-link` → proposed SCION-CODE-DATA-R001 (SCION-scion-sdk): code-to-data link
-- `cdc-table-link` → proposed SCION-CDC-TABLE-R001 (SCION-scion-sdk): table-to-stream link
-- `service-slo-link` → proposed SCION-SERVICE-SLO-R001 (SCION-scion-sdk): service-to-SLO link
-- `workload-inventory-link` → proposed SCION-WORKLOAD-INVENTORY-R001 (SCION-scion-sdk): workload inventory link
-- `network-edge-link` → proposed SCION-NETWORK-EDGE-R001 (SCION-scion-sdk): network edge link
-- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
+- `cdc-table-link` → SCION-CDC-TABLE-R001 filed in scion-sdk (3a7edf06); the join waits on kafka-mcp: the table side emits on main, the stream side never landed
 
 ### Competency question (executable form)
 
 > Which nodes does the replatform walk mark MISSING, and what do they gate?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 11 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 1 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -8383,17 +8475,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "sql-mcp",
    "class": "DatabaseTable",
    "via": "the source tables whose changes flow through CDC",
-   "join_state": "MISSING",
-   "join_ref": "gap:code-data-link",
-   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
+   "join_state": "EXISTS",
+   "join_ref": "J113",
+   "join_evidence": "code-data-link contract SCION-SOURCE-INGEST-R926.9 on scion-sdk main @ 95d0ec4; emitters on main: sql-mcp @ c42ec95 (DatabaseTable; CONN-SQL-MCP-CONNECTOR-CONTENT-R009; tests/test_link_emission.py::test_a_table_carries_the_normalized_key_of_each_contract), vector-mcp @ 0eee79d (VectorCollection; CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003; tests/test_link_emission.py::test_a_collection_carries_the_normalized_key_of_its_store_and_name); waits on the engine property declaration: medulla core @ c08fdc7 declares no readsData (only readsDataset for transformation runs; the derived-property row is planned in the gap-ledger, M-5)"
   },
   {
    "node": "objectstore-mcp",
    "class": "Bucket",
    "via": "the table data lands in the new buckets",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "documentdb-mcp",
@@ -8407,33 +8499,33 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "data-science-mcp",
    "class": "Dataset",
    "via": "the feature datasets are re-pointed at the new tables",
-   "join_state": "MISSING",
-   "join_ref": "gap:code-data-link",
-   "join_evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
+   "join_state": "EXISTS",
+   "join_ref": "J113",
+   "join_evidence": "code-data-link contract SCION-SOURCE-INGEST-R926.9 on scion-sdk main @ 95d0ec4; emitters on main: sql-mcp @ c42ec95 (DatabaseTable; CONN-SQL-MCP-CONNECTOR-CONTENT-R009; tests/test_link_emission.py::test_a_table_carries_the_normalized_key_of_each_contract), vector-mcp @ 0eee79d (VectorCollection; CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003; tests/test_link_emission.py::test_a_collection_carries_the_normalized_key_of_its_store_and_name); waits on the engine property declaration: medulla core @ c08fdc7 declares no readsData (only readsDataset for transformation runs; the derived-property row is planned in the gap-ledger, M-5)"
   },
   {
    "node": "grafana-mcp",
    "class": "Dashboard",
    "via": "the dashboards are re-pointed at the new sources",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "uptime-kuma-agent",
    "class": "StatusPage",
    "via": "the status page is re-pointed at the new platform",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "ansible-tower-mcp",
    "class": "Job",
    "via": "the migration runbook runs as automation jobs",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "container-manager-mcp",
@@ -8447,17 +8539,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "portainer-agent",
    "class": "Stack",
    "via": "the platform stacks are re-deployed on the new endpoints",
-   "join_state": "MISSING",
-   "join_ref": "gap:workload-inventory-link",
-   "join_evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J108",
+   "join_evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)"
   },
   {
    "node": "tunnel-manager",
    "class": "Tunnel",
    "via": "the edge tunnels are cut over",
-   "join_state": "MISSING",
-   "join_ref": "gap:network-edge-link",
-   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J109",
+   "join_evidence": "network-edge-link contract SCION-SOURCE-INGEST-R926.10 on scion-sdk main @ 95d0ec4; emitters on main: caddy-mcp @ a58cdd7 (Upstream; CONN-CADDY-MCP-R003; tests/test_link_emission.py::test_an_upstream_source_record_mints_the_key_of_its_dial_host), cloudflare-mcp @ 5c7a149 (CloudflareOperation; CONN-CLOUDFLARE-MCP-R026; tests/test_link_emission.py::test_a_record_mints_the_shared_hostname_key_through_the_contract), adguard-home-agent @ a25584b, technitium-dns-mcp @ 8885b7a; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHostname (the derived-property row is planned in the gap-ledger, M-6)"
   },
   {
    "node": "medulla-federation",
@@ -8591,17 +8683,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "mattermost-mcp",
    "class": "Channel",
    "via": "the cutover timeline posts to the response Channel",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "langfuse-agent",
    "class": "Generation",
    "via": "the agent runs during the migration are traced",
-   "join_state": "MISSING",
-   "join_ref": "gap:service-slo-link",
-   "join_evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "join_state": "EXISTS",
+   "join_ref": "J115",
+   "join_evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)"
   },
   {
    "node": "medulla-owl-reasoner",
@@ -8664,12 +8756,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "seal agent proves the claim and seals each wave's verdict"
  ],
  "missing": [
-  "code-data-link",
-  "cdc-table-link",
-  "service-slo-link",
-  "workload-inventory-link",
-  "network-edge-link",
-  "incident-timeline-link"
+  "cdc-table-link"
  ],
  "domains": [
   "data-platforms",
@@ -8690,17 +8777,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "collect": "node"
   },
   "expected": [
-   "kafka-mcp",
-   "sql-mcp",
-   "objectstore-mcp",
-   "data-science-mcp",
-   "grafana-mcp",
-   "uptime-kuma-agent",
-   "ansible-tower-mcp",
-   "portainer-agent",
-   "tunnel-manager",
-   "mattermost-mcp",
-   "langfuse-agent"
+   "kafka-mcp"
   ]
  }
 }
@@ -8719,25 +8796,25 @@ Run against the fixture graph built from this question's own hop chain: walk the
 | 1 | `salesforce-agent` | Contact | the customer contacts the vendor's CRM held | EXISTS · J040 |
 | 2 | `twenty-mcp` | CrmNote | the notes the vendor kept on the same customers | EXISTS · J021 |
 | 3 | `emerald-exchange` | KYCRecord | the KYC records the vendor held | EXISTS · J021 |
-| 4 | `onetrust-api` | DataSubject | the data subjects whose personal data the vendor processed | MISSING · gap:control-evidence-link |
+| 4 | `onetrust-api` | DataSubject | the data subjects whose personal data the vendor processed | EXISTS · J110 · waits on the engine property declaration |
 | 5 | `onetrust-api` | PrivacyIncident | the breach is a PrivacyIncident in the privacy register | EXISTS · J028 |
-| 6 | `ciso-assistant-api` | Incident | the security incident opens in the compliance platform | MISSING · gap:control-evidence-link |
+| 6 | `ciso-assistant-api` | Incident | the security incident opens in the compliance platform | EXISTS · J110 · waits on the engine property declaration |
 | 7 | `legal-peripherals-mcp` | RegulatoryFiling | the breach notifications are regulatory filings | EXISTS · J021 |
 | 8 | `legal-peripherals-mcp` | Obligation | the notification obligations by statute and by contract | EXISTS · J021 |
 | 9 | `openbao-mcp` | Credential | the vendor's secret store held our integration credentials | EXISTS · J052 |
 | 10 | `vaultwarden-mcp` | VaultwardenLoginItem | the vault items the vendor's staff held | EXISTS · J017 |
-| 11 | `github-agent` | PullRequest | the vendor's public repository leaked the token | MISSING · gap:secret-repo-reference |
+| 11 | `github-agent` | PullRequest | the vendor's public repository leaked the token | EXISTS · J106 · waits on the engine property declaration |
 | 12 | `dockerhub-api` | AccessToken | the registry tokens the leak exposes | EXISTS · J017 |
 | 13 | `lgtm-mcp` | AlertGroup | the scanner's alert group fired on the leak | EXISTS · J059 |
 | 14 | `keycloak-agent` | User | the vendor's IdP accounts for our federated users | EXISTS · J040 |
 | 15 | `okta-agent` | GroupRule | the group rules that should have contained the anomalous access | EXISTS · J044 |
-| 16 | `microsoft-agent` | SecurityIncident | the M365 security incident correlates the sign-in anomalies | MISSING · gap:incident-timeline-link |
-| 17 | `servicenow-api` | Incident | the incident record opens the change | MISSING · gap:incident-timeline-link |
-| 18 | `mattermost-mcp` | Channel | the response timeline posts to the Channel | MISSING · gap:incident-timeline-link |
-| 19 | `listmonk-api` | TransactionalMessage | the customer notices run as transactional messages | MISSING · gap:incident-timeline-link |
+| 16 | `microsoft-agent` | SecurityIncident | the M365 security incident correlates the sign-in anomalies | EXISTS · J111 · waits on the engine property declaration |
+| 17 | `servicenow-api` | Incident | the incident record opens the change | EXISTS · J111 · waits on the engine property declaration |
+| 18 | `mattermost-mcp` | Channel | the response timeline posts to the Channel | EXISTS · J111 · waits on the engine property declaration |
+| 19 | `listmonk-api` | TransactionalMessage | the customer notices run as transactional messages | EXISTS · J111 · waits on the engine property declaration |
 | 20 | `postiz-agent` | SocialNotification | the public statement posts as a social notification | EXISTS · J034 |
-| 21 | `caddy-mcp` | Route | the exposed hostnames are Caddy Routes to their Upstreams | MISSING · gap:network-edge-link |
-| 22 | `cloudflare-mcp` | CloudflareOperation | the edge DNS and proxy operations for the same hostnames | MISSING · gap:network-edge-link |
+| 21 | `caddy-mcp` | Route | the exposed hostnames are Caddy Routes to their Upstreams | EXISTS · J109 · waits on the engine property declaration |
+| 22 | `cloudflare-mcp` | CloudflareOperation | the edge DNS and proxy operations for the same hostnames | EXISTS · J109 · waits on the engine property declaration |
 | 23 | `technitium-dns-mcp` | DnsAdminAccount | the DNS admin account the attacker may hold | EXISTS · J004 |
 | 24 | `tunnel-manager` | SecurityAudit | the audit trail of the tunnels | EXISTS · J010 |
 | 25 | `frigate-mcp` | FrigateDetection | the office camera detections corroborate the physical access | EXISTS · J037 |
@@ -8774,17 +8851,13 @@ Run against the fixture graph built from this question's own hop chain: walk the
 4. compliance agent files the notifications, the timeline and the sealed verdict
 
 ### Missing joins this question exposes
-
-- `control-evidence-link` → proposed SCION-CONTROL-EVIDENCE-R001 (SCION-scion-sdk): control-to-evidence link
-- `incident-timeline-link` → proposed SCION-INCIDENT-TIMELINE-R001 (SCION-scion-sdk): incident-to-timeline link
-- `network-edge-link` → proposed SCION-NETWORK-EDGE-R001 (SCION-scion-sdk): network edge link
-- `secret-repo-reference` → proposed SCION-SECRET-REPO-REFERENCE-R001 (SCION-scion-sdk): secret-to-repository reference
+None remain: every join this question exposes is on main; the steps that wait on the engine property declaration carry that tag in the hop chain above.
 
 ### Competency question (executable form)
 
-> Which nodes does the breach walk mark MISSING, and what do they gate?
+> Which nodes of the breach walk are linked on main, and what do they gate?
 
-Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'MISSING'; collect `node`. Expected: 9 result(s). The machine-readable form is the `competency_question` block of the metadata below.
+Run against the fixture graph built from this question's own hop chain: walk the full hop chain; filter join_state == 'EXISTS'; collect `node`. Expected: 34 result(s). The machine-readable form is the `competency_question` block of the metadata below.
 
 ```json
 {
@@ -8822,9 +8895,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "onetrust-api",
    "class": "DataSubject",
    "via": "the data subjects whose personal data the vendor processed",
-   "join_state": "MISSING",
-   "join_ref": "gap:control-evidence-link",
-   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
+   "join_state": "EXISTS",
+   "join_ref": "J110",
+   "join_evidence": "control-evidence-link contract SCION-SOURCE-INGEST-R926.12 on scion-sdk main @ 95d0ec4; emitters on main: ciso-assistant-api @ e19cb57 (compliance_assessment; CONN-CISO-ASSISTANT-API-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_an_assessment_carries_its_framework_slug_and_reference), servicenow-api @ 611fc77 (Incident; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_an_incident_references_the_control_it_evidences); waits on the engine property declaration: medulla core @ c08fdc7 declares no evidencesControl (the derived-property row is planned in the gap-ledger, M-8)"
   },
   {
    "node": "onetrust-api",
@@ -8838,9 +8911,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "ciso-assistant-api",
    "class": "Incident",
    "via": "the security incident opens in the compliance platform",
-   "join_state": "MISSING",
-   "join_ref": "gap:control-evidence-link",
-   "join_evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
+   "join_state": "EXISTS",
+   "join_ref": "J110",
+   "join_evidence": "control-evidence-link contract SCION-SOURCE-INGEST-R926.12 on scion-sdk main @ 95d0ec4; emitters on main: ciso-assistant-api @ e19cb57 (compliance_assessment; CONN-CISO-ASSISTANT-API-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_an_assessment_carries_its_framework_slug_and_reference), servicenow-api @ 611fc77 (Incident; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_an_incident_references_the_control_it_evidences); waits on the engine property declaration: medulla core @ c08fdc7 declares no evidencesControl (the derived-property row is planned in the gap-ledger, M-8)"
   },
   {
    "node": "legal-peripherals-mcp",
@@ -8878,9 +8951,9 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "github-agent",
    "class": "PullRequest",
    "via": "the vendor's public repository leaked the token",
-   "join_state": "MISSING",
-   "join_ref": "gap:secret-repo-reference",
-   "join_evidence": "No contract key links a repository to its secret-store entry or its scan findings; UC-Q1, UC-Q2 and UC-Q20 need the leak query to walk repository to secret to scan."
+   "join_state": "EXISTS",
+   "join_ref": "J106",
+   "join_evidence": "secret-repo-reference contract SCION-SOURCE-INGEST-R926.14 on scion-sdk main @ 95d0ec4; emitters on main: github-agent @ 077199c (Repository; CONN-GITHUB-AGENT-CONNECTOR-CONTENT-R011; tests/test_secret_repo_link.py::test_repository_edge_mints_the_shared_key_through_the_contract), openbao-mcp @ d2d4eaa (SecretMount; CONN-OPENBAO-MCP-CONNECTOR-CONTENT-R007; tests/test_secret_repo_link.py::test_mount_edge_mints_the_shared_key_through_the_contract), lgtm-mcp @ cbd4cb1 (Alert; CONN-LGTM-MCP-CONNECTOR-CONTENT-R004); waits on the engine property declaration: medulla core @ c08fdc7 declares no securesRepository (the derived-property row is planned in the gap-ledger, M-10)"
   },
   {
    "node": "dockerhub-api",
@@ -8918,33 +8991,33 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "microsoft-agent",
    "class": "SecurityIncident",
    "via": "the M365 security incident correlates the sign-in anomalies",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "servicenow-api",
    "class": "Incident",
    "via": "the incident record opens the change",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "mattermost-mcp",
    "class": "Channel",
    "via": "the response timeline posts to the Channel",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "listmonk-api",
    "class": "TransactionalMessage",
    "via": "the customer notices run as transactional messages",
-   "join_state": "MISSING",
-   "join_ref": "gap:incident-timeline-link",
-   "join_evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "join_state": "EXISTS",
+   "join_ref": "J111",
+   "join_evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)"
   },
   {
    "node": "postiz-agent",
@@ -8958,17 +9031,17 @@ Run against the fixture graph built from this question's own hop chain: walk the
    "node": "caddy-mcp",
    "class": "Route",
    "via": "the exposed hostnames are Caddy Routes to their Upstreams",
-   "join_state": "MISSING",
-   "join_ref": "gap:network-edge-link",
-   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J109",
+   "join_evidence": "network-edge-link contract SCION-SOURCE-INGEST-R926.10 on scion-sdk main @ 95d0ec4; emitters on main: caddy-mcp @ a58cdd7 (Upstream; CONN-CADDY-MCP-R003; tests/test_link_emission.py::test_an_upstream_source_record_mints_the_key_of_its_dial_host), cloudflare-mcp @ 5c7a149 (CloudflareOperation; CONN-CLOUDFLARE-MCP-R026; tests/test_link_emission.py::test_a_record_mints_the_shared_hostname_key_through_the_contract), adguard-home-agent @ a25584b, technitium-dns-mcp @ 8885b7a; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHostname (the derived-property row is planned in the gap-ledger, M-6)"
   },
   {
    "node": "cloudflare-mcp",
    "class": "CloudflareOperation",
    "via": "the edge DNS and proxy operations for the same hostnames",
-   "join_state": "MISSING",
-   "join_ref": "gap:network-edge-link",
-   "join_evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+   "join_state": "EXISTS",
+   "join_ref": "J109",
+   "join_evidence": "network-edge-link contract SCION-SOURCE-INGEST-R926.10 on scion-sdk main @ 95d0ec4; emitters on main: caddy-mcp @ a58cdd7 (Upstream; CONN-CADDY-MCP-R003; tests/test_link_emission.py::test_an_upstream_source_record_mints_the_key_of_its_dial_host), cloudflare-mcp @ 5c7a149 (CloudflareOperation; CONN-CLOUDFLARE-MCP-R026; tests/test_link_emission.py::test_a_record_mints_the_shared_hostname_key_through_the_contract), adguard-home-agent @ a25584b, technitium-dns-mcp @ 8885b7a; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHostname (the derived-property row is planned in the gap-ledger, M-6)"
   },
   {
    "node": "technitium-dns-mcp",
@@ -9114,12 +9187,7 @@ Run against the fixture graph built from this question's own hop chain: walk the
   "privacy agent assembles the data subjects, the obligations and the filings (human approval gate)",
   "compliance agent files the notifications, the timeline and the sealed verdict"
  ],
- "missing": [
-  "control-evidence-link",
-  "incident-timeline-link",
-  "network-edge-link",
-  "secret-repo-reference"
- ],
+ "missing": [],
  "domains": [
   "security",
   "identity",
@@ -9128,28 +9196,53 @@ Run against the fixture graph built from this question's own hop chain: walk the
  ],
  "competency_question": {
   "id": "CQ-UC-Q30",
-  "question": "Which nodes does the breach walk mark MISSING, and what do they gate?",
+  "question": "Which nodes of the breach walk are linked on main, and what do they gate?",
   "query": {
    "fixture": "hop-chain",
    "where": [
     {
      "field": "join_state",
      "op": "==",
-     "value": "MISSING"
+     "value": "EXISTS"
     }
    ],
    "collect": "node"
   },
   "expected": [
+   "salesforce-agent",
+   "twenty-mcp",
+   "emerald-exchange",
+   "onetrust-api",
    "onetrust-api",
    "ciso-assistant-api",
+   "legal-peripherals-mcp",
+   "legal-peripherals-mcp",
+   "openbao-mcp",
+   "vaultwarden-mcp",
    "github-agent",
+   "dockerhub-api",
+   "lgtm-mcp",
+   "keycloak-agent",
+   "okta-agent",
    "microsoft-agent",
    "servicenow-api",
    "mattermost-mcp",
    "listmonk-api",
+   "postiz-agent",
    "caddy-mcp",
-   "cloudflare-mcp"
+   "cloudflare-mcp",
+   "technitium-dns-mcp",
+   "tunnel-manager",
+   "frigate-mcp",
+   "medulla-tsdb",
+   "medulla-owl-reasoner",
+   "medulla-shacl",
+   "medulla-shex",
+   "medulla-prover",
+   "medulla-document",
+   "medulla-decision-policy",
+   "medulla-decision-rank",
+   "medulla-decision-outcomes"
   ]
  }
 }
