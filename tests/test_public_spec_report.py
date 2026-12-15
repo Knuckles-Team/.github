@@ -3,10 +3,21 @@
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from scripts.public_spec_report import committed_specs, evaluate_status, render
+from tests.theme_fixture import FIXTURE_TOKEN_BLOCK
 
 SHA = "a" * 40
 REPO = "arbora"
+
+
+@pytest.fixture(autouse=True)
+def _fixture_token_block(monkeypatch):
+    """Keep the render tests network-free: the block comes from the fixture."""
+    import scripts.public_spec_report as report
+
+    monkeypatch.setattr(report, "default_token_block", lambda: FIXTURE_TOKEN_BLOCK)
 
 
 def status(**changes):
@@ -304,12 +315,16 @@ def test_cli_renders_landed_state_for_a_repository_without_committed_status(
     root = Path(__file__).resolve().parents[1]
     repo = git_source_fixture(tmp_path)
     out = tmp_path / "page.html"
+    token_css = tmp_path / "tokens.css"
+    token_css.write_text(FIXTURE_TOKEN_BLOCK, encoding="utf-8")
     result = subprocess.run(
         [
             sys.executable,
             "scripts/public_spec_report.py",
             "--repo",
             f"{REPO}={repo}",
+            "--token-css",
+            str(token_css),
             "--output",
             str(out),
         ],
