@@ -41,3 +41,7 @@ Audit source: `5e674839fb10e1aea4e3f11468fe804636fdd8b6`. See [complete evidence
 - [ ] T112 [US1] ORG-FRONT-R015 Generate the connector catalogue by domain between the README markers
 - [ ] T113 [US1] ORG-FRONT-R016 Check every generated front-door link offline against the manifest
 - [ ] T114 [US1] ORG-FRONT-R017 Link the ecosystem explainer video from the README
+- [ ] T115 [US1] ORG-FRONT-R018.1 Add the pinned token resolver and the idempotent page injector with their lock, and wire the inject step into the Pages deploy.
+- [ ] T116 [US1] ORG-FRONT-R018.2 Style every published page from the shared theme: emitted token block, variable-only stylesheets, derived domain palette, no remote webfont, no raw colour literal.
+- [ ] T117 [US1] ORG-FRONT-R018.3 Make the pages responsive: fluid multi-column grids from 1024 to 2560 and wider, one-column phone layouts, tables as cards, comfortable touch targets.
+- [ ] T118 [US1] ORG-FRONT-R018.4 Bind the browser render proofs at every viewport with screenshots as CI artifacts only.
