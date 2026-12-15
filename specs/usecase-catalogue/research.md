@@ -57,3 +57,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-2: The flagship band needed three questions over 30 hops; Q5, Q9 and Q20 were extended to 32, 34 and 32 hops. Closed by: ORG-CATALOGUE-R003
 - R-3: Fourteen mechanism gaps existed only in the questions; the join graph now carries all 36 MISSING joins one-to-one with the proposed rows. Closed by: ORG-CATALOGUE-R002
 - R-4: The machine-readable blocks lacked the question text the test must check. Closed by: ORG-CATALOGUE-R003
+
+## Decisions
+
+- D-8: The use-case page's video is the ecosystem explainer video, hosted as a release asset. Reason: one video per repository is the explainer-video skill's model, and the ecosystem video is rendered from this repository's own documents. The explorer page embeds it by release asset URL at the video release cut, and the Pages deploy carries zero video bytes (PIPE-PAGES-R071). Rejected alternatives: a second render owned by the explorer builder (the builder renders question data, not video, and a second source would drift from the README); video inside the Pages artifact (the PIPE-PAGES-R068.3 path — every deploy re-uploads the whole artifact, so the fleet cost grows with every deploy). Status: decided, flagged for owner review.

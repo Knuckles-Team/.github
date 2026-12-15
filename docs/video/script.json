@@ -1,0 +1,18 @@
+{
+  "topic": "the Arbora ecosystem and its use-case catalogue",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {"beat": "hook", "source": "README.md", "text": "Meet the Arbora ecosystem: Medulla, arbora, the Scion SDK, Meristem, Overstory, Tuig and Axil."},
+    {"beat": "framing", "source": "AGENTS.md", "text": "A governed runtime for building agents, connecting operational systems, and recording every action as durable knowledge."},
+    {"beat": "catalogue", "source": "catalogue/questions.md", "text": "Each question chains five to forty hops and ends in a decision or an action."},
+    {"beat": "universe", "source": "catalogue/universe.json", "text": "One universe holds every hop: ninety-eight connectors and twenty-four medulla capabilities."},
+    {"beat": "joins", "source": "catalogue/questions.md", "text": "Every join is marked: EXISTS when a mapping is on main, INFERRABLE when an OWL rule derives it, MISSING when nothing links it yet."},
+    {"beat": "honesty", "source": "catalogue/questions.md", "text": "MISSING means nothing on main links it; a proposed spec row closes it."},
+    {"beat": "honesty", "source": "site/use-cases/index.html", "text": "Hop status is as catalogued, not live-measured."},
+    {"beat": "explorer", "source": "site/use-cases/index.html", "text": "The explorer draws every question as one metro line of hops, colored by its domain."},
+    {"beat": "use", "source": "catalogue/questions.md", "text": "Use one: a leaked deploy token — what can it reach, and how do you close it."},
+    {"beat": "coverage", "source": "catalogue/coverage.md", "text": "Coverage is re-derived from the committed files: every universe entry is exercised by a question."},
+    {"beat": "callback", "source": "AGENTS.md", "text": "Every requirement lives in the owning repository's specs tree; the owner named on the row is the authority."}
+  ]
+}

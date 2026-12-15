@@ -1,6 +1,6 @@
 # ORG-CATALOGUE — Use-case catalogue
 
-Owner: pipelines. Cross-repo IDs: none.
+Owner: pipelines. Cross-repo IDs: PIPE-PAGES-R071 (the video hosting rule the ecosystem video follows: release assets, never a Pages artifact).
 
 ## Delivery mapping
 
