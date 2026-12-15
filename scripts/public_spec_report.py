@@ -27,6 +27,17 @@ except ImportError:  # direct script invocation from the workflow
     from authority_register import register_summary
     from requirement_progress import progress, requirement_rows
 
+try:
+    from .site_tokens import token_css
+except ImportError:  # direct script invocation from the workflow
+    from site_tokens import token_css
+
+
+def default_token_block() -> str:
+    """The verified token block from the pinned package (ORG-FRONT-R018.1)."""
+    return token_css()
+
+
 REPOS = (
     ".github",
     "medulla",
@@ -379,19 +390,27 @@ def repo_summary(rows: list[dict[str, Any]]) -> str:
         everything.extend(owned)
         done = progress(owned)
         lines.append(
-            f"<tr><td>{escape(repo)}</td><td>{done['specified']}</td>"
-            f"<td>{done['landed']}</td><td>{done['verified']}</td>"
-            f"<td>{done['retired']}</td><td>{done['unknown']}</td>"
-            f"<td>{done['delivered']}</td><td>{done['total']}</td>"
-            f"<td>{done['percent']}%</td></tr>"
+            f'<tr><td data-label="Repository">{escape(repo)}</td>'
+            f'<td data-label="Specified">{done["specified"]}</td>'
+            f'<td data-label="Landed">{done["landed"]}</td>'
+            f'<td data-label="Verified">{done["verified"]}</td>'
+            f'<td data-label="Retired">{done["retired"]}</td>'
+            f'<td data-label="Unknown">{done["unknown"]}</td>'
+            f'<td data-label="Delivered (landed + verified)">{done["delivered"]}</td>'
+            f'<td data-label="Active requirements">{done["total"]}</td>'
+            f'<td data-label="Complete">{done["percent"]}%</td></tr>'
         )
     done = progress(everything)
     lines.append(
-        f"<tr><th>All repositories</th><th>{done['specified']}</th>"
-        f"<th>{done['landed']}</th><th>{done['verified']}</th>"
-        f"<th>{done['retired']}</th><th>{done['unknown']}</th>"
-        f"<th>{done['delivered']}</th><th>{done['total']}</th>"
-        f"<th>{done['percent']}%</th></tr>"
+        f'<tr><th data-label="Repository">All repositories</th>'
+        f'<th data-label="Specified">{done["specified"]}</th>'
+        f'<th data-label="Landed">{done["landed"]}</th>'
+        f'<th data-label="Verified">{done["verified"]}</th>'
+        f'<th data-label="Retired">{done["retired"]}</th>'
+        f'<th data-label="Unknown">{done["unknown"]}</th>'
+        f'<th data-label="Delivered (landed + verified)">{done["delivered"]}</th>'
+        f'<th data-label="Active requirements">{done["total"]}</th>'
+        f'<th data-label="Complete">{done["percent"]}%</th></tr>'
     )
     return (
         "<table><thead><tr><th>Repository</th><th>Specified</th><th>Landed</th><th>Verified</th>"
@@ -422,9 +441,11 @@ def render(
     rows: list[dict[str, Any]],
     source_time: str = "unknown",
     register: list[dict[str, Any]] | None = None,
+    token_block: str | None = None,
 ) -> str:
     delivery_counts = Counter(row["delivery"] for row in rows)
     acceptance_counts = Counter(row["acceptance"] for row in rows)
+    block = token_block if token_block is not None else default_token_block()
 
     def badge(state: str) -> str:
         return f'<span class="badge {escape(state.lower())}">{escape(state.replace("_", " "))}</span>'
@@ -444,9 +465,12 @@ def render(
         )
         body.append(
             f'<tr data-repo="{repo}" data-delivery="{escape(row["delivery"])}" data-acceptance="{escape(row["acceptance"])}">'
-            f'<td><a href="{spec_url}">{escape(row["spec_id"])}</a></td><td>{repo}</td>'
-            f"<td>{badge(row['delivery'])}</td><td>{badge(row['acceptance'])}</td>"
-            f"<td>{progress_cell(row)}</td><td>{proof}{issue}</td></tr>"
+            f'<td data-label="Specification"><a href="{spec_url}">{escape(row["spec_id"])}</a></td>'
+            f'<td data-label="Owner">{repo}</td>'
+            f'<td data-label="Delivery">{badge(row["delivery"])}</td>'
+            f'<td data-label="Acceptance">{badge(row["acceptance"])}</td>'
+            f'<td data-label="Requirements delivered">{progress_cell(row)}</td>'
+            f'<td data-label="Public evidence / issue">{proof}{issue}</td></tr>'
         )
 
     def revision_item(repo: str, revision: str | tuple[str, str]) -> str:
@@ -489,11 +513,42 @@ def render(
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arbora public specification status</title>
 <style>
-:root {{ color-scheme: light dark; font: 16px system-ui, sans-serif; }} body {{ max-width: 100rem; margin: auto; padding: 1.5rem; }}
-table {{ width: 100%; border-collapse: collapse; }} th,td {{ padding: .5rem; border-bottom: 1px solid #8886; text-align: left; vertical-align: top; }}
-th {{ position: sticky; top: 0; background: Canvas; }} .badge {{ border: 1px solid #888; border-radius: .4rem; padding: .12rem .35rem; white-space: nowrap; }}
-.accepted,.landed,.closed {{ border-color: #18964a; }} .failed,.rejected {{ border-color: #c33; }} .issue {{ display: block; color: #b33; }}
-progress {{ width: 6rem; }} details ul {{ margin: .3rem 0; padding-left: 1.1rem; }} label {{ display: inline-block; margin: .3rem 1rem .3rem 0; }} input,select {{ font: inherit; padding: .3rem; }}
+{block}
+:root {{ color-scheme: light dark; }}
+:root[data-theme=dark] {{ color-scheme: dark; }}
+@media (prefers-color-scheme:dark) {{ :root:not([data-theme=light]) {{ color-scheme: dark; }} }}
+* {{ box-sizing: border-box; }}
+body {{ margin: 0 auto; max-width: 100rem; padding: var(--space-6) var(--space-4); background: var(--background); color: var(--foreground); font-family: system-ui, sans-serif; font-size: var(--text-body); line-height: var(--text-body-leading); }}
+h1 {{ font-size: var(--text-display); line-height: var(--text-display-leading); margin: 0 0 var(--space-4); }}
+h2 {{ font-size: var(--text-heading); line-height: var(--text-heading-leading); margin: var(--space-8) 0 var(--space-3); }}
+p {{ max-width: var(--measure-reading); }}
+a {{ color: var(--status-info); text-underline-offset: 2px; }}
+a:hover {{ color: var(--ring); }}
+a:focus-visible {{ outline: 3px solid var(--ring); outline-offset: 2px; border-radius: var(--radius-control); }}
+table {{ width: 100%; border-collapse: collapse; margin: var(--space-3) 0; }}
+th,td {{ padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }}
+th {{ position: sticky; top: 0; background: var(--card); font-size: var(--text-ui); }}
+.badge {{ border: 1px solid var(--border); border-radius: var(--radius-control); padding: 0 var(--space-1); white-space: nowrap; }}
+.accepted,.landed,.closed {{ border-color: var(--status-success); }}
+.verified {{ border-color: var(--status-success); }}
+.failed,.rejected {{ border-color: var(--destructive); }}
+.issue {{ display: block; color: var(--destructive); }}
+progress {{ width: 6rem; accent-color: var(--primary); }}
+details ul {{ margin: var(--space-1) 0; padding-left: var(--space-4); }}
+summary {{ min-height: var(--target-comfortable); padding-block: var(--space-2); }}
+label {{ display: inline-block; margin: var(--space-1) var(--space-4) var(--space-1) 0; }}
+input,select {{ font: inherit; padding: var(--space-1) var(--space-2); min-height: var(--target-comfortable); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--card); color: var(--foreground); }}
+input:focus-visible,select:focus-visible {{ outline: 3px solid var(--ring); outline-offset: 2px; }}
+@media(min-width:1500px) {{ body {{ max-width: 120rem; }} }}
+@media(max-width:760px) {{
+table thead {{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }}
+table tbody, table tr, table td, table tbody th {{ display: block; }}
+table tr {{ border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--card); padding: var(--space-3); margin-bottom: var(--space-3); box-shadow: var(--elevation-1); }}
+table td, table tbody th {{ border: 0; padding: var(--space-1) 0; }}
+table td::before, table tbody th::before {{ content: attr(data-label); display: block; font-size: var(--text-meta); line-height: var(--text-meta-leading); color: var(--muted-foreground); }}
+label {{ display: block; margin: var(--space-2) 0; }}
+input,select {{ width: 100%; }}
+}}
 </style></head><body>
 <main><p><a href="./">Arbora ecosystem</a> · <a href="https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md">Contribute</a></p><h1>Arbora public specification status</h1>
 <p>Snapshot through {escape(source_time)} from the committed <code>specs/</code> revisions listed below in the public repositories. The repository specs and linked CI results are the evidence; source presence alone cannot establish completion.</p>
@@ -549,6 +604,12 @@ def main() -> int:
         required=True,
         help="HTML output path (for the organization hub: site/spec-status.html)",
     )
+    parser.add_argument(
+        "--token-css",
+        type=Path,
+        help="Render with a provided token CSS file; the default fetches the "
+        "pinned design-token package and verifies it against the lock",
+    )
     args = parser.parse_args()
     paths: dict[str, Path] = {}
     if args.checkouts_root:
@@ -585,8 +646,15 @@ def main() -> int:
         rows.extend(found)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     source_time = max(source_times).astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC")
+    token_block = args.token_css.read_text(encoding="utf-8") if args.token_css else None
     args.output.write_text(
-        render(revisions, rows, source_time, register=committed_register()),
+        render(
+            revisions,
+            rows,
+            source_time,
+            register=committed_register(),
+            token_block=token_block,
+        ),
         encoding="utf-8",
     )
     print(f"Wrote {args.output}: {len(rows)} committed public specs", file=sys.stderr)
