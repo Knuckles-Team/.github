@@ -1,6 +1,6 @@
 {
  "schema": "knuckles-ecosystem/usecase-catalogue/universe-v1",
- "description": "The use-case catalogue universe: every connector the workspace manifest names (plus the showcase-approved finance connector), and the medulla native capabilities as first-class hops. Every entry is grounded in its repository's declared contracts, tool lists and ontology packs. The join graph marks every cross-entry link EXISTS (a mapping is on main), INFERRABLE (an OWL rule on main would derive it) or MISSING (nothing on main links it; a gap row proposes it).",
+ "description": "The use-case catalogue universe: every connector the workspace manifest names (plus the showcase-approved finance connector), and the medulla native capabilities as first-class hops. Every entry is grounded in its repository's declared contracts, tool lists and ontology packs. The join graph marks every cross-entry link EXISTS (a mapping is on main), INFERRABLE (an OWL rule on main would derive it) or MISSING (the catalogue cannot ground it on an entry yet; a gap row proposes it).",
  "entries": [
   {
    "name": "adguard-home-agent",
@@ -19019,10 +19019,12 @@
    "kind": "connector",
    "source": "workspace-manifest",
    "domain": "mobility",
-   "description": "MCP connector for operator GBFS bikeshare feeds.",
+   "description": "MCP connector for operator GBFS bikeshare feeds, traffic counts and planned road projects.",
    "classes": [
     "BikeshareStation",
-    "TransitSyncRun"
+    "TransitSyncRun",
+    "TrafficCount",
+    "RoadProject"
    ],
    "relations": [
     "syncsSystem"
@@ -19036,14 +19038,34 @@
      "instance": "TRANSIT_MOBILITY_BASE_URL",
      "read_tool": "transit_mobility_get_station_information",
      "federation_key": "station_id"
+    },
+    {
+     "location": "transit_mobility_traffic_count",
+     "holds": [
+      "TrafficCount"
+     ],
+     "instance": "TRANSIT_MOBILITY_BASE_URL",
+     "read_tool": "transit_mobility_traffic_counts",
+     "federation_key": "count_id"
+    },
+    {
+     "location": "transit_mobility_road_project",
+     "holds": [
+      "RoadProject"
+     ],
+     "instance": "TRANSIT_MOBILITY_BASE_URL",
+     "read_tool": "transit_mobility_planned_road_projects",
+     "federation_key": "project_id"
     }
    ],
    "tools_read": [
     "transit_mobility_get_station_information",
-    "transit_mobility_get_station_status"
+    "transit_mobility_get_station_status",
+    "transit_mobility_traffic_counts",
+    "transit_mobility_planned_road_projects"
    ],
    "tools_write": [],
-   "tool_count": 2,
+   "tool_count": 4,
    "grounding": "transit-mobility-mcp: connector_contracts.py / surface contracts, MCP tool list, ontology pack (repo-relative paths)"
   },
   {
@@ -24379,7 +24401,7 @@
      "class": "IdentityUser"
     }
    ],
-   "evidence": "medulla core ontology identity-links-v1: ':aliasOf ... entails owl:sameAs, so reasoning merges the two identities' (crates/medulla-core/ontology/identity-links-v1.ttl); the module is never attached by default and no connector emits alias links on main, so the data side is a MISSING join (see the identity-alias gap row)"
+   "evidence": "medulla core ontology identity-links-v1: ':aliasOf ... entails owl:sameAs, so reasoning merges the two identities' (crates/medulla-core/ontology/identity-links-v1.ttl); the module is attached per tenant; the data side is join J102: keycloak-agent and gramps-mcp emit identity alias links on main"
   },
   {
    "id": "J081",
@@ -24392,7 +24414,7 @@
      "class": "Food"
     }
    ],
-   "evidence": "nutrition-v1 declares owl:propertyChainAxiom ( :bearerOf :requirementForNutrient ) (crates/medulla-core/ontology/nutrition-v1.ttl); wger-agent's Ingredient subClassOf nutrition-v1:Food and its MealEntry subClassOf nutrition-v1:MealPlanEntry on main, so the chain derives the requirement link. The recipe side (mealie-mcp) declares no core mapping yet, so a recipe-to-nutrient join is a MISSING data gap (meal-nutrition-link)"
+   "evidence": "nutrition-v1 declares owl:propertyChainAxiom ( :bearerOf :requirementForNutrient ) (crates/medulla-core/ontology/nutrition-v1.ttl); wger-agent's Ingredient subClassOf nutrition-v1:Food and its MealEntry subClassOf nutrition-v1:MealPlanEntry on main, so the chain derives the requirement link; the recipe side (mealie-mcp) maps its Recipe nutrition block onto the vocabulary and both sides emit requiresNutrient keys on main (data-side join J117)"
   },
   {
    "id": "J082",
@@ -24431,7 +24453,7 @@
    "proposed": "parcel-records",
    "holds": "county parcel boundaries, ownership and appraisal records",
    "endpoints": [],
-   "evidence": "No connector on main holds parcel-level land records; question UC-Q9 needs them per parcel; per the consolidation rule this family is carried by land-records-connector (new; name provisional), row CONN-LAND-RECORDS-R001, not a new standalone connector."
+   "evidence": "deedline-connector serves typed parcel and appraisal record sources on main @ 3e80366 (row CONN-DEEDLINE-CONNECTOR-R004, filed 7b29c6b; bound test tests/test_connector_sources.py::test_parcel_source_maps_the_declared_fields), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J085",
@@ -24440,7 +24462,7 @@
    "proposed": "zoning-land-use",
    "holds": "zoning and land-use map layers with parcel-level designations",
    "endpoints": [],
-   "evidence": "No connector on main holds zoning designations; UC-Q9 needs them for every allowed use; per the consolidation rule this family is carried by land-records-connector (new; name provisional), row CONN-LAND-RECORDS-R002, not a new standalone connector."
+   "evidence": "deedline-connector serves typed zoning and land-use map sources on main @ 3e80366 (row CONN-DEEDLINE-CONNECTOR-R005, filed 7b29c6b; bound test tests/test_connector_sources.py::test_zoning_sources_map_district_code_and_designation), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J086",
@@ -24449,7 +24471,7 @@
    "proposed": "flood-hazard",
    "holds": "flood hazard zones, live river and wetland gauges, storm-surge output and rainfall frequency",
    "endpoints": [],
-   "evidence": "No connector on main holds flood hazard or gauge data; UC-Q9 needs flood frequency per parcel; per the consolidation rule this family is carried by breakwater-connector (queued), row CONN-BREAKWATER-R001, not a new standalone connector."
+   "evidence": "breakwater-connector serves flood hazard, gauge, surge and rainfall reads on main @ b09df8c (row CONN-BREAKWATER-CONNECTOR-R004, filed 44351c7; bound test tests/test_hazard_reads.py::test_rainfall_operation_calls_its_endpoint_and_returns_the_table_text), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J087",
@@ -24458,7 +24480,7 @@
    "proposed": "storm-tracks",
    "holds": "hurricane and named-storm track feeds",
    "endpoints": [],
-   "evidence": "The cyclone connector serves advisories and positions; storm track history and inland penetration are not on main (UC-Q9); per the consolidation rule this family is carried by breakwater-connector (queued), row CONN-BREAKWATER-R002, not a new standalone connector."
+   "evidence": "breakwater-connector serves storm track history and inland penetration reads on main @ b09df8c (row CONN-BREAKWATER-CONNECTOR-R005, filed 44351c7; bound test tests/test_hazard_reads.py::test_storm_track_history_calls_its_endpoint_with_the_storm_identifier), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J088",
@@ -24467,7 +24489,7 @@
    "proposed": "crime-incidents",
    "holds": "recorded crime incident feeds",
    "endpoints": [],
-   "evidence": "No connector on main holds crime incidents; UC-Q9 needs them for risk ranking; per the consolidation rule this family is carried by community-data-connector (new; name provisional), row CONN-COMMUNITY-DATA-R002, not a new standalone connector."
+   "evidence": "townsquare-connector serves recorded crime incident reads on main @ 8bcd6d9 (row CONN-TOWNSQUARE-CONNECTOR-R004, filed 625ebad; bound test tests/test_connector_sources.py::test_incident_source_maps_place_and_time), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J089",
@@ -24476,7 +24498,7 @@
    "proposed": "census-community",
    "holds": "census and community survey statistics",
    "endpoints": [],
-   "evidence": "No connector on main holds census statistics; UC-Q9 needs them for demand and workforce; per the consolidation rule this family is carried by community-data-connector (new; name provisional), row CONN-COMMUNITY-DATA-R001, not a new standalone connector."
+   "evidence": "townsquare-connector serves the ACS 5-year census source on main @ 8bcd6d9 (api_client.py::CensusApi.acs5_data; connector_sources.py declares census_census_data; no dedicated family row was filed), but the workspace manifest does not name townsquare-connector, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J090",
@@ -24485,7 +24507,7 @@
    "proposed": "soils",
    "holds": "soil survey maps and capability classes",
    "endpoints": [],
-   "evidence": "No connector on main holds soils; UC-Q9 needs them for buildability and farmland value; per the consolidation rule this family is carried by stratigraph-connector (queued), row CONN-STRATIGRAPH-R001, not a new standalone connector."
+   "evidence": "stratigraph-connector serves soil survey map and capability class reads on main @ adb2c52 (row CONN-STRATIGRAPH-CONNECTOR-R004, filed 93273bd; bound test tests/test_land_reads.py::test_soil_operations_call_their_endpoints), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J091",
@@ -24494,7 +24516,7 @@
    "proposed": "elevation-lidar",
    "holds": "elevation, terrain and lidar surfaces",
    "endpoints": [],
-   "evidence": "The terrain connector serves point elevations; parcel-scale terrain and lidar are not on main (UC-Q9); per the consolidation rule this family is carried by stratigraph-connector (queued), row CONN-STRATIGRAPH-R002, not a new standalone connector."
+   "evidence": "stratigraph-connector serves parcel-scale elevation and lidar reads on main @ adb2c52 (row CONN-STRATIGRAPH-CONNECTOR-R005, filed 93273bd; bound test tests/test_land_reads.py::test_elevation_point_calls_its_endpoint), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J092",
@@ -24503,7 +24525,7 @@
    "proposed": "wetlands",
    "holds": "wetland inventory and jurisdictional determinations",
    "endpoints": [],
-   "evidence": "No connector on main holds wetlands; UC-Q9 needs them for developable area; per the consolidation rule this family is carried by stratigraph-connector (queued), row CONN-STRATIGRAPH-R003, not a new standalone connector."
+   "evidence": "stratigraph-connector serves wetland inventory and determination reads on main @ adb2c52 (row CONN-STRATIGRAPH-CONNECTOR-R006, filed 93273bd; bound test tests/test_land_reads.py::test_wetland_features_calls_its_endpoint_and_returns_the_classification), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J093",
@@ -24512,7 +24534,7 @@
    "proposed": "protected-species",
    "holds": "protected species ranges and survey windows",
    "endpoints": [],
-   "evidence": "The wildlife connector serves observations; species range and survey-window layers are not on main (UC-Q9); per the consolidation rule this family is carried by fieldguide-connector (queued), row CONN-FIELDGUIDE-R001, not a new standalone connector."
+   "evidence": "fieldguide-connector serves protected species range and survey window reads on main @ a4ca89c (row CONN-FIELDGUIDE-CONNECTOR-R004, filed 5256733; bound test tests/test_protected_species.py::test_threat_status_calls_its_endpoint_with_the_taxon_key), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J094",
@@ -24521,7 +24543,7 @@
    "proposed": "environmental-sites",
    "holds": "environmental cleanup sites and permitted facilities",
    "endpoints": [],
-   "evidence": "No connector on main holds permitted-facility or cleanup-site records (UC-Q9); per the consolidation rule this family is carried by infra-sites-connector (new; name provisional), row CONN-INFRA-SITES-R004, not a new standalone connector."
+   "evidence": "utilityline-connector serves environmental cleanup site and permitted facility reads on main @ bc08f67 (row CONN-UTILITYLINE-CONNECTOR-R007, filed accaeba; bound test tests/test_connector_sources.py::test_environmental_site_source_maps_registry_id_permits_and_status), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J095",
@@ -24530,7 +24552,7 @@
    "proposed": "oil-gas-wells",
    "holds": "oil and gas well and pipeline records from the state regulator",
    "endpoints": [],
-   "evidence": "No connector on main holds well or pipeline records (UC-Q9); per the consolidation rule this family is carried by infra-sites-connector (new; name provisional), row CONN-INFRA-SITES-R003, not a new standalone connector."
+   "evidence": "utilityline-connector serves oil and gas well and pipeline reads on main @ bc08f67 (row CONN-UTILITYLINE-CONNECTOR-R006, filed accaeba; bound test tests/test_connector_sources.py::test_well_source_maps_identifier_status_operator_and_county), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J096",
@@ -24539,7 +24561,7 @@
    "proposed": "power-grid",
    "holds": "power grid, interconnection queue and utility service areas",
    "endpoints": [],
-   "evidence": "No connector on main holds grid or interconnection data (UC-Q9); per the consolidation rule this family is carried by infra-sites-connector (new; name provisional), row CONN-INFRA-SITES-R001, not a new standalone connector."
+   "evidence": "utilityline-connector serves power grid queue and service area reads on main @ bc08f67 (row CONN-UTILITYLINE-CONNECTOR-R004, filed accaeba; bound test tests/test_connector_sources.py::test_power_grid_queue_source_maps_its_fields), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J097",
@@ -24548,7 +24570,7 @@
    "proposed": "groundwater",
    "holds": "groundwater levels and water district boundaries",
    "endpoints": [],
-   "evidence": "No connector on main holds groundwater or district data (UC-Q9); per the consolidation rule this family is carried by infra-sites-connector (new; name provisional), row CONN-INFRA-SITES-R002, not a new standalone connector."
+   "evidence": "utilityline-connector serves groundwater level and water district reads on main @ bc08f67 (row CONN-UTILITYLINE-CONNECTOR-R005, filed accaeba; bound test tests/test_connector_sources.py::test_water_district_source_maps_name_and_status), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J098",
@@ -24557,16 +24579,23 @@
    "proposed": "broadband",
    "holds": "broadband availability and service area records",
    "endpoints": [],
-   "evidence": "No connector on main holds broadband availability (UC-Q9); per the consolidation rule this family is carried by community-data-connector (new; name provisional), row CONN-COMMUNITY-DATA-R004, not a new standalone connector."
+   "evidence": "townsquare-connector serves broadband availability and service area reads on main @ 8bcd6d9 (row CONN-TOWNSQUARE-CONNECTOR-R006, filed 625ebad; bound test tests/test_connector_sources.py::test_broadband_source_maps_provider_technology_and_speed_tier), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J099",
-   "state": "MISSING",
-   "kind": "proposed-source",
-   "proposed": "traffic-planning",
-   "holds": "traffic counts and planned road projects",
-   "endpoints": [],
-   "evidence": "The mobility connector serves live transit; counts and planned projects are not on main (UC-Q9); per the consolidation rule this family is carried by transit-mobility-mcp (existing repo; R001-R005 filed), row CONN-TRANSIT-MOBILITY-MCP-R006, not a new standalone connector."
+   "state": "EXISTS",
+   "kind": "connector-source",
+   "endpoints": [
+    {
+     "entry": "transit-mobility-mcp",
+     "class": "TrafficCount"
+    },
+    {
+     "entry": "transit-mobility-mcp",
+     "class": "RoadProject"
+    }
+   ],
+   "evidence": "traffic-planning delivered inside the catalogued entry transit-mobility-mcp on main @ cc0f06e: connector_sources.py declares the two traffic sources (transit_mobility_traffic_counts with record_type TrafficCount, transit_mobility_planned_road_projects with record_type RoadProject), ontology transit-mobility.ttl declares both classes, row CONN-TRANSIT-MOBILITY-MCP-R006 (filed d0f8193), bound test tests/test_api_client.py::test_traffic_operations_call_their_endpoints"
   },
   {
    "id": "J100",
@@ -24575,7 +24604,7 @@
    "proposed": "school-districts",
    "holds": "school district boundaries and performance records",
    "endpoints": [],
-   "evidence": "No connector on main holds school data (UC-Q9); per the consolidation rule this family is carried by community-data-connector (new; name provisional), row CONN-COMMUNITY-DATA-R003, not a new standalone connector."
+   "evidence": "townsquare-connector serves school district boundary and performance reads on main @ 8bcd6d9 (row CONN-TOWNSQUARE-CONNECTOR-R005, filed 625ebad; bound test tests/test_connector_sources.py::test_school_district_source_maps_performance_records), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J101",
@@ -24584,16 +24613,23 @@
    "proposed": "permits-comparables",
    "holds": "building permits and property sales comparables",
    "endpoints": [],
-   "evidence": "No connector on main holds permits or sales comparables (UC-Q9); per the consolidation rule this family is carried by land-records-connector (new; name provisional), row CONN-LAND-RECORDS-R003, not a new standalone connector."
+   "evidence": "deedline-connector serves typed permit and sales comparable sources on main @ 3e80366 (row CONN-DEEDLINE-CONNECTOR-R006, filed 7b29c6b; bound test tests/test_connector_sources.py::test_permit_and_comparable_sources_map_their_fields), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J102",
-   "state": "MISSING",
-   "kind": "proposed-link",
-   "proposed": "identity-alias-links",
-   "holds": "identity alias links between a person in one connector and the same person in another",
-   "endpoints": [],
-   "evidence": "No connector emits identity alias links on main; the identity-links-v1 axiom exists but nothing feeds it (questions UC-Q1, UC-Q7, UC-Q15, UC-Q16 need person joins)."
+   "state": "EXISTS",
+   "kind": "shared-link-key",
+   "endpoints": [
+    {
+     "entry": "keycloak-agent",
+     "class": "User"
+    },
+    {
+     "entry": "gramps-mcp",
+     "class": "Person"
+    }
+   ],
+   "evidence": "identity-alias-links contract SCION-SOURCE-INGEST-R926.13 on scion-sdk main @ 95d0ec4; emitters on main: keycloak-agent @ 4b8a4e6 (User; CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_a_user_mints_the_shared_person_key_through_the_contract), gramps-mcp @ cfa2180 (Person; CONN-GRAMPS-MCP-CONNECTOR-CONTENT-R006; tests/test_identity_alias_link.py::test_the_email_entry_alone_mints_the_case_folded_key); aliasOf is declared in medulla core (core-foundation-v1 and identity-links-v1), so the join carries no engine wait"
   },
   {
    "id": "J103",
@@ -24602,7 +24638,7 @@
    "proposed": "pcb-fabrication",
    "holds": "PCB fabrication and assembly record connectors",
    "endpoints": [],
-   "evidence": "The showcase marking question names PCB connectors that do not exist yet (UC-Q8); per the consolidation rule this family is carried by tracewright-connector (queued), row CONN-TRACEWRIGHT-R001, not a new standalone connector."
+   "evidence": "tracewright-connector serves PCB fabrication and assembly record vectors on main @ c5954b3 (row CONN-TRACEWRIGHT-CONNECTOR-R004, filed 7ad680a; bound test tests/test_api_client.py::test_fabrication_vectors_run_their_commands), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J104",
@@ -24611,7 +24647,7 @@
    "proposed": "firmware-toolchain",
    "holds": "firmware build, flash and test toolchain connectors",
    "endpoints": [],
-   "evidence": "The showcase marking question names firmware toolchain connectors that do not exist yet (UC-Q8); per the consolidation rule this family is carried by firmwright-connector (queued), row CONN-FIRMWRIGHT-R001, not a new standalone connector."
+   "evidence": "firmwright-connector serves firmware test runs and a second toolchain on main @ 3c2232e (row CONN-FIRMWRIGHT-CONNECTOR-R004, filed 8060ad8; bound test tests/test_api_client.py::test_firmware_test_and_second_toolchain_vectors_run_their_commands), but the workspace manifest does not name the carrier, so the catalogue cannot ground this join on an entry; the join waits on repository-manager naming the carrier in the workspace manifest"
   },
   {
    "id": "J105",
@@ -24620,79 +24656,142 @@
    "proposed": "living-city-render",
    "holds": "a served venue that renders a land plan as a living city and runs it forward",
    "endpoints": [],
-   "evidence": "The showcase names a living-city venue that the workspace does not hold (UC-Q9 final hop)."
+   "evidence": "arbora serves the world read operations on main @ 1cd1fd6 (world.bbox, world.nearby, world.track, world.timeline, world.layers.rollup, world.entity.resolve; row ARBORA-WORLD-R009, bound test planned); the venue lifecycle \u2014 opening the venue, applying a step, re-ranking the phases after an event \u2014 is not on main; owner: arbora"
   },
   {
    "id": "J106",
-   "state": "MISSING",
-   "kind": "proposed-link",
-   "proposed": "secret-repo-reference",
-   "holds": "one contract key linking a code repository to the secret-store entry that holds its deploy credentials and to the scan findings raised on it",
-   "endpoints": [],
-   "evidence": "No contract key links a repository to its secret-store entry or its scan findings; UC-Q1, UC-Q2 and UC-Q20 need the leak query to walk repository to secret to scan."
+   "state": "EXISTS",
+   "kind": "shared-link-key",
+   "endpoints": [
+    {
+     "entry": "github-agent",
+     "class": "Repository"
+    },
+    {
+     "entry": "openbao-mcp",
+     "class": "SecretMount"
+    }
+   ],
+   "evidence": "secret-repo-reference contract SCION-SOURCE-INGEST-R926.14 on scion-sdk main @ 95d0ec4; emitters on main: github-agent @ 077199c (Repository; CONN-GITHUB-AGENT-CONNECTOR-CONTENT-R011; tests/test_secret_repo_link.py::test_repository_edge_mints_the_shared_key_through_the_contract), openbao-mcp @ d2d4eaa (SecretMount; CONN-OPENBAO-MCP-CONNECTOR-CONTENT-R007; tests/test_secret_repo_link.py::test_mount_edge_mints_the_shared_key_through_the_contract), lgtm-mcp @ cbd4cb1 (Alert; CONN-LGTM-MCP-CONNECTOR-CONTENT-R004); waits on the engine property declaration: medulla core @ c08fdc7 declares no securesRepository (the derived-property row is planned in the gap-ledger, M-10)",
+   "engine_wait": "securesRepository"
   },
   {
    "id": "J107",
-   "state": "MISSING",
-   "kind": "proposed-link",
-   "proposed": "workload-identity-link",
-   "holds": "one contract key linking an identity-provider application to the workloads, hosts and devices it protects",
-   "endpoints": [],
-   "evidence": "No contract key links an identity-provider application to the workloads it protects; UC-Q1 and UC-Q4 need the access question to walk identity to workload."
+   "state": "EXISTS",
+   "kind": "shared-link-key",
+   "endpoints": [
+    {
+     "entry": "keycloak-agent",
+     "class": "Client"
+    },
+    {
+     "entry": "portainer-agent",
+     "class": "Stack"
+    }
+   ],
+   "evidence": "workload-identity-link contract SCION-SOURCE-INGEST-R926.18 on scion-sdk main @ 95d0ec4; emitters on main: keycloak-agent @ 4b8a4e6 (Client; CONN-KEYCLOAK-AGENT-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_client_mints_the_shared_app_key_through_the_contract), portainer-agent @ 9d92a58 (Stack; CONN-PORTAINER-AGENT-CONNECTOR-CONTENT-R009; tests/test_link_emission.py::test_a_stack_references_the_shared_app_key_through_its_app_id_entry), okta-agent @ 60ba7ae (Application; CONN-OKTA-AGENT-CONNECTOR-CONTENT-R005); waits on the engine property declaration: medulla core @ c08fdc7 declares no protectedByApp (the derived-property row is planned in the gap-ledger, M-14)",
+   "engine_wait": "protectedByApp"
   },
   {
    "id": "J108",
-   "state": "MISSING",
-   "kind": "proposed-link",
-   "proposed": "workload-inventory-link",
-   "holds": "two workload inventories declaring the same running thing under one contract key",
-   "endpoints": [],
-   "evidence": "No two workload inventories (orchestration, container platform, home devices, systems packages) declare the same running thing under one contract key; UC-Q1, UC-Q5, UC-Q7, UC-Q10, UC-Q14 and UC-Q17 need the device-to-host-to-service walk."
+   "state": "EXISTS",
+   "kind": "shared-link-key",
+   "endpoints": [
+    {
+     "entry": "ansible-tower-mcp",
+     "class": "Host"
+    },
+    {
+     "entry": "home-assistant-agent",
+     "class": "Device"
+    }
+   ],
+   "evidence": "workload-inventory-link contract SCION-SOURCE-INGEST-R926.7 on scion-sdk main @ 95d0ec4; emitters on main: ansible-tower-mcp @ b90f5c2 (Host; CONN-ANSIBLE-TOWER-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_host_mints_the_shared_host_key_through_the_contract), home-assistant-agent @ 3aadadf (Device; CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges), portainer-agent @ 9d92a58, spark-mcp @ a16b94e, objectstore-mcp @ 3b1aa10, fan-manager @ 26782dd; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHost (the derived-property row is planned in the gap-ledger, M-3)",
+   "engine_wait": "sameHost"
   },
   {
    "id": "J109",
-   "state": "MISSING",
-   "kind": "proposed-link",
-   "proposed": "network-edge-link",
-   "holds": "DNS zones, reverse-proxy routes, tunnels and edge operations declaring the services and hostnames they expose under one contract key",
-   "endpoints": [],
-   "evidence": "No contract key declares the services and hostnames the network edge exposes; UC-Q1, UC-Q10 and UC-Q14 need the edge-to-service walk."
+   "state": "EXISTS",
+   "kind": "shared-link-key",
+   "endpoints": [
+    {
+     "entry": "caddy-mcp",
+     "class": "Upstream"
+    },
+    {
+     "entry": "cloudflare-mcp",
+     "class": "CloudflareOperation"
+    }
+   ],
+   "evidence": "network-edge-link contract SCION-SOURCE-INGEST-R926.10 on scion-sdk main @ 95d0ec4; emitters on main: caddy-mcp @ a58cdd7 (Upstream; CONN-CADDY-MCP-R003; tests/test_link_emission.py::test_an_upstream_source_record_mints_the_key_of_its_dial_host), cloudflare-mcp @ 5c7a149 (CloudflareOperation; CONN-CLOUDFLARE-MCP-R026; tests/test_link_emission.py::test_a_record_mints_the_shared_hostname_key_through_the_contract), adguard-home-agent @ a25584b, technitium-dns-mcp @ 8885b7a; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameHostname (the derived-property row is planned in the gap-ledger, M-6)",
+   "engine_wait": "sameHostname"
   },
   {
    "id": "J110",
-   "state": "MISSING",
-   "kind": "proposed-link",
-   "proposed": "control-evidence-link",
-   "holds": "a control, assessment or compliance issue linking the assets, identities and incidents its evidence covers under one contract key",
-   "endpoints": [],
-   "evidence": "No contract key links a control or compliance issue to the evidence it covers; UC-Q1, UC-Q4 and UC-Q15 need the control-to-evidence walk."
+   "state": "EXISTS",
+   "kind": "shared-link-key",
+   "endpoints": [
+    {
+     "entry": "ciso-assistant-api",
+     "class": "compliance_assessment"
+    },
+    {
+     "entry": "servicenow-api",
+     "class": "Incident"
+    }
+   ],
+   "evidence": "control-evidence-link contract SCION-SOURCE-INGEST-R926.12 on scion-sdk main @ 95d0ec4; emitters on main: ciso-assistant-api @ e19cb57 (compliance_assessment; CONN-CISO-ASSISTANT-API-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_an_assessment_carries_its_framework_slug_and_reference), servicenow-api @ 611fc77 (Incident; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_an_incident_references_the_control_it_evidences); waits on the engine property declaration: medulla core @ c08fdc7 declares no evidencesControl (the derived-property row is planned in the gap-ledger, M-8)",
+   "engine_wait": "evidencesControl"
   },
   {
    "id": "J111",
-   "state": "MISSING",
-   "kind": "proposed-link",
-   "proposed": "incident-timeline-link",
-   "holds": "an incident or change record linking the notification channels and outreach surfaces that carry its timeline under one contract key",
-   "endpoints": [],
-   "evidence": "No contract key links an incident or change record to the channels carrying its timeline; UC-Q1, UC-Q2, UC-Q5, UC-Q7, UC-Q11, UC-Q17, UC-Q19 and UC-Q20 need the incident-to-channel walk."
+   "state": "EXISTS",
+   "kind": "shared-link-key",
+   "endpoints": [
+    {
+     "entry": "servicenow-api",
+     "class": "Incident"
+    },
+    {
+     "entry": "mattermost-mcp",
+     "class": "Channel"
+    }
+   ],
+   "evidence": "incident-timeline-link contract SCION-SOURCE-INGEST-R926.5 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (Incident, ChangeRequest; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_incidents_and_changes_share_the_number_key_nodes), mattermost-mcp @ e600521 (Channel; CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004; tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes), listmonk-api @ c7155fa; waits on the engine property declaration: medulla core @ c08fdc7 declares no timelineChannel (the derived-property row is planned in the gap-ledger, M-1)",
+   "engine_wait": "timelineChannel"
   },
   {
    "id": "J112",
-   "state": "MISSING",
-   "kind": "proposed-link",
-   "proposed": "customer-commitment-link",
-   "holds": "a contract, SLA or opportunity linking the services and changes that can breach it under one contract key",
-   "endpoints": [],
-   "evidence": "No contract key links a commitment to the services and changes that can breach it; UC-Q2, UC-Q3, UC-Q4, UC-Q15, UC-Q18 and UC-Q20 need the commitment-to-service walk."
+   "state": "EXISTS",
+   "kind": "shared-link-key",
+   "endpoints": [
+    {
+     "entry": "twenty-mcp",
+     "class": "Company"
+    },
+    {
+     "entry": "servicenow-api",
+     "class": "CmdbBusinessService"
+    }
+   ],
+   "evidence": "customer-commitment-link contract SCION-SOURCE-INGEST-R926.8 on scion-sdk main @ 95d0ec4; emitters on main: twenty-mcp @ a248ba6 (Company; CONN-TWENTY-MCP-R003; tests/test_commitment_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R015; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), leanix-agent @ 0d74cf2; coversService is declared in medulla core (commercial-v1), so the join carries no engine wait"
   },
   {
    "id": "J113",
-   "state": "MISSING",
-   "kind": "proposed-link",
-   "proposed": "code-data-link",
-   "holds": "an indexed code entity linking the database tables, topics and document collections it reads and writes under one contract key",
-   "endpoints": [],
-   "evidence": "No contract key links an indexed code entity to the data it reads and writes; UC-Q2, UC-Q4, UC-Q6, UC-Q10 and UC-Q19 need the code-to-data walk."
+   "state": "EXISTS",
+   "kind": "shared-link-key",
+   "endpoints": [
+    {
+     "entry": "sql-mcp",
+     "class": "DatabaseTable"
+    },
+    {
+     "entry": "vector-mcp",
+     "class": "VectorCollection"
+    }
+   ],
+   "evidence": "code-data-link contract SCION-SOURCE-INGEST-R926.9 on scion-sdk main @ 95d0ec4; emitters on main: sql-mcp @ c42ec95 (DatabaseTable; CONN-SQL-MCP-CONNECTOR-CONTENT-R009; tests/test_link_emission.py::test_a_table_carries_the_normalized_key_of_each_contract), vector-mcp @ 0eee79d (VectorCollection; CONN-VECTOR-MCP-CONNECTOR-CONTENT-R003; tests/test_link_emission.py::test_a_collection_carries_the_normalized_key_of_its_store_and_name); waits on the engine property declaration: medulla core @ c08fdc7 declares no readsData (only readsDataset for transformation runs; the derived-property row is planned in the gap-ledger, M-5)",
+   "engine_wait": "readsData"
   },
   {
    "id": "J114",
@@ -24701,52 +24800,91 @@
    "proposed": "cdc-table-link",
    "holds": "a database table linking the change-data-capture topics that carry its changes under one contract key",
    "endpoints": [],
-   "evidence": "No contract key links a database table to the change-data-capture topics carrying its changes; UC-Q2 needs the table-to-stream walk."
+   "evidence": "the table side is delivered \u2014 sql-mcp emits the normalized table key on main @ c42ec95 (row CONN-SQL-MCP-CONNECTOR-CONTENT-R010; bound test tests/test_link_emission.py::test_a_table_carries_the_normalized_key_of_each_contract) \u2014 but the stream side never landed: kafka-mcp emits no cdc-table-link edge on main @ 2a4a683 (the wave-2 packet hit a rebase conflict and was never merged); the join waits on kafka-mcp; owner: kafka-mcp"
   },
   {
    "id": "J115",
-   "state": "MISSING",
-   "kind": "proposed-link",
-   "proposed": "service-slo-link",
-   "holds": "a service declaring its monitors, SLO targets and dashboards under one contract key",
-   "endpoints": [],
-   "evidence": "No contract key declares a service's monitors, SLO targets and dashboards; UC-Q1, UC-Q2, UC-Q3, UC-Q10, UC-Q14, UC-Q18, UC-Q19 and UC-Q20 need the service-to-monitor walk."
+   "state": "EXISTS",
+   "kind": "shared-link-key",
+   "endpoints": [
+    {
+     "entry": "servicenow-api",
+     "class": "CmdbBusinessService"
+    },
+    {
+     "entry": "grafana-mcp",
+     "class": "Dashboard"
+    }
+   ],
+   "evidence": "service-slo-link contract SCION-SOURCE-INGEST-R926.6 on scion-sdk main @ 95d0ec4; emitters on main: servicenow-api @ 611fc77 (CmdbBusinessService; CONN-SERVICENOW-API-CONNECTOR-CONTENT-R014; tests/test_link_emission.py::test_a_business_service_anchors_the_service_and_commitment_links), grafana-mcp @ 532ba24 (Dashboard; CONN-GRAFANA-MCP-R013; tests/test_service_link_edge.py::test_the_emitted_key_is_the_contracts_own_key), langfuse-agent @ 64129c4, uptime-kuma-agent @ 0795a72, clarity-api @ cc565df, leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no observesService (the derived-property row is planned in the gap-ledger, M-2)",
+   "engine_wait": "observesService"
   },
   {
    "id": "J116",
-   "state": "MISSING",
-   "kind": "proposed-link",
-   "proposed": "process-instance-link",
-   "holds": "a process model linking its running instances, the calendar load behind them and the application fact sheets they depend on under one contract key",
-   "endpoints": [],
-   "evidence": "No contract key links a process model to its running instances and the calendar load behind them; UC-Q3, UC-Q4, UC-Q7, UC-Q15, UC-Q17 and UC-Q20 need the process-to-instance walk."
+   "state": "EXISTS",
+   "kind": "shared-link-key",
+   "endpoints": [
+    {
+     "entry": "camunda-mcp",
+     "class": "CamundaProcessDefinition"
+    },
+    {
+     "entry": "archimate-mcp",
+     "class": "ArchimateElement"
+    }
+   ],
+   "evidence": "process-instance-link contract SCION-SOURCE-INGEST-R926.11 on scion-sdk main @ 95d0ec4; emitters on main: camunda-mcp @ fea2785 (CamundaProcessDefinition; CONN-CAMUNDA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_definitions_of_one_key_share_the_process_key_node), archimate-mcp @ d3d38b2 (ArchimateElement; CONN-ARCHIMATE-MCP-CONNECTOR-CONTENT-R006; tests/test_link_emission.py::test_an_application_element_mints_the_shared_application_key), leanix-agent @ 0d74cf2; waits on the engine property declaration: medulla core @ c08fdc7 declares no loadsProcess (the derived-property row is planned in the gap-ledger, M-7)",
+   "engine_wait": "loadsProcess"
   },
   {
    "id": "J117",
-   "state": "MISSING",
-   "kind": "proposed-link",
-   "proposed": "meal-nutrition-link",
-   "holds": "a recipe meal plan linking the nutrient requirements it satisfies through the nutrition vocabulary's property chain",
-   "endpoints": [],
-   "evidence": "The recipe connector declares no core mapping yet, so no contract key links a recipe meal plan to the nutrient requirements it satisfies; UC-Q7 and UC-Q17 need the meal-to-nutrient walk."
+   "state": "EXISTS",
+   "kind": "shared-link-key",
+   "endpoints": [
+    {
+     "entry": "mealie-mcp",
+     "class": "MealPlan"
+    },
+    {
+     "entry": "wger-agent",
+     "class": "NutritionTarget"
+    }
+   ],
+   "evidence": "meal-nutrition-link contract SCION-SOURCE-INGEST-R926.20 on scion-sdk main @ 95d0ec4; emitters on main: mealie-mcp @ 5d10c7c (MealPlan; CONN-MEALIE-MCP-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_recipe_carries_one_normalized_key_per_stated_nutrient), wger-agent @ 5495fcf (NutritionTarget; CONN-WGER-AGENT-CONNECTOR-CONTENT-R005; tests/test_link_emission.py::test_a_plan_with_goals_links_its_target_to_one_key_per_goal); requiresNutrient is declared in medulla core (nutrition-v1, with the chain bearerOf . requirementForNutrient), so the join carries no engine wait"
   },
   {
    "id": "J118",
-   "state": "MISSING",
-   "kind": "proposed-link",
-   "proposed": "media-library-link",
-   "holds": "acquisition automation, transfer tools and serving libraries declaring the same media item under one contract key",
-   "endpoints": [],
-   "evidence": "No contract key declares the same media item across acquisition automation, transfer tools and serving libraries; UC-Q7 and UC-Q13 need the item identity across libraries."
+   "state": "EXISTS",
+   "kind": "shared-link-key",
+   "endpoints": [
+    {
+     "entry": "hdhomerun-mcp",
+     "class": "Recording"
+    },
+    {
+     "entry": "media-downloader",
+     "class": "MediaArtifact"
+    }
+   ],
+   "evidence": "media-library-link contract SCION-SOURCE-INGEST-R926.15 on scion-sdk main @ 95d0ec4; emitters on main: hdhomerun-mcp @ 0ffb937 (Recording; CONN-HDHOMERUN-MCP-CONNECTOR-CONTENT-R008; tests/test_media_link_emission.py::test_a_recorded_movie_carries_the_key_the_contract_mints), media-downloader @ 0429798 (MediaArtifact; CONN-MEDIA-DOWNLOADER-R003; tests/test_media_link_emission.py::test_a_download_carries_the_key_the_contract_mints), audiobookshelf-mcp @ efb257c, owncast-agent @ 4b66b15, rom-manager @ 327541e, jellyfin-mcp @ 800dcef; waits on the engine property declaration: medulla core @ c08fdc7 declares no sameMediaItem (the derived-property row is planned in the gap-ledger, M-11)",
+   "engine_wait": "sameMediaItem"
   },
   {
    "id": "J119",
-   "state": "MISSING",
-   "kind": "proposed-link",
-   "proposed": "source-citation-link",
-   "holds": "a source citation linking the archived capture, the search result or the transcript it rests on under one contract key",
-   "endpoints": [],
-   "evidence": "No contract key links a source citation to the capture, search result or transcript it rests on; UC-Q6 and UC-Q16 need the claim-to-source walk."
+   "state": "EXISTS",
+   "kind": "shared-link-key",
+   "endpoints": [
+    {
+     "entry": "archivebox-api",
+     "class": "WebSnapshot"
+    },
+    {
+     "entry": "lucerna-mcp",
+     "class": "SearchResult"
+    }
+   ],
+   "evidence": "source-citation-link contract SCION-SOURCE-INGEST-R926.17 on scion-sdk main @ 95d0ec4; emitters on main: archivebox-api @ a70474b (WebSnapshot; CONN-ARCHIVEBOX-API-CONNECTOR-CONTENT-R012; tests/test_link_emission.py::test_a_snapshot_carries_the_normalized_citation_key), lucerna-mcp @ 648c25f (SearchResult; CONN-LUCERNA-MCP-CONNECTOR-CONTENT-R007; tests/test_link_emission.py::test_a_record_carries_the_normalized_key), webarchiver @ bd181ae, gramps-mcp @ cfa2180, pulselink-mcp @ a7fa510; waits on the engine property declaration: medulla core @ c08fdc7 declares no citesCapture (the derived-property row is planned in the gap-ledger, M-13)",
+   "engine_wait": "citesCapture"
   },
   {
    "id": "J120",
@@ -24755,7 +24893,7 @@
    "proposed": "robot-device-link",
    "holds": "one contract key linking a physical robot or actuator device to its controller, its sensor telemetry and its mission events",
    "endpoints": [],
-   "evidence": "No contract key links a physical robot or actuator device to its controller, telemetry and missions on main; UC-Q22, UC-Q23 and UC-Q24 need the device-to-controller walk. Per the consolidation rule the data-side rows extend the queued firmwright-connector (controller firmware) and the existing home-automation fleet surface; the link contract itself is shared, so the prefix follows SCION-."
+   "evidence": "the device side is delivered \u2014 home-assistant-agent emits the device key edges on main @ 3aadadf (row CONN-HOME-ASSISTANT-AGENT-CONNECTOR-CONTENT-R008; bound test tests/test_device_link_emission.py::test_a_device_with_a_hardware_address_carries_both_key_edges) \u2014 but the board side never landed: firmwright-connector serves no robot-device-link edge on main, and the medulla robotics vocabulary is not filed; owner: firmwright-connector"
   }
  ]
 }
