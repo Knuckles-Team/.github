@@ -1,7 +1,6 @@
 # Seam: the use-case video hosting (PIPE-PAGES-R071)
 
-Provider: pipelines PIPE-PAGES-R071 (the video hosting rule: release assets,
-never a Pages artifact)
+Provider: pipelines PIPE-PAGES-R071
 Consumer: .github ORG-CATALOGUE-R008
 
 ## Wire shape
