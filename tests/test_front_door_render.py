@@ -103,7 +103,12 @@ PROBE = """<script>
 def _chrome() -> str | None:
     import glob
 
-    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
+    for name in (
+        "google-chrome",
+        "google-chrome-stable",
+        "chromium",
+        "chromium-browser",
+    ):
         found = shutil.which(name)
         if found:
             return found
@@ -148,9 +153,7 @@ def _build_tree(tmp_path: Path) -> Path:
     for name in PAGES:
         path = served / name
         text = path.read_text(encoding="utf-8")
-        dark = text.replace(
-            '<html lang="en">', '<html lang="en" data-theme="dark">', 1
-        )
+        dark = text.replace('<html lang="en">', '<html lang="en" data-theme="dark">', 1)
         assert dark != text, f"{name} carries no html element to theme"
         path.with_name(path.stem + ".dark" + path.suffix).write_text(
             dark, encoding="utf-8"
@@ -166,7 +169,9 @@ def _inject_probe(path: Path) -> Path:
     return probed
 
 
-def _run(chrome: str, url: str, size: tuple[int, int], *, dump: bool, shot: Path | None) -> str:
+def _run(
+    chrome: str, url: str, size: tuple[int, int], *, dump: bool, shot: Path | None
+) -> str:
     cmd = [
         chrome,
         "--headless=new",
@@ -184,7 +189,9 @@ def _run(chrome: str, url: str, size: tuple[int, int], *, dump: bool, shot: Path
         shot.parent.mkdir(parents=True, exist_ok=True)
         cmd.append(f"--screenshot={shot}")
     cmd.append(url)
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=True)
+    result = subprocess.run(
+        cmd, capture_output=True, text=True, timeout=120, check=True
+    )
     return result.stdout
 
 

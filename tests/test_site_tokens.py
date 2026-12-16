@@ -99,9 +99,7 @@ def test_the_fetch_verifies_before_parsing_and_refuses_tampered_bytes(tmp_path):
     # An unparsable member (no token CSS) is refused too.
     wrong = _tarball(member="package/README.md")
     with pytest.raises((site_tokens.TokenError, KeyError)):
-        site_tokens.extract_tokens_css(
-            wrong, integrity=_integrity(wrong)
-        )
+        site_tokens.extract_tokens_css(wrong, integrity=_integrity(wrong))
 
 
 # spec: ORG-FRONT-R018.1
@@ -148,7 +146,12 @@ def test_the_injector_rewrites_the_marker_block_and_refuses_a_tampered_package(
     # The second run is a no-op: injection is idempotent.
     assert site_tokens.inject(tmp_path, block=block, pages=("site/index.html",)) == 0
     # The check mode sees the same thing.
-    assert site_tokens.inject(tmp_path, block=block, pages=("site/index.html",), check=True) == 0
+    assert (
+        site_tokens.inject(
+            tmp_path, block=block, pages=("site/index.html",), check=True
+        )
+        == 0
+    )
     # A page without the marker is refused, never written blind.
     plain = tmp_path / "plain.html"
     plain.write_text("<style>body{}</style>", encoding="utf-8")
@@ -174,6 +177,8 @@ def test_the_real_lock_payload_matches_the_pinned_integrity():
         assert lock["package"] in block
         assert lock["version"] in block
         assert ':root[data-theme="dark"]{' in block
-        assert "@media (prefers-color-scheme:dark){:root:not([data-theme=light]){" in block
+        assert (
+            "@media (prefers-color-scheme:dark){:root:not([data-theme=light]){" in block
+        )
         # The light block is the package's own :root values, compacted.
         assert "--background:#e9ede5;" in block
