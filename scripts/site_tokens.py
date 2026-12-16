@@ -45,9 +45,7 @@ PAGES = (
 
 BEGIN = "/*arbora-design-tokens:begin*/"
 END = "/*arbora-design-tokens:end*/"
-MARKER_RE = re.compile(
-    re.escape(BEGIN) + r"(.*?)" + re.escape(END), re.DOTALL
-)
+MARKER_RE = re.compile(re.escape(BEGIN) + r"(.*?)" + re.escape(END), re.DOTALL)
 
 _DECL_RE = re.compile(r"^--([\w-]+):\s*(.+?);$")
 _BLOCK_RE = re.compile(r"([^{}]+)\{([^{}]*)\}")
@@ -68,7 +66,9 @@ def load_lock(path: Path = LOCK_PATH) -> dict:
         raise TokenError("the lock does not pin a package name and version")
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise TokenError(f"the lock does not pin an exact version: {version!r}")
-    if not tarball.startswith("https://registry.npmjs.org/") or not tarball.endswith(".tgz"):
+    if not tarball.startswith("https://registry.npmjs.org/") or not tarball.endswith(
+        ".tgz"
+    ):
         raise TokenError(f"the lock does not pin a registry tarball URL: {tarball!r}")
     if not integrity.startswith("sha512-"):
         raise TokenError(f"the lock does not pin a sha512 integrity: {integrity!r}")
@@ -190,7 +190,9 @@ def inject(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument(
+        "--root", type=Path, default=Path(__file__).resolve().parents[1]
+    )
     parser.add_argument(
         "--check",
         action="store_true",
@@ -209,7 +211,9 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 1
-    print(f"site-tokens: {'checked' if args.check else 'injected'} {len(PAGES)} page(s), {drifted} drift(s)")
+    print(
+        f"site-tokens: {'checked' if args.check else 'injected'} {len(PAGES)} page(s), {drifted} drift(s)"
+    )
     return 0
 
 

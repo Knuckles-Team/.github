@@ -9,10 +9,7 @@ the fixture block, and the generator output is checked separately.
 """
 
 import re
-import sys
 from pathlib import Path
-
-import pytest
 
 from scripts.public_spec_report import render
 from tests.theme_fixture import CORE_TOKENS, FIXTURE_TOKEN_BLOCK
@@ -30,7 +27,9 @@ SOURCES = (
 MARKER_RE = re.compile(
     r"/\*arbora-design-tokens:begin\*/(.*?)/\*arbora-design-tokens:end\*/", re.DOTALL
 )
-HEX_RE = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![0-9a-fA-F])")
+HEX_RE = re.compile(
+    r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![0-9a-fA-F])"
+)
 RGB_RE = re.compile(r"\brgba?\(|\bhsla?\(")
 VAR_USE_RE = re.compile(r"var\((--[\w-]+)")
 VAR_DEF_RE = re.compile(r"(--[\w-]+):")
@@ -62,7 +61,10 @@ def test_pages_carry_the_token_variables_and_no_raw_colour():
         assert block is not None, f"{name} holds no token block"
         assert "@knuckles-team/arbora-design-tokens" in block.group(1)
         assert ':root[data-theme="dark"]{' in block.group(1)
-        assert "@media (prefers-color-scheme:dark){:root:not([data-theme=light]){" in block.group(1)
+        assert (
+            "@media (prefers-color-scheme:dark){:root:not([data-theme=light]){"
+            in block.group(1)
+        )
         # No raw colour literal anywhere outside the verified package block.
         css = _page_css(text)
         assert not HEX_RE.search(css), f"{name} holds a raw hex colour"
@@ -103,7 +105,9 @@ def test_the_spec_status_generator_renders_from_the_token_block():
     assert not RGB_RE.search(css), "the generated page holds a raw rgb colour"
     defined = set(VAR_DEF_RE.findall(MARKER_RE.search(page).group(1)))
     used = set(VAR_USE_RE.findall(css))
-    assert not used - defined, f"the generated page resolves undefined variables: {sorted(used - defined)}"
+    assert not used - defined, (
+        f"the generated page resolves undefined variables: {sorted(used - defined)}"
+    )
     # The card pattern and the fluid width are in the generated stylesheet.
     assert "@media(max-width:760px)" in css
     assert "content: attr(data-label)" in css
@@ -118,7 +122,9 @@ def test_tables_become_cards_and_the_layout_grows_with_the_viewport():
     assert 'data-label="Skill"' in skills and 'data-label="Use it for"' in skills
     skills_css = _page_css(skills)
     assert "@media(max-width:760px)" in skills_css
-    assert "table tr{border:1px solid var(--border)".replace(" ", "") in skills_css.replace(" ", "")
+    assert "table tr{border:1px solid var(--border)".replace(
+        " ", ""
+    ) in skills_css.replace(" ", "")
     assert "content:attr(data-label)" in skills_css.replace(" ", "")
     # Wide screens use the width: multi-column grids grow with the viewport.
     assert "@media(min-width:1024px)" in skills_css
@@ -129,8 +135,12 @@ def test_tables_become_cards_and_the_layout_grows_with_the_viewport():
     # The use-case explorer stacks its grids on a phone and widens at 1800.
     uc = (ROOT / "site/use-cases/index.html").read_text(encoding="utf-8")
     uc_css = _page_css(uc)
-    assert "@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}" in uc_css
-    assert "@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}" in uc_css
+    assert (
+        "@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}" in uc_css
+    )
+    assert (
+        "@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}" in uc_css
+    )
     assert "@media(min-width:1800px){.wrap{max-width:1600px}}" in uc_css
     assert "repeat(auto-fill,minmax(min(100%,340px),1fr))" in uc_css
     # Phone controls reach the comfortable touch size.
