@@ -9,7 +9,7 @@
   },
   "paperless-ngx-mcp": {
    "name": "Paperless-ngx",
-   "what": "a searchable archive of scanned documents"
+   "what": "a scanned-document archive"
   },
   "uptime-kuma-agent": {
    "name": "Uptime Kuma",
