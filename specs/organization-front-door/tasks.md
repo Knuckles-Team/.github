@@ -45,3 +45,4 @@ Audit source: `5e674839fb10e1aea4e3f11468fe804636fdd8b6`. See [complete evidence
 - [ ] T116 [US1] ORG-FRONT-R018.2 Style every published page from the shared theme: emitted token block, variable-only stylesheets, derived domain palette, no remote webfont, no raw colour literal.
 - [ ] T117 [US1] ORG-FRONT-R018.3 Make the pages responsive: fluid multi-column grids from 1024 to 2560 and wider, one-column phone layouts, tables as cards, comfortable touch targets.
 - [ ] T118 [US1] ORG-FRONT-R018.4 Bind the browser render proofs at every viewport with screenshots as CI artifacts only.
+- [ ] T119 [US1] ORG-FRONT-R019 Publish. Carry the use-case explorer in the canopy navigation and link both ways to every component and connector page it names. Bound to tests/test_front_door.py::test_canopy_and_use_case_pages_are_interlinked.
