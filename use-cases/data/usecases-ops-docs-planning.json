@@ -512,13 +512,26 @@
    "summary": "The incident and earlier incidents are read, and the existing problem records are checked first, so that a duplicate problem is not opened.",
    "steps": [
     {
+     "id": "which",
+     "kind": "input",
+     "label": "Say which incident",
+     "short": "the incident number",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the incident number"
+     }
+    },
+    {
      "id": "inc",
      "kind": "read",
      "connector": "servicenow-api",
      "tool": "servicenow_get_incident",
      "label": "Read the incident",
      "short": "the incident",
-     "after": [],
+     "after": [
+      "which"
+     ],
      "agent": "servicenow-api/prompts/incident_responder"
     },
     {

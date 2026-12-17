@@ -18,3 +18,4 @@ Governing spec: [spec.md](../spec.md). Rows: [requirements.md](../requirements.m
 - [ ] CHK012 `ORG-CATALOGUE-R012` The data splits into files and the index scales. Verified by `use-cases/tests/test_verify.py::test_data_files_merge_and_conflicts_fail`.
 - [ ] CHK013 `ORG-CATALOGUE-R013` Every step is something that can really run. Verified by `use-cases/tests/test_verify.py::test_an_agent_must_list_the_tool_of_its_step`.
 - [ ] CHK014 `ORG-CATALOGUE-R014` A step can be a served arbora operation. Verified by `use-cases/tests/test_verify.py::test_an_operation_step_is_checked_against_the_served_operations`.
+- [ ] CHK015 `ORG-CATALOGUE-R015` The build publishes the use cases as one versioned catalogue document and its JSON Schema. Verified by `use-cases/tests/test_build.py::test_the_build_publishes_one_versioned_catalogue`.

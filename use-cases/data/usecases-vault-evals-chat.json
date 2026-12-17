@@ -59,7 +59,8 @@
      "agent": "vaultwarden-mcp/prompts/vaultwarden-mcp-vault-curator",
      "label": "Move the extra exact copies to the trash (the tool plans again itself)",
      "short": "the trashed copies",
-     "after": [
+     "after": [],
+     "after_yes": [
       "exact"
      ]
     }

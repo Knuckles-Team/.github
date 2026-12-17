@@ -185,6 +185,17 @@
    "summary": "An incident record and a code host that know nothing of each other. Arbora reads them at once. The records are linked after a person approves a proposed link, and every later question can use that link.",
    "steps": [
     {
+     "id": "which",
+     "kind": "input",
+     "label": "Say which incident",
+     "short": "the incident number",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the incident number"
+     }
+    },
+    {
      "connector": "servicenow-api",
      "tool": "servicenow_get_incident",
      "agent": "servicenow-api/prompts/incident_responder",
@@ -192,7 +203,9 @@
      "kind": "read",
      "label": "Read the incident",
      "short": "the incident",
-     "after": []
+     "after": [
+      "which"
+     ]
     },
     {
      "connector": "gitlab-api",
@@ -414,6 +427,17 @@
    "summary": "Join the incident to the code graph: the engine knows the code's own structure, so the answer can name files and functions, not just projects.",
    "steps": [
     {
+     "id": "which",
+     "kind": "input",
+     "label": "Say which incident and repository",
+     "short": "the incident number and the repository",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the incident number and the repository"
+     }
+    },
+    {
      "connector": "servicenow-api",
      "tool": "servicenow_get_incident",
      "agent": "servicenow-api/prompts/incident_responder",
@@ -421,7 +445,9 @@
      "kind": "read",
      "label": "Read the incident",
      "short": "the incident",
-     "after": []
+     "after": [
+      "which"
+     ]
     },
     {
      "planned": {
@@ -432,7 +458,9 @@
      "kind": "read",
      "label": "Look up the code graph of the repository",
      "short": "the code graph",
-     "after": []
+     "after": [
+      "which"
+     ]
     },
     {
      "planned": {
@@ -495,6 +523,17 @@
    "summary": "Your assistant does not do the work itself. It hands the task to an Arbora agent that uses the connector's own written instructions, and the merge step asks you.",
    "steps": [
     {
+     "id": "repo",
+     "kind": "input",
+     "label": "Say which repository",
+     "short": "the repository",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the repository"
+     }
+    },
+    {
      "connector": "github-agent",
      "tool": "github_get_pull_requests",
      "agent": "github-agent/prompts/github-mcp-release-manager",
@@ -502,7 +541,9 @@
      "kind": "read",
      "label": "Read the open pull requests",
      "short": "the pull requests",
-     "after": []
+     "after": [
+      "repo"
+     ]
     },
     {
      "connector": "github-agent",
@@ -511,7 +552,9 @@
      "kind": "read",
      "label": "Read the check results of the default branch",
      "short": "the checks",
-     "after": []
+     "after": [
+      "repo"
+     ]
     },
     {
      "assistant": true,
@@ -735,13 +778,26 @@
    "summary": "Arbora reads your positions, then the quotes and news for them, and proposes. It does not place the order: that is a separate step outside this flow.",
    "steps": [
     {
+     "id": "when",
+     "kind": "input",
+     "label": "Say the as-of time and the currency",
+     "short": "the as-of time and currency",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the as-of time and currency"
+     }
+    },
+    {
      "connector": "emerald-exchange",
      "tool": "emerald_exchange_get_positions",
      "id": "positions",
      "kind": "read",
      "label": "Read my positions",
      "short": "the positions",
-     "after": []
+     "after": [
+      "when"
+     ]
     },
     {
      "connector": "emerald-exchange",
@@ -1084,6 +1140,17 @@
    "summary": "Arbora asks the Lean checker whether a file or declaration in a Lean project holds, and the receipt is meant to be kept so the result can be re-examined later.",
    "steps": [
     {
+     "id": "decl",
+     "kind": "input",
+     "label": "Give the Lean file or declaration",
+     "short": "the file or declaration",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the file or declaration"
+     }
+    },
+    {
      "connector": "lean-mcp",
      "tool": "lean_check",
      "records": "Theorem",
@@ -1092,7 +1159,9 @@
      "kind": "read",
      "label": "Check a file or declaration in a Lean project",
      "short": "the check",
-     "after": []
+     "after": [
+      "decl"
+     ]
     },
     {
      "planned": {
@@ -1167,6 +1236,17 @@
    "summary": "The host, its containers and the alert system are asked at the same time. The restart is a separate step and a connector rule asks you first.",
    "steps": [
     {
+     "id": "host",
+     "kind": "input",
+     "label": "Say which host",
+     "short": "the host",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the host"
+     }
+    },
+    {
      "connector": "systems-manager",
      "tool": "sm_system_system_health_check",
      "records": "HardwareNode",
@@ -1175,7 +1255,9 @@
      "kind": "read",
      "label": "Check the health of the host the connector runs on",
      "short": "host health",
-     "after": []
+     "after": [
+      "host"
+     ]
     },
     {
      "connector": "container-manager-mcp",
@@ -1185,7 +1267,9 @@
      "kind": "read",
      "label": "List the containers and their state",
      "short": "the containers",
-     "after": []
+     "after": [
+      "host"
+     ]
     },
     {
      "connector": "lgtm-mcp",
@@ -1630,6 +1714,17 @@
    "summary": "Code is read into a graph that can be queried, checked against rules and reasoned over. The longer goal: changes written in the graph and saved to git.",
    "steps": [
     {
+     "id": "repo",
+     "kind": "input",
+     "label": "Say which repository",
+     "short": "the repository",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the repository"
+     }
+    },
+    {
      "planned": {
       "repo": "medulla",
       "row": "MEDULLA-SDLC-R001.3"
@@ -1638,7 +1733,9 @@
      "kind": "read",
      "label": "Read the repository into the code graph",
      "short": "the repository",
-     "after": []
+     "after": [
+      "repo"
+     ]
     },
     {
      "planned": {
@@ -2168,6 +2265,17 @@
    "summary": "The code host, the secret vault and the alerting system each know part of the picture. They are read at once; deleting a secret is a separate step with its own rule.",
    "steps": [
     {
+     "id": "repo",
+     "kind": "input",
+     "label": "Say which repository",
+     "short": "the repository",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the repository"
+     }
+    },
+    {
      "connector": "github-agent",
      "tool": "github_get_workflow_runs",
      "agent": "github-agent/prompts/github-mcp-release-manager",
@@ -2175,7 +2283,9 @@
      "kind": "read",
      "label": "Read the repository's workflow runs",
      "short": "the repository",
-     "after": []
+     "after": [
+      "repo"
+     ]
     },
     {
      "connector": "openbao-mcp",
@@ -2314,6 +2424,17 @@
    "summary": "You give the person's sign-in name and code-host login; no key links these systems. Each removal is a separate, previewed step with its own rule.",
    "steps": [
     {
+     "id": "who",
+     "kind": "input",
+     "label": "Say who is leaving",
+     "short": "the person",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the person"
+     }
+    },
+    {
      "connector": "keycloak-agent",
      "tool": "keycloak_list_users",
      "agent": "keycloak-agent/prompts/keycloak-mcp-identity-administrator",
@@ -2321,7 +2442,9 @@
      "kind": "read",
      "label": "Find the person's sign-in account",
      "short": "the search",
-     "after": []
+     "after": [
+      "who"
+     ]
     },
     {
      "connector": "keycloak-agent",
@@ -2343,7 +2466,9 @@
      "kind": "read",
      "label": "Read the code-host organisation members",
      "short": "the members",
-     "after": []
+     "after": [
+      "who"
+     ]
     },
     {
      "agent": "keycloak-agent/prompts/keycloak-mcp-identity-administrator",
@@ -2988,6 +3113,17 @@
    "summary": "A page is read as text and as links while a sealed copy of it is kept; keeping the copy is a separate step.",
    "steps": [
     {
+     "id": "urls",
+     "kind": "input",
+     "label": "Give the page addresses",
+     "short": "the page addresses",
+     "after": [],
+     "source": {
+      "from": "person",
+      "ref": "the page addresses"
+     }
+    },
+    {
      "connector": "webarchiver",
      "tool": "web_extract",
      "agent": "webarchiver/prompts/webarchiver_market_researcher",
@@ -2995,7 +3131,9 @@
      "kind": "read",
      "label": "Read the page text",
      "short": "the text",
-     "after": []
+     "after": [
+      "urls"
+     ]
     },
     {
      "connector": "webarchiver",
@@ -3004,7 +3142,9 @@
      "kind": "read",
      "label": "List the page's links",
      "short": "the links",
-     "after": []
+     "after": [
+      "urls"
+     ]
     },
     {
      "connector": "archivebox-api",
@@ -3014,7 +3154,9 @@
      "kind": "act",
      "label": "Keep a sealed copy",
      "short": "the sealed copy",
-     "after": []
+     "after": [
+      "urls"
+     ]
     }
    ],
    "approvals": [

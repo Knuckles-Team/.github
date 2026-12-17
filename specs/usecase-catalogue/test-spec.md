@@ -18,3 +18,4 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R012`: `use-cases/tests/test_verify.py::test_data_files_merge_and_conflicts_fail` — The data splits into files and the index scales.
 - `ORG-CATALOGUE-R013`: `use-cases/tests/test_verify.py::test_an_agent_must_list_the_tool_of_its_step` — Every step is something that can really run, and the page says only what is enforced.
 - `ORG-CATALOGUE-R014`: `use-cases/tests/test_verify.py::test_an_operation_step_is_checked_against_the_served_operations` — A step can be a served arbora operation, and "after your yes" is its own edge.
+- `ORG-CATALOGUE-R015`: `use-cases/tests/test_build.py::test_the_build_publishes_one_versioned_catalogue` — The page publishes one versioned catalogue and its schema.

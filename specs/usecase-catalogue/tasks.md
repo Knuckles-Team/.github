@@ -16,3 +16,4 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T012 [US1] ORG-CATALOGUE-R012 The data splits into files and the index scales. Bound to use-cases/tests/test_verify.py::test_data_files_merge_and_conflicts_fail.
 - [ ] T013 [US1] ORG-CATALOGUE-R013 Every step is something that can really run, and the page says only what is enforced. Bound to use-cases/tests/test_verify.py::test_an_agent_must_list_the_tool_of_its_step.
 - [ ] T014 [US1] ORG-CATALOGUE-R014 A step can be a served arbora operation, and "after your yes" is its own edge. Bound to use-cases/tests/test_verify.py::test_an_operation_step_is_checked_against_the_served_operations.
+- [ ] T015 [US1] ORG-CATALOGUE-R015 The build publishes the use cases as one versioned catalogue document and its JSON Schema. Bound to use-cases/tests/test_build.py::test_the_build_publishes_one_versioned_catalogue.

@@ -47,6 +47,7 @@
     read: ["M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z", "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"],
     reason: ["M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6z"],
     act: ["M4 12h14", "M13 6l6 6-6 6"],
+    input: ["M12 5v14", "M5 12h14"],
     lock: ["M5 11h14v10H5z", "M8 11V7a4 4 0 0 1 8 0v4"],
     store: ["M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z", "M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"]
   };
@@ -65,7 +66,8 @@
   var KIND = {
     read: { label: "Reads" },
     reason: { label: "Reasons" },
-    act: { label: "Acts, after approval" }
+    act: { label: "Acts, after approval" },
+    input: { label: "You provide" }
   };
   function sysIcon(id) {
     var s = sys(id);

@@ -192,3 +192,18 @@ def test_an_operation_step_is_checked_against_the_served_operations(tmp_path, so
 def test_only_a_changing_step_can_wait_for_your_yes(tmp_path, sources):
     codes, _ = run(tmp_path, sources, mutated(lambda case: case["steps"][1].update({"after_yes": ["a"]})))
     assert "YES_EDGE_KIND" in codes
+
+
+def test_an_input_step_says_where_it_comes_from(tmp_path, sources):
+    def add(source):
+        def change(case):
+            case["steps"].insert(0, {"id": "who", "kind": "input", "label": "Say which one", "short": "the one",
+                                     "after": [], "source": source})
+        return change
+
+    codes, _ = run(tmp_path, sources, mutated(add({"from": "person", "ref": "the name"})))
+    assert "INPUT_SOURCE" not in codes and "INPUT_STEP" not in codes
+    codes, _ = run(tmp_path, sources, mutated(add({"from": "step", "ref": "nowhere"})))
+    assert "INPUT_SOURCE" in codes
+    codes, _ = run(tmp_path, sources, mutated(add({})))
+    assert "INPUT_SOURCE" in codes

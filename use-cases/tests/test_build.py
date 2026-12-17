@@ -127,3 +127,21 @@ def test_the_agents_directory_comes_from_the_prompts(tmp_path):
     assert steward["usecases"][0]["id"] == "demo" and texts["demo-steward"]["approval"] == ["demo_delete_thing"]
     assert "directive" not in steward and steward["who"], "the directory entry is light and filed by who asks"
     assert steward["avail"] == "works_today" and refs["demo-agent/prompts/demo-spare"]["usecases"] == []
+
+
+def test_the_build_publishes_one_versioned_catalogue(tmp_path):
+    from jsonschema import Draft202012Validator
+
+    run, page = build(tmp_path, doc_with())
+    assert run.returncode == 0, run.stderr
+    out = page.parent / "catalogue"
+    document = json.loads((out / "usecases.v2.json").read_text(encoding="utf-8"))
+    schema = json.loads((out / "usecases.v2.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
+    assert list(Draft202012Validator(schema).iter_errors(document)) == []
+    assert document["schema"] == "usecase-catalogue/2" and document["built_from"]["sha"]
+    case = document["use_cases"][0]
+    ids = {s["id"] for s in case["steps"]}
+    assert all(dep in ids for s in case["steps"] for dep in s["after"])
+    assert all(c["min_version"] for c in case["connectors"])
+    assert {c["id"] for c in case["connectors"]} <= set(document["systems"])

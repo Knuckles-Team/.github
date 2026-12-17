@@ -74,7 +74,34 @@ def archived_flag(repo: str) -> bool | None:
         return None
 
 
-def fetch(repo: str, root: Path) -> dict:
+def release_tags(repo: str) -> list[str]:
+    """Every plain x.y.z tag, oldest first (the release table)."""
+    out = run(["git", "ls-remote", "--tags", "--refs", f"https://github.com/{ORG}/{repo}.git"])
+    names = {line.split("refs/tags/")[-1].lstrip("v") for line in out.splitlines() if "refs/tags/" in line}
+    plain = [n for n in names if re.fullmatch(r"\d+\.\d+\.\d+", n)]
+    return sorted(plain, key=lambda n: tuple(int(p) for p in n.split(".")))
+
+
+def fetch_history(repo: str, target: Path, main: Path, newest: str, count: int) -> list[str]:
+    """Older released versions, so the build can say which version first had a tool."""
+    older = [t for t in release_tags(repo) if t != newest.lstrip("v")][-count:]
+    got = []
+    for tag in older:
+        ref = next((r for r in (tag, "v" + tag)), tag)
+        try:
+            run(["git", "fetch", "--quiet", "--depth", "1", "origin", f"refs/tags/{ref}:refs/tags/{ref}"], cwd=main)
+        except Exception:
+            ref = "v" + tag
+            run(["git", "fetch", "--quiet", "--depth", "1", "origin", f"refs/tags/{ref}:refs/tags/{ref}"], cwd=main)
+        dest = target / "history" / tag
+        dest.mkdir(parents=True)
+        archive = subprocess.run(["git", "archive", ref], cwd=main, check=True, capture_output=True, timeout=900)
+        subprocess.run(["tar", "-x", "-C", str(dest)], input=archive.stdout, check=True)
+        got.append(tag)
+    return got
+
+
+def fetch(repo: str, root: Path, history: int = 0) -> dict:
     target = root / repo
     if target.exists():
         shutil.rmtree(target)
@@ -93,7 +120,9 @@ def fetch(repo: str, root: Path) -> dict:
             ["git", "archive", tag], cwd=main, check=True, capture_output=True, timeout=900
         )
         subprocess.run(["tar", "-x", "-C", str(rel)], input=archive.stdout, check=True)
+    kept = fetch_history(repo, target, main, tag, history) if tag and history else []
     meta = {
+        "history": kept,
         "repo": repo,
         "archived": archived_flag(repo),
         "default_branch": branch,
@@ -129,6 +158,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("repos", nargs="*")
+    parser.add_argument("--history", type=int, default=0, help="also fetch this many older released versions of each repository, for the minimum versions")
     parser.add_argument("--all", action="store_true", help="every active repository, for the agents directory")
     args = parser.parse_args()
     names = args.repos or (repos_with_agents() if args.all else repos_in_data())

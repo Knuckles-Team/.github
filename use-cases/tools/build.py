@@ -10,6 +10,8 @@ are inline, every link is relative or points at a connector's own page.
 
 import argparse
 import json
+import os
+import subprocess
 import re
 import sys
 from pathlib import Path
@@ -17,6 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+import catalogue
 import verify  # noqa: E402
 from sources import Sources  # noqa: E402
 
@@ -212,6 +215,7 @@ def resolve(case: dict, result: dict, sources: Sources, labels: dict) -> dict:
             "join": "; ".join(joins_at.get(s["id"], [])),
             "approval": ("" if s["id"] not in approval_at else
                          "Asks a person first" if asks.get(s["id"]) else "Runs when your assistant sends the preview back"),
+            "source": s.get("source") or None,
             "stores": (s.get("stores") or {}).get("plain", ""),
         })
     for ref in case.get("agents", []):
@@ -275,7 +279,7 @@ def claims(doc: dict, results: list[dict], sources: Sources) -> list[tuple[str, 
                 rows.append((cid, f"Step {step['id']} ({step['label']}): no served agent does this; your assistant does", "computed: no agent is named", ""))
             if step.get("operation"):
                 op = step["operation"]
-                rows.append((cid, f"Step {step['id']}: arbora serves the operation {op['id']} with effect {op['effect']} under scope {op['scope']}", f"arbora operations list (registry factory)", ""))
+                rows.append((cid, f"Step {step['id']}: arbora serves the operation {op['id']} with effect {op['effect']} under scope {op.get('scope') or 'none'}", f"arbora operations list (registry factory)", ""))
             if step.get("stores"):
                 st = step["stores"]
                 rows.append((cid, f"Step {step['id']}: {st['plain']}", *src(conn, "release", st["path"], sources.repo(conn).release.locate(st["path"], st["quote"]).get("line", 0))))
@@ -375,6 +379,15 @@ def build(sources_root: Path, out: Path, data_path: Path | None = None, claims_p
     (out / "agents").mkdir(exist_ok=True)
     for owner, texts in details.items():
         (out / "agents" / f"{owner}.json").write_text(json.dumps(texts, ensure_ascii=False, sort_keys=True), encoding="utf-8")
+    sha = os.environ.get("GITHUB_SHA") or subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    published = catalogue.document(doc, cases, sources, systems, sha)
+    problems = catalogue.validate(published)
+    if problems:
+        print("CATALOGUE_INVALID  " + problems[0], file=sys.stderr)
+        return 1
+    (out / "catalogue").mkdir(exist_ok=True)
+    (out / "catalogue" / "usecases.v2.json").write_text(json.dumps(published, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    (out / "catalogue" / "usecases.v2.schema.json").write_text(json.dumps(catalogue.SCHEMA, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     if claims_path:
         rows = claims(doc, results, sources)
         claims_path.write_text("use_case\tclaim\tsource\tline\n" + "\n".join("\t".join(c.replace("\t", " ").replace("\n", " ") for c in r) for r in rows) + "\n", encoding="utf-8")

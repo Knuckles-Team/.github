@@ -439,6 +439,16 @@ class Repo:
         self.next = Tree(override) if override else self.main  # the tree of the next release, where given
         self.release = Tree(root / "release", root / "operations-release.json")
 
+    def history(self) -> list[tuple[tuple[int, ...], str, "Tree"]]:
+        """The older released versions fetched for the release table, oldest first."""
+        found = []
+        base = self.root / "history"
+        for path in base.iterdir() if base.is_dir() else ():
+            if re.fullmatch(r"\d+\.\d+\.\d+", path.name):
+                found.append((tuple(int(p) for p in path.name.split(".")), path.name, Tree(path)))
+        found.sort(key=lambda row: row[0])
+        return found
+
     @property
     def exists(self) -> bool:
         return bool(self.meta) and self.main.exists()

@@ -55,7 +55,8 @@ ACT_VERBS = frozenset(
 )
 
 AVAILABILITY_ORDER = {"planned": 0, "next_release": 1, "works_today": 2}
-STEP_KINDS = {"read", "reason", "act"}
+STEP_KINDS = {"read", "reason", "act", "input"}
+INPUT_FROM = {"person", "step", "record"}
 
 # Private words and paths that never appear on a public page.
 PROMISE = re.compile(r"never changes|only reads|nothing is (?:applied|changed)|waits for (?:you|a person)|nothing is saved until|never places|confirms every|before anything|only after you", re.I)
@@ -327,6 +328,17 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
             where = "this site's specification" if planned["repo"] == "this" else f"the {planned['repo']} specification"
             note("planned", f"{step['label']} is written down in {where} but not built yet.")
             continue
+        if step["kind"] == "input":
+            source = step.get("source") or {}
+            if source.get("from") not in INPUT_FROM or not source.get("ref"):
+                report.fail(cid, "INPUT_SOURCE", f"{sid}: an input step must say where it comes from (person, step or record) and name it")
+            elif source["from"] == "step" and source["ref"] not in {s["id"] for s in case["steps"]}:
+                report.fail(cid, "INPUT_SOURCE", f"{sid}: it comes from step {source['ref']}, which does not exist")
+            elif source["from"] == "step" and source["ref"] not in step.get("after", []):
+                report.fail(cid, "INPUT_SOURCE", f"{sid}: it comes from step {source['ref']} but is not drawn after it")
+            if step.get("connector") or step.get("tool") or step.get("agent") or step.get("operation") or step.get("engine"):
+                report.fail(cid, "INPUT_STEP", f"{sid}: an input step is something a person supplies; it names no tool, agent or engine")
+            continue
         operation = step.get("operation")
         if operation:
             arbora = sources.repo("arbora")
@@ -342,8 +354,11 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 continue
             if spec["effect"] != operation["effect"]:
                 report.fail(cid, "OPERATION_EFFECT", f"{sid}: {op_id} has effect {spec['effect']}, not {operation['effect']}")
-            if operation["scope"] not in spec["scopes"]:
-                report.fail(cid, "OPERATION_SCOPE", f"{sid}: {op_id} is not served under the scope {operation['scope']}")
+            wanted = operation.get("scope", "")
+            if spec["scopes"] and wanted not in spec["scopes"]:
+                report.fail(cid, "OPERATION_SCOPE", f"{sid}: {op_id} is not served under the scope {wanted!r}")
+            elif not spec["scopes"] and wanted:
+                report.fail(cid, "OPERATION_SCOPE", f"{sid}: {op_id} is served under no scope, so none can be named")
             if (spec["effect"] == "read") != (step["kind"] in ("read", "reason")):
                 report.fail(cid, "OPERATION_KIND", f"{sid}: the step is a {step['kind']} but {op_id} has effect {spec['effect']}")
             if released and op_id in arbora.release.operation_tested():

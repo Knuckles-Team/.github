@@ -73,7 +73,7 @@ h1{font-size:var(--text-display);line-height:var(--text-display-leading);letter-
 .uc-ev{display:flex;gap:var(--space-1);flex-wrap:wrap}
 .uc-evchip{font-size:var(--text-meta);padding:.05rem .5rem;border-radius:99px;text-decoration:none;border:1px solid var(--k,var(--border));color:var(--k,var(--foreground))}
 .uc-evchip:hover{background:var(--accent)}
-.uc-k-read{--k:var(--status-info)}.uc-k-reason{--k:var(--status-warning)}.uc-k-act{--k:var(--destructive)}.uc-k-join{--k:var(--chart-1)}
+.uc-k-read{--k:var(--status-info)}.uc-k-reason{--k:var(--status-warning)}.uc-k-act{--k:var(--destructive)}.uc-k-input{--k:var(--chart-2)}.uc-k-join{--k:var(--chart-1)}
 :root[data-theme="dark"] .uc-k-act{--k:var(--destructive)}
 .uc-sec{margin-top:var(--space-8)}
 .uc-legend{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);list-style:none;margin:0 0 var(--space-3);padding:0;font-size:var(--text-ui);color:var(--muted-foreground)}
