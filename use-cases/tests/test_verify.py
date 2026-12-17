@@ -207,3 +207,22 @@ def test_an_input_step_says_where_it_comes_from(tmp_path, sources):
     assert "INPUT_SOURCE" in codes
     codes, _ = run(tmp_path, sources, mutated(add({})))
     assert "INPUT_SOURCE" in codes
+
+
+def test_an_owner_case_names_the_core_use_case_it_serves(tmp_path, sources):
+    doc = doc_with(owner=True)
+    doc["core_use_cases"] = [{"id": "core-1", "n": 1, "title": "One"}, {"id": "core-2", "n": 2, "title": "Two"}]
+    codes, _ = run(tmp_path, sources, doc)
+    assert "CORE_USE_CASE" in codes and "CORE_UNCOVERED" in codes
+    doc = doc_with(owner=True, core_use_case=1)
+    doc["core_use_cases"] = [{"id": "core-1", "n": 1, "title": "One"}, {"id": "core-2", "n": 2, "title": "Property"}]
+    codes, _ = run(tmp_path, sources, doc)
+    assert not codes & {"CORE_USE_CASE", "CORE_UNCOVERED"}
+
+
+def test_a_door_step_needs_a_test_in_arbora(tmp_path, sources):
+    def door(case):
+        case["steps"][1] = {"id": "b", "kind": "read", "label": "Read the list", "short": "the list",
+                            "door": {"surface": "prompts/list", "test": "tests/nowhere.py::test_nothing"}, "after": []}
+    codes, _ = run(tmp_path, sources, mutated(door))
+    assert "DOOR_UNTESTED" in codes

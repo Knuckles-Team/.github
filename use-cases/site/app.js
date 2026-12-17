@@ -273,6 +273,7 @@
       h("div", { class: "uc-dhead-badges" }, [badge(c.avail.word), null,
         h("span", { class: "uc-tag", text: c.whoLabels.join(", ") })]),
       h("h1", { text: c.title }),
+      c.serves ? h("p", { class: "uc-dim uc-serves", text: "Core use case " + c.serves.n + " of 14: " + c.serves.title }) : null,
       h("p", { class: "uc-lede", text: c.summary })
     ]));
 

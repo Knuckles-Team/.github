@@ -339,6 +339,25 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
             if step.get("connector") or step.get("tool") or step.get("agent") or step.get("operation") or step.get("engine"):
                 report.fail(cid, "INPUT_STEP", f"{sid}: an input step is something a person supplies; it names no tool, agent or engine")
             continue
+        door = step.get("door")
+        if door:
+            arbora = sources.repo("arbora")
+            if not arbora.exists:
+                report.fail(cid, "DOOR_SOURCE", "arbora is not fetched")
+                continue
+            if step["kind"] not in ("read", "reason"):
+                report.fail(cid, "DOOR_KIND", f"{sid}: a door list is read, not changed")
+            test_file, _, test_name = door["test"].partition("::")
+            def bound(tree) -> bool:
+                text = tree.text(test_file) if tree.exists() else ""
+                return bool(text) and f"def {test_name}(" in text
+            if arbora.release.exists() and bound(arbora.release):
+                note("works_today", f"The door list {door['surface']} is served and tested in the released arbora ({version_of(arbora)}).")
+            elif bound(arbora.main):
+                note("next_release", f"The door list {door['surface']} is served and tested on the arbora main branch but not in its newest release ({version_of(arbora)}).")
+            else:
+                report.fail(cid, "DOOR_UNTESTED", f"{sid}: no test {door['test']} exists in arbora; claim the step as planned with its spec row instead")
+            continue
         operation = step.get("operation")
         if operation:
             arbora = sources.repo("arbora")
@@ -551,10 +570,10 @@ def load_doc(path: Path) -> dict:
     people can add use cases in separate files without touching each other."""
     if not path.is_dir():
         return json.loads(path.read_text(encoding="utf-8"))
-    merged: dict = {"schema": 2, "who": [], "wants": [], "systems": {}, "use_cases": []}
+    merged: dict = {"schema": 2, "who": [], "wants": [], "core_use_cases": [], "systems": {}, "use_cases": []}
     for file in sorted(path.glob("*.json")):
         part = json.loads(file.read_text(encoding="utf-8"))
-        for key in ("who", "wants"):
+        for key in ("who", "wants", "core_use_cases"):
             have = {x["id"]: x for x in merged[key]}
             for item in part.get(key, []):
                 if item["id"] in have and have[item["id"]] != item:
@@ -581,6 +600,17 @@ def verify(data_path: Path, sources_root: Path) -> tuple[Report, list[dict]]:
     report = Report()
     results = []
     seen: set[str] = set()
+    core = {c["n"]: c for c in doc.get("core_use_cases", [])}
+    if core:
+        served: set[int] = set()
+        for case in doc["use_cases"]:
+            n = case.get("core_use_case")
+            if case.get("owner") and n not in core:
+                report.fail(case["id"], "CORE_USE_CASE", f"an owner case must name which core use case it serves (one of {sorted(core)})")
+            if n is not None:
+                served.add(n)
+        for n in sorted(set(core) - served - {max(core)}):
+            report.fail("-", "CORE_UNCOVERED", f"core use case {n} ({core[n]['title']}) has no use case")
     for case in doc["use_cases"]:
         if case["id"] in seen:
             report.fail(case["id"], "USE_CASE_DUPLICATE", "two use cases share an id")

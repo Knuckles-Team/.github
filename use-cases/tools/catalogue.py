@@ -48,6 +48,7 @@ SCHEMA = {
             "properties": {
                 "id": {"type": "string", "minLength": 1},
                 "aliases": {"type": "array", "items": {"type": "string"}},
+                "serves": {"type": ["integer", "null"], "description": "The core use case of the ecosystem this case serves, when it serves one."},
                 "title": {"type": "string"},
                 "question": {"type": "string", "minLength": 1},
                 "asked_by": {"type": "string"},
@@ -106,6 +107,7 @@ SCHEMA = {
                     "required": ["id", "effect"],
                     "properties": {"id": {"type": "string"}, "effect": {"type": "string"}, "scope": {"type": "string"}},
                 },
+                "door": {"type": "object", "required": ["surface"], "properties": {"surface": {"type": "string"}}},
                 "source": {
                     "type": "object",
                     "required": ["from", "ref"],
@@ -181,6 +183,8 @@ def document(doc: dict, cases: list[dict], sources: Sources, systems: dict, sha:
                 step["engine"] = {"crate": s["engine"]["crate"], "served": s["engine"].get("served", "")}
             if s.get("operation"):
                 step["operation"] = s["operation"]
+            if s.get("door"):
+                step["door"] = {"surface": s["door"]["surface"]}
             if s.get("source"):
                 step["source"] = s["source"]
             steps.append(step)
@@ -190,6 +194,7 @@ def document(doc: dict, cases: list[dict], sources: Sources, systems: dict, sha:
             "agents": raw.get("agents", []), "steps": steps,
             "approvals": [{"step": a["step"], "label": a["label"], "who": a["who"], "asks": a["asks"],
                            "rules": [{"plain": x["plain"], "source": x["source_url"]} for x in a["rules"]]} for a in r["approvals"]],
+            "serves": raw.get("core_use_case"),
             "joins": [{"kind": j["kind"], "between": j["between"], "at": j["at"], "on": j["on"]} for j in raw.get("joins", [])],
             "answer": {"intro": raw["answer"]["intro"], "statements": raw["answer"]["statements"]},
         })

@@ -182,7 +182,8 @@ def icons(sources_root: Path) -> dict[str, str]:
     return {name: "data:image/svg+xml;base64," + base64.b64encode(data).decode() for name, data in found.items() if data not in shared}
 
 
-def resolve(case: dict, result: dict, sources: Sources, labels: dict) -> dict:
+def resolve(case: dict, result: dict, sources: Sources, labels: dict, cores: dict | None = None) -> dict:
+    cores = cores or {}
     steps = case["steps"]
     index = {s["id"]: i + 1 for i, s in enumerate(steps)}
     short = {s["id"]: s["short"] for s in steps}
@@ -200,7 +201,7 @@ def resolve(case: dict, result: dict, sources: Sources, labels: dict) -> dict:
         conn = s.get("connector")
         if conn and conn not in systems:
             systems.append(conn)
-        if s.get("operation") and "arbora" not in systems:
+        if (s.get("operation") or s.get("door")) and "arbora" not in systems:
             systems.append("arbora")
         if s.get("engine"):
             crates[s["engine"]["crate"]] = s["engine"]["label"]
@@ -209,7 +210,7 @@ def resolve(case: dict, result: dict, sources: Sources, labels: dict) -> dict:
             agent["steps"].append({"n": index[s["id"]], "id": s["id"], "label": s["label"]})
         steps_out.append({
             "id": s["id"], "n": index[s["id"]], "kind": s["kind"], "label": s["label"], "short": s["short"],
-            "system": conn or ("arbora" if s.get("operation") else ""), "engine": bool(s.get("engine")), "tool": s.get("tool", "") or (s.get("operation") or {}).get("id", ""),
+            "system": conn or ("arbora" if s.get("operation") or s.get("door") else ""), "engine": bool(s.get("engine")), "tool": s.get("tool", "") or (s.get("operation") or {}).get("id", "") or (s.get("door") or {}).get("surface", ""),
             "crate": (s.get("engine") or {}).get("crate", ""), "records": s.get("records", ""),
             "after": list(s.get("after", [])) + list(s.get("after_yes", [])), "yes": list(s.get("after_yes", [])), "agent": agent["name"] if agent else ("your assistant" if s.get("assistant") else ""),
             "planned": bool(s.get("planned")), "planned_row": (s.get("planned") or {}).get("row", ""),
@@ -251,7 +252,7 @@ def resolve(case: dict, result: dict, sources: Sources, labels: dict) -> dict:
         "id": case["id"], "aliases": case.get("aliases", []), "title": case["title"], "question": case["question"],
         "askedBy": case["asked_by"], "who": case["who"], "wants": case["wants"],
         "whoLabels": [labels[w] for w in case["who"]], "featured": case.get("featured") or 0,
-        "owner": case.get("owner", False), "core": case.get("core", 0), "summary": case["summary"], "flowIntro": flow_intro(case, stages),
+        "owner": case.get("owner", False), "core": case.get("core", 0), "serves": ({"n": case["core_use_case"], "title": cores[case["core_use_case"]]["title"]} if case.get("core_use_case") else None), "summary": case["summary"], "flowIntro": flow_intro(case, stages),
         "avail": {"word": word, "why": why}, "steps": steps_out, "stages": stages,
         "parallel": widest, "parallelText": parallel_text(case, stages), "systems": systems,
         "engineUsed": [{"crate": c, "label": l} for c, l in crates.items()],
@@ -351,7 +352,8 @@ def build(sources_root: Path, out: Path, data_path: Path | None = None, claims_p
     sources = Sources(sources_root)
     labels = {w["id"]: w["label"] for w in doc["who"]}
     by_id = {r["id"]: r for r in results}
-    cases = [resolve(c, by_id[c["id"]], sources, labels) for c in doc["use_cases"]]
+    cores = {c["n"]: c for c in doc.get("core_use_cases", [])}
+    cases = [resolve(c, by_id[c["id"]], sources, labels, cores) for c in doc["use_cases"]]
     for c in cases:
         if c["featured"] and c["avail"]["word"] == "planned":
             print(f"FEATURED_PLANNED  {c['id']}: a planned use case cannot be featured", file=sys.stderr)

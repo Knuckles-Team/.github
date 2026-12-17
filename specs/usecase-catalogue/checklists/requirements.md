@@ -19,3 +19,4 @@ Governing spec: [spec.md](../spec.md). Rows: [requirements.md](../requirements.m
 - [ ] CHK013 `ORG-CATALOGUE-R013` Every step is something that can really run. Verified by `use-cases/tests/test_verify.py::test_an_agent_must_list_the_tool_of_its_step`.
 - [ ] CHK014 `ORG-CATALOGUE-R014` A step can be a served arbora operation. Verified by `use-cases/tests/test_verify.py::test_an_operation_step_is_checked_against_the_served_operations`.
 - [ ] CHK015 `ORG-CATALOGUE-R015` The build publishes the use cases as one versioned catalogue document and its JSON Schema. Verified by `use-cases/tests/test_build.py::test_the_build_publishes_one_versioned_catalogue`.
+- [ ] CHK016 `ORG-CATALOGUE-R016` Each core case names the core use case it serves, and a step can be one of arbora's standard door lists. Verified by `use-cases/tests/test_verify.py::test_an_owner_case_names_the_core_use_case_it_serves`.

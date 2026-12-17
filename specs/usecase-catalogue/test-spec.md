@@ -19,3 +19,4 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R013`: `use-cases/tests/test_verify.py::test_an_agent_must_list_the_tool_of_its_step` — Every step is something that can really run, and the page says only what is enforced.
 - `ORG-CATALOGUE-R014`: `use-cases/tests/test_verify.py::test_an_operation_step_is_checked_against_the_served_operations` — A step can be a served arbora operation, and "after your yes" is its own edge.
 - `ORG-CATALOGUE-R015`: `use-cases/tests/test_build.py::test_the_build_publishes_one_versioned_catalogue` — The page publishes one versioned catalogue and its schema.
+- `ORG-CATALOGUE-R016`: `use-cases/tests/test_verify.py::test_an_owner_case_names_the_core_use_case_it_serves` — Core use cases are mapped; `use-cases/tests/test_verify.py::test_a_door_step_needs_a_test_in_arbora` — door steps need a test.

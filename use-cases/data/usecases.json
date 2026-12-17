@@ -302,7 +302,8 @@
     ]
    },
    "run_note": "The engine proposes the link only when the application and project names match closely; it is applied only after a person approves it. The link between the incident's item and a project is proposed by the engine and applied only after a person approves it.",
-   "core": 1
+   "core": 1,
+   "core_use_case": 1
   },
   {
    "id": "shopping-list-from-meal-plan",
@@ -408,7 +409,8 @@
    },
    "run_note": "The link between a task line and a list item is proposed by the engine and applied only after a person approves it.",
    "approvals": [],
-   "core": 1
+   "core": 1,
+   "core_use_case": 1
   },
   {
    "id": "code-behind-incident",
@@ -503,7 +505,8 @@
    "featured": 0,
    "joins": [],
    "approvals": [],
-   "core": 0
+   "core": 0,
+   "core_use_case": 1
   },
   {
    "id": "hand-a-task-to-agents",
@@ -624,7 +627,8 @@
    "run_note": "The check read is on the GitHub connector's main branch and not yet in its newest release.",
    "aliases": [],
    "joins": [],
-   "core": 2
+   "core": 2,
+   "core_use_case": 2
   },
   {
    "id": "research-from-many-sources",
@@ -760,7 +764,8 @@
    "run_note": "Reading the feeds also stores a copy of the items in the engine's knowledge graph, unless that is switched off.",
    "aliases": [],
    "joins": [],
-   "core": 4
+   "core": 4,
+   "core_use_case": 4
   },
   {
    "id": "paper-trade-recommendation",
@@ -861,7 +866,8 @@
    "featured": 0,
    "joins": [],
    "approvals": [],
-   "core": 6
+   "core": 6,
+   "core_use_case": 6
   },
   {
    "id": "muscle-gain-plan",
@@ -1019,7 +1025,8 @@
    },
    "run_note": "Each connector works on its own. Checking meals against nutrition targets across these systems is planned.",
    "aliases": [],
-   "core": 7
+   "core": 7,
+   "core_use_case": 7
   },
   {
    "id": "cut-and-cardio-plan",
@@ -1121,7 +1128,8 @@
    "aliases": [],
    "featured": 0,
    "joins": [],
-   "core": 7
+   "core": 7,
+   "core_use_case": 7
   },
   {
    "id": "check-a-proof",
@@ -1217,7 +1225,8 @@
      ]
     }
    ],
-   "core": 8
+   "core": 8,
+   "core_use_case": 8
   },
   {
    "id": "host-health-and-fix",
@@ -1365,7 +1374,8 @@
    "run_note": "The health check covers the host the connector runs on. The ranking is written by your assistant, not by an agent.",
    "aliases": [],
    "joins": [],
-   "core": 9
+   "core": 9,
+   "core_use_case": 9
   },
   {
    "id": "small-business-month-end",
@@ -1513,7 +1523,8 @@
    "aliases": [],
    "featured": 0,
    "joins": [],
-   "core": 10
+   "core": 10,
+   "core_use_case": 10
   },
   {
    "id": "triage-and-heal",
@@ -1616,7 +1627,8 @@
    "aliases": [],
    "featured": 0,
    "joins": [],
-   "core": 12
+   "core": 12,
+   "core_use_case": 12
   },
   {
    "id": "agents-never-exceed-capacity",
@@ -1695,7 +1707,8 @@
    "featured": 0,
    "joins": [],
    "approvals": [],
-   "core": 11
+   "core": 11,
+   "core_use_case": 11
   },
   {
    "id": "code-graphs-and-neural-development",
@@ -1816,7 +1829,8 @@
    "aliases": [],
    "featured": 0,
    "joins": [],
-   "core": 3
+   "core": 3,
+   "core_use_case": 3
   },
   {
    "id": "ecosystem-improves-itself",
@@ -1906,7 +1920,8 @@
    "aliases": [],
    "featured": 0,
    "joins": [],
-   "core": 5
+   "core": 5,
+   "core_use_case": 5
   },
   {
    "id": "connector-prompts-in-the-standard-lists",
@@ -1922,7 +1937,7 @@
     "find-out",
     "build"
    ],
-   "summary": "Every connector ships agent prompts and skills. The aim is that they appear in the standard prompt and resource lists of any assistant, not only the tools.",
+   "summary": "Every connector ships agent prompts and skills. Arbora's standard prompt and resource lists include the items of every connector it has admitted, so any assistant can use them, not only the tools.",
    "steps": [
     {
      "agent": "mealie-mcp/prompts/mealie-meal-planner",
@@ -1941,18 +1956,18 @@
      "after": []
     },
     {
-     "planned": {
-      "repo": "arbora",
-      "row": "ARBORA-FLEET-R040"
-     },
      "after": [
       "mealie",
       "nextcloud"
      ],
      "id": "compose",
-     "kind": "reason",
-     "label": "Offer them in the standard lists",
-     "short": "the standard lists"
+     "kind": "read",
+     "label": "Read arbora's standard prompt list",
+     "short": "the standard lists",
+     "door": {
+      "surface": "prompts/list",
+      "test": "tests/mcp_server/test_door_lists_connector_content.py::test_standard_lists_include_admitted_connector_prompts_and_resources"
+     }
     }
    ],
    "agents": [
@@ -1960,7 +1975,7 @@
     "nextcloud-agent/prompts/operator"
    ],
    "answer": {
-    "intro": "One list of prompts and skills, grouped by system.",
+    "intro": "One list of prompts and skills, each under the name of its system.",
     "statements": [
      {
       "text": "Mealie serves a meal-planner prompt.",
@@ -1973,15 +1988,22 @@
       "from": [
        "nextcloud"
       ]
+     },
+     {
+      "text": "Both prompts appear in arbora's own prompt list, each under its system's name.",
+      "from": [
+       "compose"
+      ]
      }
     ]
    },
-   "run_note": "Today these prompts are reachable only through Arbora's fleet operations.",
+   "run_note": "The standard lists are served from arbora's main branch and are not in a release yet; a connector's items appear once the connector is admitted.",
    "aliases": [],
    "featured": 0,
    "joins": [],
    "approvals": [],
-   "core": 13
+   "core": 13,
+   "core_use_case": 13
   },
   {
    "id": "plan-the-week-of-meals",
@@ -3294,7 +3316,80 @@
    "aliases": [],
    "featured": 0,
    "joins": [],
-   "core": 1
+   "core": 1,
+   "core_use_case": 1
+  }
+ ],
+ "core_use_cases": [
+  {
+   "id": "core-1",
+   "n": 1,
+   "title": "Ask across systems without copying data"
+  },
+  {
+   "id": "core-2",
+   "n": 2,
+   "title": "Delegate tasks to agents"
+  },
+  {
+   "id": "core-3",
+   "n": 3,
+   "title": "Ingest code and let the engine reason over it"
+  },
+  {
+   "id": "core-4",
+   "n": 4,
+   "title": "Research loops over many sources"
+  },
+  {
+   "id": "core-5",
+   "n": 5,
+   "title": "The ecosystem improves itself"
+  },
+  {
+   "id": "core-6",
+   "n": 6,
+   "title": "Trade recommendations and paper trading"
+  },
+  {
+   "id": "core-7",
+   "n": 7,
+   "title": "Workout and meal plans"
+  },
+  {
+   "id": "core-8",
+   "n": 8,
+   "title": "Check proofs and keep the result"
+  },
+  {
+   "id": "core-9",
+   "n": 9,
+   "title": "Keep hosts and services healthy"
+  },
+  {
+   "id": "core-10",
+   "n": 10,
+   "title": "Run a small business"
+  },
+  {
+   "id": "core-11",
+   "n": 11,
+   "title": "Run many agents within capacity"
+  },
+  {
+   "id": "core-12",
+   "n": 12,
+   "title": "Triage a problem and heal it safely"
+  },
+  {
+   "id": "core-13",
+   "n": 13,
+   "title": "Connector prompts and skills in the standard lists"
+  },
+  {
+   "id": "core-14",
+   "n": 14,
+   "title": "Cases that do things, not only answer"
   }
  ]
 }
