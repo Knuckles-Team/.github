@@ -69,6 +69,22 @@ coverage test re-derives this mapping from the questions' metadata blocks.
 | `wetlands` | `CONN-STRATIGRAPH-R003` | UC-Q9 |
 | `zoning-land-use` | `CONN-LAND-RECORDS-R002` | UC-Q9 |
 
+## Proposed prompt rows (ORG-CATALOGUE-R009.1)
+
+An agent a question names is a served prompt; a narrative role no served prompt
+covers becomes a proposed prompt row in its owner repository, shown as planned.
+Five arbora out-of-the-box agent prompts are proposed here — proposed, NOT
+filed; arbora reviews before filing. Each row proposes one served prompt blueprint
+in arbora's `prompts/`; until it is filed the questions show the role as planned.
+
+| Proposed prompt | Proposed row | Owner | Roles it covers | Questions |
+|---|---|---|---|---|
+| `arbora/prompts/builtin-decision-rank` | `ARBORA-DECISION-RANK-PROMPT-R001` | arbora | decision-rank agent: rank the options under hard constraints and seal the outcome (human approval gate) — the decision, decide, verdict, optimiser, board, treasury, record and seal roles | UC-Q3, UC-Q5, UC-Q6, UC-Q9, UC-Q18, UC-Q20, UC-Q22, UC-Q23, UC-Q24, UC-Q25, UC-Q29 |
+| `arbora/prompts/builtin-risk-exposure` | `ARBORA-RISK-EXPOSURE-PROMPT-R001` | arbora | risk-exposure agent: compute flood, storm, heat, closure and window exposure over the connected feeds | UC-Q9, UC-Q26 |
+| `arbora/prompts/builtin-watch` | `ARBORA-WATCH-PROMPT-R001` | arbora | watch agent: re-rank the plan when new evidence lands | UC-Q9, UC-Q22, UC-Q26 |
+| `arbora/prompts/builtin-policy` | `ARBORA-POLICY-PROMPT-R001` | arbora | policy agent: enforce the mandate constraints over a decision | UC-Q18 |
+| `arbora/prompts/builtin-data-federation` | `ARBORA-DATA-FED-PROMPT-R001` | arbora | data-federation agent: keep the virtual graph over many sources live while a question is served | UC-Q9 |
+
 ## Retired rows: the 15 joins delivered on main
 
 The 2026-12-15 re-evaluation found the wave-2 delivery on main: the shared-contract
@@ -76,23 +92,23 @@ registry (`scion_sdk/links/entries.py` at 95d0ec4), the emitters and their bound
 tests are on main, so these 15 proposed rows are retired. The joins flipped
 MISSING → EXISTS in `universe.json` and `questions.md` (join ids J099 and
 J102, J106–J113, J115–J119); each join's evidence names the repository, the commit,
-the filed row and the bound test. Eleven waits on the engine property declaration
+the filed row and the bound test. Eleven contracts wait on an engine property medulla core has not declared yet
 (the medulla rows in the ledger); three need no engine row (aliasOf, coversService
 and requiresNutrient are declared in medulla core).
 
-- `incident-timeline-link` → join J111, contract `SCION-SOURCE-INGEST-R926.5` in scion-sdk; waits on the engine property declaration: medulla core declares no timelineChannel.
-- `service-slo-link` → join J115, contract `SCION-SOURCE-INGEST-R926.6` in scion-sdk; waits on the engine property declaration: medulla core declares no observesService.
-- `workload-inventory-link` → join J108, contract `SCION-SOURCE-INGEST-R926.7` in scion-sdk; waits on the engine property declaration: medulla core declares no sameHost.
+- `incident-timeline-link` → join J111, contract `SCION-SOURCE-INGEST-R926.5` in scion-sdk; the engine property timelineChannel is not declared in medulla core yet (row M-1, owner medulla; files on the medulla release line, packet PK-MED-2).
+- `service-slo-link` → join J115, contract `SCION-SOURCE-INGEST-R926.6` in scion-sdk; the engine property observesService is not declared in medulla core yet (row M-2, owner medulla; files on the medulla release line, packet PK-MED-2).
+- `workload-inventory-link` → join J108, contract `SCION-SOURCE-INGEST-R926.7` in scion-sdk; the engine property sameHost is not declared in medulla core yet (row M-3, owner medulla; files on the medulla release line, packet PK-MED-2).
 - `customer-commitment-link` → join J112, contract `SCION-SOURCE-INGEST-R926.8` in scion-sdk; no engine wait: the property is declared in medulla core.
-- `code-data-link` → join J113, contract `SCION-SOURCE-INGEST-R926.9` in scion-sdk; waits on the engine property declaration: medulla core declares no readsData.
-- `network-edge-link` → join J109, contract `SCION-SOURCE-INGEST-R926.10` in scion-sdk; waits on the engine property declaration: medulla core declares no sameHostname.
-- `process-instance-link` → join J116, contract `SCION-SOURCE-INGEST-R926.11` in scion-sdk; waits on the engine property declaration: medulla core declares no loadsProcess.
-- `control-evidence-link` → join J110, contract `SCION-SOURCE-INGEST-R926.12` in scion-sdk; waits on the engine property declaration: medulla core declares no evidencesControl.
+- `code-data-link` → join J113, contract `SCION-SOURCE-INGEST-R926.9` in scion-sdk; the engine property readsData is not declared in medulla core yet (row M-5, owner medulla; files on the medulla release line, packet PK-MED-2).
+- `network-edge-link` → join J109, contract `SCION-SOURCE-INGEST-R926.10` in scion-sdk; the engine property sameHostname is not declared in medulla core yet (row M-6, owner medulla; files on the medulla release line, packet PK-MED-2).
+- `process-instance-link` → join J116, contract `SCION-SOURCE-INGEST-R926.11` in scion-sdk; the engine property loadsProcess is not declared in medulla core yet (row M-7, owner medulla; files on the medulla release line, packet PK-MED-2).
+- `control-evidence-link` → join J110, contract `SCION-SOURCE-INGEST-R926.12` in scion-sdk; the engine property evidencesControl is not declared in medulla core yet (row M-8, owner medulla; files on the medulla release line, packet PK-MED-2).
 - `identity-alias-links` → join J102, contract `SCION-SOURCE-INGEST-R926.13` in scion-sdk; no engine wait: the property is declared in medulla core.
-- `secret-repo-reference` → join J106, contract `SCION-SOURCE-INGEST-R926.14` in scion-sdk; waits on the engine property declaration: medulla core declares no securesRepository.
-- `media-library-link` → join J118, contract `SCION-SOURCE-INGEST-R926.15` in scion-sdk; waits on the engine property declaration: medulla core declares no sameMediaItem.
-- `source-citation-link` → join J119, contract `SCION-SOURCE-INGEST-R926.17` in scion-sdk; waits on the engine property declaration: medulla core declares no citesCapture.
-- `workload-identity-link` → join J107, contract `SCION-SOURCE-INGEST-R926.18` in scion-sdk; waits on the engine property declaration: medulla core declares no protectedByApp.
+- `secret-repo-reference` → join J106, contract `SCION-SOURCE-INGEST-R926.14` in scion-sdk; the engine property securesRepository is not declared in medulla core yet (row M-10, owner medulla; files on the medulla release line, packet PK-MED-2).
+- `media-library-link` → join J118, contract `SCION-SOURCE-INGEST-R926.15` in scion-sdk; the engine property sameMediaItem is not declared in medulla core yet (row M-11, owner medulla; files on the medulla release line, packet PK-MED-2).
+- `source-citation-link` → join J119, contract `SCION-SOURCE-INGEST-R926.17` in scion-sdk; the engine property citesCapture is not declared in medulla core yet (row M-13, owner medulla; files on the medulla release line, packet PK-MED-2).
+- `workload-identity-link` → join J107, contract `SCION-SOURCE-INGEST-R926.18` in scion-sdk; the engine property protectedByApp is not declared in medulla core yet (row M-14, owner medulla; files on the medulla release line, packet PK-MED-2).
 - `meal-nutrition-link` → join J117, contract `SCION-SOURCE-INGEST-R926.20` in scion-sdk; no engine wait: the property is declared in medulla core.
 - `traffic-planning` → join J099, delivered inside the catalogued entry transit-mobility-mcp (row `CONN-TRANSIT-MOBILITY-MCP-R006`, filed d0f8193); no engine wait.
 
