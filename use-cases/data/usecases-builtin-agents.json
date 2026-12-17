@@ -450,12 +450,13 @@
     {
      "id": "grp",
      "kind": "read",
-     "label": "Read the friction groups with the most reports (all time, no date window)",
+     "label": "Read the friction groups, one per skill, with the most reports first (all time, no date window)",
      "short": "the friction groups",
      "after": [],
-     "planned": {
-      "repo": "arbora",
-      "row": "ARBORA-OPS-R952"
+     "operation": {
+      "id": "skills.friction.group",
+      "effect": "read",
+      "scope": "knowledge:flag"
      }
     },
     {
@@ -518,7 +519,7 @@
     "intro": "A short ranked list of proposals, none applied.",
     "statements": [
      {
-      "text": "The friction groups are listed with their skill revision, report count, distinct runs and state.",
+      "text": "The skills are listed with their report count, most reports first, with revision, distinct runs and state.",
       "from": [
        "grp"
       ]
@@ -549,7 +550,7 @@
      }
     ]
    },
-   "run_note": "These operations are served on arbora's main branch and are not in a release yet; The friction groups have no date window, so the agent reports the all-time ranking. A cause with no report behind it is listed as a hypothesis and ranked last."
+   "run_note": "These operations are served on arbora's main branch and are not in a release yet. The friction groups answer only once the engine release that enables their scope is pinned. The groups are per skill, with no date window and no cause, so the agent reports the all-time ranking; a cause with no report behind it is listed as a hypothesis and ranked last."
   }
  ]
 }
