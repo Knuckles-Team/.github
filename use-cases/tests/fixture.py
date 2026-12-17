@@ -36,6 +36,7 @@ def build_sources(root: Path) -> Path:
         'STEPS = [ToolStep("demo_get_things"), ToolStep("demo_delete_thing")]\n'
     )
     prompt = {
+        "agent": {"guardrails": {"never": ["Delete a thing without asking."], "approval_required": ["demo_delete_thing"]}},
         "identity": {"role": "Demo steward", "goal": "Look after the demo things."},
         "instructions": {
             "core_directive": "You look after demo things.",
@@ -48,6 +49,7 @@ def build_sources(root: Path) -> Path:
         pkg = demo / tree / "demo_agent"
         _write(pkg / "connector_contracts.py", contract + extra)
         _write(pkg / "prompts" / "demo-steward.json", json.dumps(prompt))
+        _write(pkg / "prompts" / "demo-spare.json", json.dumps(prompt))
         _write(pkg / "ontology" / "demo.ttl", ":Thing a owl:Class ; rdfs:subClassOf :Record .\n")
         # a tool family large enough to be recognised, so contracts alone decide
     arbora = _repo(root, "arbora")
@@ -63,11 +65,10 @@ def build_sources(root: Path) -> Path:
 
 
 CASE = {
-    "id": "demo", "aliases": ["uc-q99"], "featured": True, "owner": False,
+    "id": "demo", "aliases": ["uc-q99"], "owner": False,
     "title": "Tidy the demo things", "question": "Which demo things are stale, and remove them?",
     "asked_by": "A demo user", "who": ["ops"], "wants": ["fix"],
     "summary": "Read the things, decide, remove after approval.",
-    "flow_intro": "Two reads start together.",
     "steps": [
         {"id": "a", "kind": "read", "label": "Read the things", "short": "the things",
          "connector": "demo-agent", "tool": "demo_get_things", "records": "Thing",
@@ -83,7 +84,7 @@ CASE = {
     "joins": [],
     "approvals": [{"step": "d", "label": "Remove things", "who": "you, the person who asked", "rules": [
         {"repo": "arbora", "path": "arbora/skills/graph-runtime-and-governance/SKILL.md", "quote": PREVIEW,
-         "label": "Arbora shows a preview first"},
+         "label": "Arbora shows a preview first", "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."},
         {"repo": "demo-agent", "path": "demo_agent/prompts/demo-steward.json", "quote": GUARD},
     ]}],
     "agents": ["demo-agent/prompts/demo-steward"],

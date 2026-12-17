@@ -38,11 +38,35 @@
     var s = STATUS[word];
     return h("span", { class: "uc-badge uc-" + word + (small ? " uc-small" : ""), title: s.long, text: s.label });
   }
-  var KIND = {
-    read: { label: "Reads", icon: "\u25CE" },
-    reason: { label: "Reasons", icon: "\u25C7" },
-    act: { label: "Acts, after approval", icon: "\u25A0" }
+  /* Inline icons in one outline family (24px grid, 2px stroke). The shared
+     site icon set replaces these paths when the shell ships it. */
+  var ICONS = {
+    read: ["M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z", "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"],
+    reason: ["M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6z"],
+    act: ["M4 12h14", "M13 6l6 6-6 6"],
+    lock: ["M5 11h14v10H5z", "M8 11V7a4 4 0 0 1 8 0v4"]
   };
+  function icon(name) {
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("class", "uc-icon");
+    svg.setAttribute("aria-hidden", "true");
+    ICONS[name].forEach(function (d) {
+      var p = document.createElementNS(NS, "path");
+      p.setAttribute("d", d);
+      svg.appendChild(p);
+    });
+    return svg;
+  }
+  var KIND = {
+    read: { label: "Reads" },
+    reason: { label: "Reasons" },
+    act: { label: "Acts, after approval" }
+  };
+  function sysIcon(id) {
+    var s = sys(id);
+    return s.icon ? h("img", { class: "uc-sysicon", src: s.icon, alt: "", width: "16", height: "16" }) : null;
+  }
 
   /* ---------- routing: keep the old #uc-qN anchors working ---------- */
   function route() {
@@ -70,15 +94,14 @@
     return true;
   }
   function card(c, big) {
-    var a = h("a", { class: "uc-card" + (big ? " uc-feature" : ""), href: "#" + c.id }, [
-      h("div", { class: "uc-card-top" }, [badge(c.avail.word, true), null]),
+    return h("a", { class: "uc-card" + (big ? " uc-feature" : ""), href: "#" + c.id }, [
+      h("div", { class: "uc-card-top" }, [badge(c.avail.word, true)]),
       h("h3", { text: c.title }),
       h("p", { class: "uc-card-sum", text: c.summary }),
-      h("div", { class: "uc-card-sys" }, c.systems.slice(0, 5).map(function (s) { return h("span", { class: "uc-chip", text: sys(s).name }); })
+      h("div", { class: "uc-card-sys" }, c.systems.slice(0, 5).map(function (s) { return h("span", { class: "uc-chip" }, [sysIcon(s), sys(s).name]); })
         .concat(c.systems.length > 5 ? [h("span", { class: "uc-chip uc-more", text: "+" + (c.systems.length - 5) })] : [])),
-      c.parallel > 1 ? h("p", { class: "uc-card-par", text: c.parallel + " systems asked at the same time" }) : null
+      c.parallelText ? h("p", { class: "uc-card-par", text: c.parallelText }) : null
     ]);
-    return a;
   }
   function chips(list, key, allLabel) {
     var box = h("div", { class: "uc-chips", role: "group" });
@@ -105,20 +128,40 @@
     clear(bodyEl);
     var list = cases.filter(matches);
     var filtered = state.who || state.want || state.status || state.q;
+    var open = list.filter(function (c) { return c.avail.word !== "planned"; });
+    var planned = list.filter(function (c) { return c.avail.word === "planned"; });
     if (!filtered) {
+      var feat = open.filter(function (c) { return c.featured; });
       bodyEl.appendChild(h("h2", { class: "uc-h2", text: "Start with these" }));
-      bodyEl.appendChild(h("div", { class: "uc-grid uc-grid-feature" },
-        cases.filter(function (c) { return c.featured; }).map(function (c) { return card(c, true); })));
-      bodyEl.appendChild(h("h2", { class: "uc-h2", text: "More use cases" }));
-      list = list.filter(function (c) { return !c.featured; });
+      bodyEl.appendChild(h("div", { class: "uc-grid uc-grid-feature" }, feat.map(function (c) { return card(c, true); })));
+      open = open.filter(function (c) { return !c.featured; });
+      if (open.length) bodyEl.appendChild(h("h2", { class: "uc-h2", text: "More use cases" }));
     } else {
       bodyEl.appendChild(h("h2", { class: "uc-h2", text: list.length + (list.length === 1 ? " use case" : " use cases") }));
     }
+    if (open.length) bodyEl.appendChild(h("div", { class: "uc-grid" }, open.map(function (c) { return card(c); })));
     if (!list.length) {
       bodyEl.appendChild(h("p", { class: "uc-empty", text: "Nothing matches. Clear a filter or search for a system by name." }));
       return;
     }
-    bodyEl.appendChild(h("div", { class: "uc-grid" }, list.map(function (c) { return card(c); })));
+    if (planned.length) {
+      bodyEl.appendChild(h("details", { class: "uc-planned-sec", open: filtered ? true : null }, [
+        h("summary", { text: "Planned: " + planned.length + (planned.length === 1 ? " use case" : " use cases") + " that need work that is written down but not built" }),
+        h("div", { class: "uc-grid" }, planned.map(function (c) { return card(c); }))
+      ]));
+    }
+  }
+  function heroExample() {
+    var c = cases.filter(function (x) { return x.featured; })[0];
+    if (!c) return null;
+    var f = flow(c, true);
+    return h("aside", { class: "uc-hero-ex", "aria-label": "A live example" }, [
+      h("p", { class: "uc-eyebrow", text: "An example, drawn live" }),
+      h("blockquote", { class: "uc-q uc-q-small" }, [h("p", { text: c.question })]),
+      f,
+      h("p", { class: "uc-hero-ans" }, [h("b", { text: "Comes back: " }), c.answer.intro]),
+      h("a", { class: "uc-link", href: "#" + c.id, text: "Open this example" })
+    ]);
   }
   function index() {
     document.title = "Use cases: what you can ask and what comes back";
@@ -133,25 +176,29 @@
     });
     bodyEl = h("div", { class: "uc-body" });
     root.appendChild(h("section", { class: "uc-hero" }, [
-      h("p", { class: "uc-eyebrow", text: "Use cases" }),
-      h("h1", { text: "Ask a question in plain words. Get an answer you can check." }),
-      h("p", { class: "uc-lede", text: D.intro }),
-      h("ol", { class: "uc-how" }, [
-        h("li", null, [h("b", { text: "You ask." }), " For example: which project does this incident point to?"]),
-        h("li", null, [h("b", { text: "Systems answer, together." }), " Each system that does not depend on another is asked at the same time."]),
-        h("li", null, [h("b", { text: "You approve changes." }), " Reading is free; nothing is written until a person says yes."])
-      ])
+      h("div", { class: "uc-hero-text" }, [
+        h("p", { class: "uc-eyebrow", text: "Use cases" }),
+        h("h1", { text: "Ask in plain words. Get an answer you can check." }),
+        h("p", { class: "uc-lede", text: D.intro })
+      ]),
+      heroExample()
     ]));
     root.appendChild(h("section", { class: "uc-filters", "aria-label": "Find a use case" }, [
       search,
       h("div", { class: "uc-frow" }, [h("span", { class: "uc-flabel", text: "I am" }), who]),
-      h("div", { class: "uc-frow" }, [h("span", { class: "uc-flabel", text: "I want to" }), want]),
-      h("div", { class: "uc-frow" }, [h("span", { class: "uc-flabel", text: "Availability" }), st])
+      h("details", { class: "uc-more-filters" }, [
+        h("summary", { text: "More filters" }),
+        h("div", { class: "uc-frow" }, [h("span", { class: "uc-flabel", text: "I want to" }), want]),
+        h("div", { class: "uc-frow" }, [h("span", { class: "uc-flabel", text: "Availability" }), st])
+      ])
     ]));
     root.appendChild(bodyEl);
     renderIndexBody();
     syncChips();
     root.appendChild(h("p", { class: "uc-foot", text: D.foot }));
+    drawWires();
+    var ex = root.querySelector(".uc-flow");
+    if (ex && !reduce.matches) { ex.classList.add("uc-play"); setTimeout(function () { ex.classList.remove("uc-play"); }, 2600); }
   }
 
   /* ---------- retired anchor ---------- */
@@ -229,9 +276,16 @@
       h("ul", { class: "uc-appr" }, c.approvals.map(function (a) {
         return h("li", null, [
           h("b", { text: a.label }),
-          h("p", null, ["Approved by ", h("b", { text: a.who }), "."]),
-          h("div", null, a.rules.map(function (r) {
-            return h("blockquote", { class: "uc-rule" }, [h("p", { text: "\u201C" + r.quote + "\u201D" }), h("footer", null, ["The rule, as written: ", link(r.source_label, r.source_url, true)])]);
+          h("p", null, [icon("lock"), " Approved by ", h("b", { text: a.who }), "."]),
+          h("ul", { class: "uc-rules" }, a.rules.map(function (r) {
+            return h("li", { class: "uc-rule uc-rule-" + r.polarity }, [
+              h("p", { text: r.plain }),
+              h("details", { class: "uc-tech" }, [
+                h("summary", { text: "Technical detail: the exact wording" }),
+                h("p", null, [h("code", { text: r.exact })]),
+                h("p", null, ["Written in ", link(r.source_label, r.source_url, true)])
+              ])
+            ]);
           }))
         ]);
       }))
@@ -286,27 +340,28 @@
     ]);
   }
 
-  function stepCard(c, s) {
-    var sysName = s.engine ? "Arbora engine" : sys(s.system).name;
+  function stepCard(c, s, compact) {
+    var sysName = s.engine ? "Arbora engine" : (s.system ? sys(s.system).name : "");
     var waits = s.after.map(function (id) { return c.steps.filter(function (x) { return x.id === id; })[0]; });
-    var el = h("div", { class: "uc-step uc-k-" + s.kind, id: "step-" + s.id, "data-step": s.id, tabindex: "0" }, [
+    return h("div", { class: "uc-step uc-k-" + s.kind, id: compact ? null : "step-" + s.id, "data-step": s.id, tabindex: compact ? null : "0" }, [
       h("div", { class: "uc-step-head" }, [
         h("span", { class: "uc-step-n", text: String(s.n) }),
-        h("span", { class: "uc-step-kind", text: KIND[s.kind].icon + " " + KIND[s.kind].label })
+        icon(s.kind),
+        h("span", { class: "uc-step-kind", text: compact && s.kind === "act" ? "Acts" : KIND[s.kind].label })
       ]),
       h("b", { class: "uc-step-label", text: s.label }),
-      h("span", { class: "uc-chip", text: sysName }),
+      sysName ? h("span", { class: "uc-chip uc-step-sys" }, [s.system ? sysIcon(s.system) : null, sysName]) : null,
       s.planned ? h("span", { class: "uc-chip uc-planned-chip", text: "Planned" }) : null,
-      waits.length ? h("p", { class: "uc-waits", text: "Waits for: " + waits.map(function (w) { return w.n + ". " + w.short; }).join("; ") })
-        : h("p", { class: "uc-waits uc-go", text: "Starts right away" }),
-      s.join ? h("p", { class: "uc-join" }, [h("span", { class: "uc-swatch uc-k-join" }), " Connects through: " + s.join]) : null,
-      s.approval ? h("p", { class: "uc-lock", text: "\uD83D\uDD12 " + s.approval }) : null,
-      techBox([["Tool or capability", h("code", { text: s.tool || s.crate || s.planned_row || "" })]].concat(s.records ? [["Record kind", h("code", { text: s.records })]] : []))
+      s.agent && !compact ? h("p", { class: "uc-by" }, ["Done by ", h("b", { text: s.agent })]) : null,
+      compact ? null : (waits.length ? h("p", { class: "uc-waits", text: "Waits for: " + waits.map(function (w) { return w.n + ". " + w.short; }).join("; ") })
+        : h("p", { class: "uc-waits uc-go", text: "Starts right away" })),
+      s.join ? h("p", { class: "uc-join" }, [h("span", { class: "uc-swatch uc-k-join" }), " Joined on: " + s.join]) : null,
+      s.approval ? h("p", { class: "uc-lock" }, [icon("lock"), " " + s.approval]) : null,
+      compact ? null : techBox([["Tool or capability", h("code", { text: s.tool || s.crate || s.planned_row || "" })]].concat(s.records ? [["Record kind", h("code", { text: s.records })]] : []))
     ]);
-    return el;
   }
-  function flow(c) {
-    var wrap = h("div", { class: "uc-flow", id: "uc-flow" });
+  function flow(c, compact) {
+    var wrap = h("div", { class: "uc-flow" + (compact ? " uc-flow-compact" : ""), id: compact ? null : "uc-flow" });
     var cols = h("ol", { class: "uc-cols" });
     c.stages.forEach(function (ids, i) {
       var col = h("li", { class: "uc-col", "data-stage": i }, [
@@ -314,7 +369,7 @@
       ]);
       ids.forEach(function (id) {
         var s = c.steps.filter(function (x) { return x.id === id; })[0];
-        col.appendChild(stepCard(c, s));
+        col.appendChild(stepCard(c, s, compact));
       });
       cols.appendChild(col);
     });
@@ -326,21 +381,43 @@
     wrap.__c = c;
     return wrap;
   }
+  /* A step that waits for several inputs sits level with the middle of them. */
+  function centre(wrap) {
+    var c = wrap.__c;
+    wrap.querySelectorAll(".uc-step").forEach(function (el) { el.style.marginTop = ""; });
+    var top = wrap.getBoundingClientRect().top;
+    c.stages.forEach(function (ids, i) {
+      if (!i) return;
+      ids.forEach(function (id) {
+        var s = c.steps.filter(function (x) { return x.id === id; })[0];
+        if (!s.after.length) return;
+        var el = wrap.querySelector('[data-step="' + id + '"]');
+        var mids = s.after.map(function (p) { var r = wrap.querySelector('[data-step="' + p + '"]').getBoundingClientRect(); return r.top - top + r.height / 2; });
+        var want = mids.reduce(function (a, b) { return a + b; }, 0) / mids.length;
+        var r = el.getBoundingClientRect();
+        var pad = want - r.height / 2 - (r.top - top);
+        if (pad > 1) el.style.marginTop = Math.round(pad) + "px";
+      });
+    });
+  }
   function drawWires() {
-    var wrap = document.getElementById("uc-flow");
-    if (!wrap) return;
+    document.querySelectorAll(".uc-flow").forEach(function (wrap) { drawOne(wrap); });
+  }
+  function drawOne(wrap) {
     var svg = wrap.querySelector("svg");
     var c = wrap.__c;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    var narrow = wrap.clientWidth < 820;
+    var narrow = wrap.clientWidth < 820 && !wrap.classList.contains("uc-flow-compact") || wrap.clientWidth < 560;
     wrap.classList.toggle("uc-narrow", narrow);
-    if (narrow) { svg.style.display = "none"; return; }
+    if (narrow) { svg.style.display = "none"; wrap.querySelectorAll(".uc-step").forEach(function (el) { el.style.marginTop = ""; }); return; }
     svg.style.display = "";
+    centre(wrap);
     var box = wrap.getBoundingClientRect();
     svg.setAttribute("width", wrap.scrollWidth);
     svg.setAttribute("height", wrap.scrollHeight);
     var defs = document.createElementNS(NS, "defs");
-    defs.innerHTML = '<marker id="uc-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker>';
+    var mid = "uc-arrow-" + c.id;
+    defs.innerHTML = '<marker id="' + mid + '" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker>';
     svg.appendChild(defs);
     c.steps.forEach(function (s) {
       s.after.forEach(function (p, idx) {
@@ -352,7 +429,7 @@
         var path = document.createElementNS(NS, "path");
         path.setAttribute("d", "M" + x1 + "," + y1 + " C" + (x1 + dx) + "," + y1 + " " + (x2 - dx) + "," + y2 + " " + x2 + "," + y2);
         path.setAttribute("class", "uc-wire" + (s.kind === "act" ? " uc-wire-act" : "") + (s.join ? " uc-wire-join" : ""));
-        path.setAttribute("marker-end", "url(#uc-arrow)");
+        path.setAttribute("marker-end", "url(#" + mid + ")");
         path.setAttribute("data-from", p);
         path.setAttribute("data-to", s.id);
         path.style.setProperty("--stage", String(stageOf(c, s.id)));
@@ -390,13 +467,16 @@
   if (window.ResizeObserver) new ResizeObserver(function () { drawWires(); }).observe(root);
 
   /* ---------- agents ---------- */
+  var RULE_HEAD = { must_not: "Must not", must: "Always", rule: "Rule" };
   function agentCard(a) {
     var body = h("div", { class: "uc-prompt", hidden: true }, [
       h("p", { class: "uc-dim", text: "This is the prompt as it is served, read from " + a.source_label + "." }),
       a.goal ? h("div", null, [h("h4", { text: "Goal" }), h("p", { text: a.goal })]) : null,
       a.directive ? h("div", null, [h("h4", { text: "What it is told" }), h("p", { class: "uc-pre-text", text: a.directive })]) : null,
       a.workflow.length ? h("div", null, [h("h4", { text: "How it works" }), h("ol", null, a.workflow.map(function (w) { return h("li", { text: w }); }))]) : null,
-      a.guardrails.length ? h("div", null, [h("h4", { text: "Its rules" }), h("ul", null, a.guardrails.map(function (w) { return h("li", { text: w }); }))]) : null,
+      a.rules.length ? h("div", null, [h("h4", { text: "Its rules" }), h("ul", null, a.rules.map(function (r) {
+        return h("li", null, [r.polarity === "rule" ? "" : h("b", { text: RULE_HEAD[r.polarity] + ": " }), r.text]);
+      }))]) : null,
       link("Read the source file", a.source_url, true)
     ]);
     var btn = h("button", { type: "button", class: "uc-btn uc-ghost", "aria-expanded": "false", text: "Show the prompt", onclick: function () {
@@ -406,7 +486,12 @@
       h("h3", { text: a.name }),
       h("p", { class: "uc-dim", text: a.builtin ? "Built into arbora" : "Served by the " + sys(a.owner).name + " connector" }),
       h("p", { text: a.role_line }),
-      btn, body
+      h("p", { class: "uc-steps-of" }, ["Does "].concat(a.steps.map(function (st, i) {
+        return h("a", { class: "uc-evchip", href: "#step-" + st.id, title: st.label,
+          onclick: function (ev) { ev.preventDefault(); focusStep(st.id); }, text: "step " + st.n });
+      }))),
+      h("div", { class: "uc-agent-foot" }, [btn]),
+      body
     ]);
   }
 

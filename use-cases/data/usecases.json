@@ -169,7 +169,7 @@
     "uc-q2"
    ],
    "owner": true,
-   "featured": true,
+   "featured": 1,
    "title": "Which code projects relate to this incident?",
    "question": "Which GitLab projects are related to this ServiceNow incident, and is any of them failing right now?",
    "asked_by": "An on-call engineer",
@@ -181,8 +181,7 @@
     "find-out",
     "fix"
    ],
-   "summary": "Two systems that never heard of each other: an incident record and a code host. Arbora reads both at once and joins them through the application they share.",
-   "flow_intro": "The incident and the code projects are read at the same time, because neither needs the other to be fetched. The join waits for both.",
+   "summary": "An incident record and a code host that never heard of each other. Arbora reads them at once and joins them through the application they share.",
    "steps": [
     {
      "connector": "servicenow-api",
@@ -281,7 +280,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -322,7 +322,7 @@
     "uc-q17"
    ],
    "owner": true,
-   "featured": true,
+   "featured": 2,
    "title": "What on my shopping list comes from this week's meals?",
    "question": "Which items on my shopping-list task in Nextcloud come from this week's meal plan in Mealie?",
    "asked_by": "Someone running a household",
@@ -333,8 +333,7 @@
     "find-out",
     "keep-in-sync"
    ],
-   "summary": "A task list in one app and recipes in another. Arbora reads both at the same time and shows which task line comes from which recipe.",
-   "flow_intro": "The task list and the meal plan are independent, so both are read at once. Matching them waits for both.",
+   "summary": "A task list in an app and recipes in another. Arbora reads them at the same time and shows which task line comes from which recipe.",
    "steps": [
     {
      "connector": "nextcloud-agent",
@@ -440,7 +439,6 @@
     "fix"
    ],
    "summary": "Join the incident to the code graph: the engine knows the code's own structure, so the answer can name files and functions, not just projects.",
-   "flow_intro": "Reading the incident and reading the code graph are independent. The link between them is the part that is not built yet.",
    "steps": [
     {
      "connector": "servicenow-api",
@@ -501,14 +499,14 @@
    },
    "run_note": "Not available yet: the link from an incident to code is specified but not built.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "joins": [],
    "approvals": []
   },
   {
    "id": "hand-a-task-to-agents",
    "owner": true,
-   "featured": true,
+   "featured": 0,
    "title": "Hand a task to Arbora's agents and get a checked result",
    "question": "Review the open pull requests on this repository and tell me which ones are safe to merge.",
    "asked_by": "A developer using Claude or any assistant connected to Arbora",
@@ -521,7 +519,6 @@
     "find-out"
    ],
    "summary": "Your assistant does not do the work itself. It hands the task to an Arbora agent that runs on a local model, using the connector's own instructions.",
-   "flow_intro": "Reading the pull requests and their check results are independent, so they start together. The agent's review waits for both. Merging is left to you.",
    "steps": [
     {
      "connector": "github-agent",
@@ -576,7 +573,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       },
       {
        "repo": "github-agent",
@@ -617,7 +615,7 @@
   {
    "id": "research-from-many-sources",
    "owner": true,
-   "featured": true,
+   "featured": 4,
    "title": "Research a topic across the web, papers and my feeds",
    "question": "What is new in solid-state batteries this quarter, with sources I can check?",
    "asked_by": "An analyst",
@@ -628,8 +626,7 @@
     "learn",
     "find-out"
    ],
-   "summary": "Four independent sources are searched at the same time. Their results are pulled together into one sourced brief, and the pages used can be sealed as copies.",
-   "flow_intro": "The web, the paper index, your news feeds and a fresh page read do not depend on one another, so all four start together.",
+   "summary": "Independent sources are searched at the same time. Their results are pulled together into a sourced brief, and the pages used can be sealed as copies.",
    "steps": [
     {
      "connector": "searxng-mcp",
@@ -706,12 +703,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
-      },
-      {
-       "repo": "archivebox-api",
-       "path": "archivebox_api/prompts/archivebox_research_archivist.json",
-       "quote": "More than 50 URLs per run, depth above 0, and recurring schedules need the owner's approval."
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -762,8 +755,7 @@
     "plan",
     "find-out"
    ],
-   "summary": "Arbora reads quotes, your account and news together and proposes. It never places an order on its own: a person confirms each one.",
-   "flow_intro": "Prices, your positions and the news are independent, so they are read at the same time. The proposal waits for all three.",
+   "summary": "Arbora reads quotes, your account and news together and proposes. It never places an order on its own: a person confirms every order.",
    "steps": [
     {
      "connector": "emerald-exchange",
@@ -831,14 +823,14 @@
    },
    "run_note": "Reading only. Placing an order would be a separate, confirmed step.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "joins": [],
    "approvals": []
   },
   {
    "id": "muscle-gain-plan",
    "owner": true,
-   "featured": true,
+   "featured": 0,
    "title": "Plan meals and workouts to build muscle",
    "question": "Build me a four-week plan to gain muscle with calisthenics, with meals that hit my protein target.",
    "asked_by": "Someone training at home",
@@ -849,7 +841,6 @@
     "plan"
    ],
    "summary": "A workout planner and a meal planner work side by side. Nothing is saved until you approve it.",
-   "flow_intro": "Choosing exercises and finding high-protein recipes do not depend on each other, so they start together. The plan is assembled once both are in.",
    "steps": [
     {
      "connector": "wger-agent",
@@ -945,7 +936,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     },
@@ -958,7 +950,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -987,7 +980,7 @@
      }
     ]
    },
-   "run_note": "Each connector works alone today. Checking meals against nutrition targets across both needs the next release.",
+   "run_note": "Each connector works alone today. Checking meals against nutrition targets across them needs the next release.",
    "aliases": []
   },
   {
@@ -1004,7 +997,6 @@
     "find-out"
    ],
    "summary": "A second plan with a different goal, to show the same machinery: progress is read from logged weights and sessions, then the plan is adapted.",
-   "flow_intro": "Weight history and workout history are both read at once; adapting the plan waits for both.",
    "steps": [
     {
      "connector": "wger-agent",
@@ -1059,7 +1051,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -1088,7 +1081,7 @@
    },
    "run_note": "Works with wger alone.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "joins": []
   },
   {
@@ -1106,7 +1099,6 @@
     "learn"
    ],
    "summary": "Arbora asks the Lean checker whether each statement holds and keeps the receipt, so the result can be re-examined later.",
-   "flow_intro": "Each statement is checked independently, so several can be checked at once. Recording the result waits for the checks.",
    "steps": [
     {
      "connector": "lean-mcp",
@@ -1155,14 +1147,14 @@
    },
    "run_note": "Checking works with the Lean connector. Recording the receipt in the engine needs the next release.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "joins": [],
    "approvals": []
   },
   {
    "id": "host-health-and-fix",
    "owner": true,
-   "featured": true,
+   "featured": 3,
    "title": "Are my hosts healthy, and what needs fixing?",
    "question": "How healthy are my servers and containers, and which one needs attention first?",
    "asked_by": "Whoever looks after the servers",
@@ -1174,7 +1166,6 @@
     "fix"
    ],
    "summary": "Every source that can describe a host is asked at the same time. Anything that changes a machine waits for your yes.",
-   "flow_intro": "Host health, container health, remote checks and alerts are four independent questions, so they all start together.",
    "steps": [
     {
      "connector": "systems-manager",
@@ -1252,7 +1243,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       },
       {
        "repo": "systems-manager",
@@ -1316,8 +1308,7 @@
     "find-out",
     "plan"
    ],
-   "summary": "Sales, stock and accounts live in one business system. Arbora reads them together and prepares what needs doing; anything that moves money waits for you.",
-   "flow_intro": "Invoices, stock levels and payables are independent reads, so they start together.",
+   "summary": "Sales, stock and accounts live in the same business system. Arbora reads them together and prepares what needs doing; anything that moves money waits for you.",
    "steps": [
     {
      "connector": "erpnext-agent",
@@ -1385,7 +1376,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       },
       {
        "repo": "erpnext-agent",
@@ -1423,7 +1415,7 @@
    },
    "run_note": "Works with ERPNext alone.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "joins": []
   },
   {
@@ -1439,7 +1431,6 @@
     "fix"
    ],
    "summary": "Today Arbora can recommend. Applying a fix on its own, inside a tested playbook a person has approved, is planned; anything else always waits for a person.",
-   "flow_intro": "Alerts and workload state are read together. The recommendation waits for both; the fix waits for your approval.",
    "steps": [
     {
      "connector": "lgtm-mcp",
@@ -1499,7 +1490,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -1528,7 +1520,7 @@
    },
    "run_note": "Recommending works today. Applying a fix automatically is not built yet.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "joins": []
   },
   {
@@ -1545,8 +1537,7 @@
     "find-out",
     "keep-in-sync"
    ],
-   "summary": "A local model can serve only so many requests at once. Arbora is meant to keep background work from crowding out chat and to show all running agents in one place.",
-   "flow_intro": "The limit and the running agents are independent. Admission control waits for both.",
+   "summary": "A local model can serve only so many requests at a time. Arbora is meant to keep background work from crowding out chat and to show all running agents together.",
    "steps": [
     {
      "planned": {
@@ -1606,7 +1597,7 @@
    },
    "run_note": "Not available yet: this is specified and partly built.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "joins": [],
    "approvals": []
   },
@@ -1625,7 +1616,6 @@
     "find-out"
    ],
    "summary": "Code is read into a graph that can be queried, checked against rules and reasoned over. The longer goal: changes written in the graph and saved to git.",
-   "flow_intro": "Reading the repository and reading its rules are independent. The check waits for both.",
    "steps": [
     {
      "engine": {
@@ -1687,7 +1677,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -1713,7 +1704,7 @@
    },
    "run_note": "Reading and checking work in the engine. Writing code back to git is planned.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "joins": []
   },
   {
@@ -1730,7 +1721,6 @@
     "find-out"
    ],
    "summary": "Arbora keeps traces and evaluation results of its own runs. From them it proposes a change to a prompt, a skill or a connector. A person approves before anything is applied.",
-   "flow_intro": "Traces and evaluations are independent, so both are read together. The proposal waits for both.",
    "steps": [
     {
      "engine": {
@@ -1789,7 +1779,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -1817,7 +1808,7 @@
    },
    "run_note": "Reading traces works. Proposals beyond prompts are planned.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "joins": []
   },
   {
@@ -1835,7 +1826,6 @@
     "build"
    ],
    "summary": "Every connector ships agent prompts and skills. The aim is that they appear in the standard prompt and resource lists of any assistant, not only the tools.",
-   "flow_intro": "Each connector's prompts are listed independently. Composing them into one list is the part still to build.",
    "steps": [
     {
      "agent": "mealie-mcp/prompts/mealie-meal-planner",
@@ -1891,7 +1881,7 @@
    },
    "run_note": "Not available yet: today these are reachable only through Arbora's fleet operations.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "joins": [],
    "approvals": []
   },
@@ -1900,7 +1890,7 @@
    "aliases": [
     "uc-q50"
    ],
-   "featured": true,
+   "featured": 0,
    "title": "Plan the week's meals and fill the shopping list",
    "question": "Plan dinners for the week around what we like, and add what I need to the shopping list.",
    "asked_by": "Someone running a household",
@@ -1911,7 +1901,6 @@
     "plan"
    ],
    "summary": "Recipes and the existing meal plan are read together, a week is proposed, and the list is filled once you agree.",
-   "flow_intro": "Recipes and the current plan are read at the same time. The proposal waits for both; the writes wait for you.",
    "steps": [
     {
      "connector": "mealie-mcp",
@@ -1978,7 +1967,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     },
@@ -1991,7 +1981,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -2035,7 +2026,6 @@
     "keep-in-sync"
    ],
    "summary": "Files and their version history are read together. Anything deleted waits for your yes, and deleted files can be restored from the trash.",
-   "flow_intro": "The file listing, the version history and the trash are independent, so all three are read at once.",
    "steps": [
     {
      "connector": "nextcloud-agent",
@@ -2099,7 +2089,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       },
       {
        "repo": "nextcloud-agent",
@@ -2137,7 +2128,7 @@
    },
    "run_note": "Works with Nextcloud alone.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "owner": false,
    "joins": []
   },
@@ -2146,7 +2137,7 @@
    "aliases": [
     "uc-q1"
    ],
-   "featured": true,
+   "featured": 0,
    "title": "Which secrets protect this repository, and is one exposed?",
    "question": "A token may have leaked from this repository. Which secrets belong to it, and are any alerts firing about them?",
    "asked_by": "A security lead",
@@ -2158,8 +2149,7 @@
     "find-out",
     "fix"
    ],
-   "summary": "The code host, the secret vault and the alerting system each know part of the picture. All three are read at once; deleting a secret waits for you.",
-   "flow_intro": "Repository checks, vault contents and alerts are independent, so they start together. Tying them to one repository waits for all three.",
+   "summary": "The code host, the secret vault and the alerting system each know part of the picture. They are read at once; deleting a secret waits for you.",
    "steps": [
     {
      "connector": "github-agent",
@@ -2247,7 +2237,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       },
       {
        "repo": "openbao-mcp",
@@ -2305,7 +2296,6 @@
     "keep-in-sync"
    ],
    "summary": "Sign-in and code-host membership are checked at the same time; each removal is a separate, previewed step that waits for you.",
-   "flow_intro": "The identity record and the organisation's members are independent reads. The plan waits for both.",
    "steps": [
     {
      "connector": "keycloak-agent",
@@ -2372,7 +2362,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       },
       {
        "repo": "keycloak-agent",
@@ -2390,7 +2381,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -2422,7 +2414,7 @@
     ]
    },
    "run_note": "Works with Keycloak and GitHub.",
-   "featured": false,
+   "featured": 6,
    "owner": false,
    "joins": []
   },
@@ -2439,7 +2431,6 @@
     "build"
    ],
    "summary": "Merge requests, pipelines and security findings are separate reads that start together. Cutting the release waits for you.",
-   "flow_intro": "Nothing here depends on anything else until the verdict, so all three reads start at once.",
    "steps": [
     {
      "connector": "gitlab-api",
@@ -2504,7 +2495,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -2532,7 +2524,7 @@
    },
    "run_note": "Works with GitLab alone.",
    "aliases": [],
-   "featured": false,
+   "featured": 5,
    "owner": false,
    "joins": []
   },
@@ -2549,7 +2541,6 @@
     "plan"
    ],
    "summary": "Issues and vulnerabilities are read together, ranked, and the follow-up work item is opened only if you agree.",
-   "flow_intro": "Issues and vulnerabilities are independent reads. Ranking waits for both.",
    "steps": [
     {
      "connector": "gitlab-api",
@@ -2603,7 +2594,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -2630,7 +2622,7 @@
    },
    "run_note": "Works with GitLab alone.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "owner": false,
    "joins": []
   },
@@ -2646,7 +2638,6 @@
     "fix"
    ],
    "summary": "Pods, deployments and recent rollouts are read together; a change is proposed and applied only after your approval.",
-   "flow_intro": "The pods and the deployments are independent reads; the diagnosis waits for both.",
    "steps": [
     {
      "connector": "container-manager-mcp",
@@ -2701,7 +2692,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -2729,7 +2721,7 @@
    },
    "run_note": "Works with Container Manager alone.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "owner": false,
    "joins": []
   },
@@ -2745,8 +2737,7 @@
    "wants": [
     "learn"
    ],
-   "summary": "A quick, single-system example: read, judge, and change state only after you say yes.",
-   "flow_intro": "The unread count and the items are read together; the judgement waits for both.",
+   "summary": "A quick example on a system by itself: read, judge, and change state only after you say yes.",
    "steps": [
     {
      "connector": "freshrss-agent",
@@ -2800,7 +2791,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -2828,7 +2820,7 @@
    },
    "run_note": "Works with FreshRSS alone.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "owner": false,
    "joins": []
   },
@@ -2844,7 +2836,6 @@
     "learn"
    ],
    "summary": "Search and the list of recent papers start together; downloading waits for you.",
-   "flow_intro": "A search and a recent-papers listing are independent. Choosing the best waits for both.",
    "steps": [
     {
      "connector": "scholarx",
@@ -2899,7 +2890,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -2927,7 +2919,7 @@
    },
    "run_note": "Works with ScholarX alone.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "owner": false,
    "joins": []
   },
@@ -2944,7 +2936,6 @@
     "learn"
    ],
    "summary": "Pages are read live and as links in parallel, then a sealed copy is kept after you approve.",
-   "flow_intro": "The page text and its links are independent reads. Sealing waits for both.",
    "steps": [
     {
      "connector": "webarchiver",
@@ -2989,12 +2980,8 @@
        "repo": "arbora",
        "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
        "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
-       "label": "Arbora shows a preview of every change first"
-      },
-      {
-       "repo": "archivebox-api",
-       "path": "archivebox_api/prompts/archivebox_research_archivist.json",
-       "quote": "More than 50 URLs per run, depth above 0, and recurring schedules need the owner's approval."
+       "label": "Arbora shows a preview of every change first",
+       "plain": "Arbora shows you a preview of the change first. Nothing is applied until you confirm it."
       }
      ]
     }
@@ -3028,54 +3015,8 @@
    },
    "run_note": "Reading works. Sealing works with ArchiveBox.",
    "aliases": [],
-   "featured": false,
+   "featured": 0,
    "owner": false,
-   "joins": []
-  },
-  {
-   "id": "standing-jobs-not-only-questions",
-   "owner": true,
-   "title": "See what the ecosystem does on its own, not only what I can ask",
-   "question": "Besides questions, what does the ecosystem do on a schedule or in a loop, and how do I follow one?",
-   "asked_by": "An owner of the platform",
-   "who": [
-    "platform",
-    "ops"
-   ],
-   "wants": [
-    "find-out"
-   ],
-   "summary": "This page shows questions and answers today. Showing standing jobs, loops and agent tasks next to them is written down but not built.",
-   "flow_intro": "One step, and it is not built yet: it is listed so the gap is visible rather than hidden.",
-   "steps": [
-    {
-     "planned": {
-      "repo": "this",
-      "row": "ORG-CATALOGUE-R010"
-     },
-     "id": "jobs",
-     "kind": "read",
-     "label": "List standing jobs and loops with their last result",
-     "short": "the standing jobs",
-     "after": []
-    }
-   ],
-   "approvals": [],
-   "agents": [],
-   "answer": {
-    "intro": "Each standing job would show what it is for, when it runs and what it last produced.",
-    "statements": [
-     {
-      "text": "A research loop would show the sources it searched and the sealed copies it kept.",
-      "from": [
-       "jobs"
-      ]
-     }
-    ]
-   },
-   "run_note": "Not built yet. Today this page shows questions with answers.",
-   "aliases": [],
-   "featured": false,
    "joins": []
   }
  ]

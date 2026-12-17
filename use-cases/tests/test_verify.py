@@ -106,3 +106,21 @@ def test_joins_need_a_shared_core_class(tmp_path, sources):
     join = {"kind": "shared-class", "between": ["a", "b"], "at": "c", "core_class": "Record", "on": "a record"}
     codes, _ = run(tmp_path, sources, mutated(lambda c: c["joins"].append(join)))
     assert codes, "a join over a class the engine does not have must fail"
+
+
+def test_a_quote_keeps_the_meaning_of_its_heading(tmp_path, sources):
+    def never(c):
+        c["approvals"][0]["rules"].append({"repo": "demo-agent", "path": "demo_agent/prompts/demo-steward.json",
+                                            "quote": "Delete a thing without asking."})
+    _, results = run(tmp_path, sources, mutated(never))
+    kinds = {m["polarity"] for m in results[0]["rules"]["d"]}
+    assert {"must_not", "approval"} <= kinds
+    codes, _ = run(tmp_path, sources, mutated(lambda c: (never(c), c["approvals"][0]["rules"][-1].update(polarity="must"))))
+    assert "APPROVAL_POLARITY" in codes
+
+
+def test_an_agent_must_do_a_step_and_prose_states_no_counts(tmp_path, sources):
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c["agents"].append("demo-agent/prompts/demo-spare")))
+    assert "AGENT_UNUSED" in codes
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c.update(summary="Three systems answer at once.")))
+    assert "NUMBER_IN_PROSE" in codes

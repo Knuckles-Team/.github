@@ -58,6 +58,7 @@ AVAILABILITY_ORDER = {"planned": 0, "next_release": 1, "works_today": 2}
 STEP_KINDS = {"read", "reason", "act"}
 
 # Private words and paths that never appear on a public page.
+NUMBER_WORDS = re.compile(r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve|both|single)\b", re.I)
 PRIVATE = re.compile(
     r"(\.arpa\b|heavenhomestead|/home/|/var/tmp|r14-disk|\bR510\b|\bR710\b|\bR820\b|"
     r"\bGB10\b|\bSL5\b|\bGR1080\b|homelab|PK-MED|knucklessg1@|\bQwen)",
@@ -377,27 +378,49 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
             note(state, f"The agent {stem} is on {owner} main but not in its newest release ({version_of(repo)}).")
     for join in case.get("joins", []):
         check_join(case, join, steps, sources, medulla, note, report)
+    rules_meta: dict[str, list[dict]] = {}
     for approval in case.get("approvals", []):
         if not approval.get("rules"):
             report.fail(cid, "APPROVAL_RULE", f"{approval['step']}: an approval needs its rule")
+        step = steps.get(approval["step"])
+        metas = []
         for rule in approval.get("rules", []):
             repo = sources.repo(rule["repo"])
-            body = squash(repo.main.text(rule["path"])) if repo.exists else ""
-            if squash(rule["quote"]) not in body:
-                report.fail(cid, "APPROVAL_QUOTE", f"{rule['repo']}:{rule['path']} does not contain the quoted rule")
-            elif rule["path"].endswith(".json"):
+            meta = repo.main.locate(rule["path"], rule["quote"]) if repo.exists else None
+            if meta is None:
+                report.fail(cid, "APPROVAL_QUOTE", f"{rule['repo']}:{rule['path']} does not contain the quoted rule as one item")
+                continue
+            if rule.get("polarity") and rule["polarity"] != meta["polarity"]:
+                report.fail(cid, "APPROVAL_POLARITY", f"{rule['path']}: the quote sits under a {meta['polarity']} heading, not {rule['polarity']}")
+            if rule["path"].endswith(".json"):
                 # A rule that lists the tools it covers must list this step's tool.
-                raw = repo.main.text(rule["path"])
-                line = next((l for l in raw.split("\n") if squash(rule["quote"]) in squash(l)), "")
-                listed = set(re.findall(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b", line))
-                tool = (steps.get(approval["step"]) or {}).get("tool")
+                listed = set(re.findall(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b", meta["item"]))
+                tool = (step or {}).get("tool")
                 if listed and tool and tool not in listed:
                     report.fail(cid, "APPROVAL_TOOL", f"{tool} is not among the tools the quoted rule covers")
-            step = steps.get(approval["step"])
             if step and step.get("agent") and rule["repo"] == step.get("connector") and rule["path"].endswith(".json"):
                 _, _, stem = step["agent"].partition("/prompts/")
                 if not rule["path"].endswith(f"prompts/{stem}.json"):
                     report.fail(cid, "APPROVAL_AGENT", f"{approval['step']}: the rule is not in the step's agent prompt")
+            metas.append({"rule": rule, **meta})
+        # The step's own agent may list the tool as needing approval.
+        if step and step.get("tool") and step.get("agent") and step.get("connector"):
+            owner, _, stem = step["agent"].partition("/prompts/")
+            repo = sources.repo(owner)
+            pkg = repo.main.prompts().get(stem, {}).get("path", "")
+            listed = repo.main.approval_listed(pkg, step["tool"]) if pkg else None
+            if listed:
+                metas.append({"rule": {"repo": owner, "path": pkg, "quote": step["tool"]}, "polarity": "approval",
+                              "item": step["tool"], "path": "/agent/guardrails/approval_required", "line": listed["line"]})
+        rules_meta[approval["step"]] = metas
+    used = {s.get("agent") for s in case["steps"] if s.get("agent")}
+    for agent in case.get("agents", []):
+        if agent not in used:
+            report.fail(cid, "AGENT_UNUSED", f"{agent} does no step; remove it from the use case")
+    for field in ("summary", "flow_intro", "run_note"):
+        found = NUMBER_WORDS.search(case.get(field, "") or "")
+        if found:
+            report.fail(cid, "NUMBER_IN_PROSE", f"{field} states a number ({found.group(0)!r}); the page derives counts from the data")
     for statement in case.get("answer", {}).get("statements", []):
         for ref in statement["from"]:
             if ref not in steps:
@@ -415,7 +438,7 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
     match = PRIVATE.search(json.dumps(case, ensure_ascii=False))
     if match:
         report.fail(cid, "PUBLIC_PRIVATE", f"private wording: {match.group(0)!r}")
-    return {"id": cid, "computed": computed, "claimed": claimed, "reasons": states}
+    return {"id": cid, "computed": computed, "claimed": claimed, "reasons": states, "rules": rules_meta}
 
 
 def sources_name(conn: str) -> str:

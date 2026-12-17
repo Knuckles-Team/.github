@@ -40,7 +40,7 @@ def test_the_build_is_one_file_and_refuses_violations(tmp_path):
     case = embedded(html)["cases"][0]
     assert case["avail"]["word"] == "works_today"
     assert case["stages"] == [["a", "b"], ["c"], ["d"]]
-    assert case["agents"][0]["guardrails"], "the served prompt text is carried"
+    assert case["agents"][0]["rules"] and case["agents"][0]["steps"], "the served prompt text and its steps are carried"
     assert case["answer"]["statements"][0]["evidence"][0]["step"] == "a"
     bad, page2 = build(tmp_path / "bad", doc_with(steps=[dict(CASE["steps"][0], tool="demo_get_unicorns")] + CASE["steps"][1:]))
     assert bad.returncode == 1 and "TOOL_UNKNOWN" in bad.stderr
@@ -89,3 +89,24 @@ def test_every_style_variable_is_a_token_or_set_by_the_page():
     defined = set(re.findall(r"(--[a-z0-9-]+):", tokens + css)) | set(re.findall(r'"(--[a-z0-9-]+)"', script))
     used = set(re.findall(r"var\((--[a-z0-9-]+)", css))
     assert used <= defined, sorted(used - defined)
+
+
+def test_counts_and_polarity_come_from_the_data(tmp_path):
+    run, page = build(tmp_path, doc_with())
+    assert run.returncode == 0, run.stderr
+    case = embedded(page.read_text(encoding="utf-8"))["cases"][0]
+    assert case["parallelText"] == "2 systems, read together"
+    assert case["agents"][0]["steps"][0]["n"] == 1
+    plain = [r["plain"] for r in case["approvals"][0]["rules"]]
+    assert any(p.startswith("Arbora shows you a preview") for p in plain)
+    assert all(r["exact"] for r in case["approvals"][0]["rules"])
+    assert case["flowIntro"].startswith("Two steps need nothing from each other")
+
+
+def test_a_planned_use_case_cannot_be_featured(tmp_path):
+    planned = {"id": "p", "kind": "read", "label": "Later", "short": "later",
+               "planned": {"repo": "medulla", "row": "MEDULLA-X-R001"}, "after": []}
+    doc = doc_with(featured=1, steps=[planned], approvals=[], agents=[], joins=[],
+                   answer={"intro": "x", "statements": [{"text": "x", "from": ["p"]}]})
+    run, _ = build(tmp_path, doc)
+    assert run.returncode == 1

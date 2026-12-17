@@ -41,6 +41,32 @@ def flatten_json(value) -> str:
     return ""
 
 
+def json_items(value, path: str = ""):
+    """Every string of a JSON document with the path of the list or key it
+    sits under, so a quoted line keeps the meaning of its heading."""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            yield from json_items(item, f"{path}/{key}")
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from json_items(item, f"{path}[{index}]")
+    elif isinstance(value, str):
+        yield path, value
+
+
+def polarity_of(path: str) -> str:
+    """must_not for items under a never / must-not heading, must for an
+    always / must heading, rule for any other written rule."""
+    lowered = path.lower()
+    if "approval_required" in lowered:
+        return "approval"
+    if re.search(r"never|must_not|mustnot|forbid|prohibit|refuse", lowered):
+        return "must_not"
+    if re.search(r"always|/must", lowered):
+        return "must"
+    return "rule"
+
+
 class Tree:
     """One checked-out tree of a repository (main or release)."""
 
@@ -61,6 +87,85 @@ class Tree:
             except ValueError:
                 return raw
         return raw
+
+    def locate(self, rel: str, quote: str) -> dict | None:
+        """Where a quotation is written: the one item that contains it, the
+        heading path it sits under, its polarity and its line in the file."""
+        path = self.root / rel
+        if not path.is_file():
+            return None
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        wanted = squash(quote)
+        if path.suffix == ".json":
+            try:
+                doc = json.loads(raw)
+            except ValueError:
+                return None
+            for where, text in json_items(doc):
+                if wanted in squash(text):
+                    needle = text[:40].replace('"', '\\"')
+                    line = next((i for i, l in enumerate(raw.split("\n"), 1) if needle and needle in l), 0)
+                    return {"item": text, "path": where, "polarity": polarity_of(where), "line": line}
+            return None
+        for i, text in enumerate(raw.split("\n"), 1):
+            if wanted in squash(text):
+                return {"item": text.strip(), "path": "", "polarity": "rule", "line": i}
+        flat = squash(raw)
+        if wanted in flat:
+            first = squash(quote).split(" ")[0]
+            line = next((i for i, l in enumerate(raw.split("\n"), 1) if first in l), 0)
+            return {"item": quote, "path": "", "polarity": "rule", "line": line}
+        return None
+
+    def approval_listed(self, rel: str, tool: str) -> dict | None:
+        """The prompt's own approval_required entry for this exact tool."""
+        path = self.root / rel
+        if not path.is_file() or path.suffix != ".json":
+            return None
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            return None
+        listed = ((doc.get("agent") or {}).get("guardrails") or {}).get("approval_required") or []
+        if tool not in listed:
+            return None
+        return {"item": tool, "line": self.line_of(rel, f'"{tool}"')}
+
+    @cache
+    def files(self) -> tuple[Path, ...]:
+        found = []
+        for suffix in ("*.py", "*.json", "*.md", "*.ttl", "*.rs", "*.toml"):
+            found += [p for p in self.root.rglob(suffix) if ".git" not in p.parts and "node_modules" not in p.parts]
+        return tuple(sorted(found))
+
+    def find(self, token: str, prefer: tuple[str, ...] = (), tests: bool = False) -> tuple[str, int] | None:
+        """First place a token is written: preferred file names first, tests only on request."""
+        def rank(path: Path) -> int:
+            name = path.name
+            for i, hint in enumerate(prefer):
+                if hint in str(path.relative_to(self.root)):
+                    return i
+            return len(prefer)
+        for path in sorted(self.files(), key=rank):
+            rel = path.relative_to(self.root)
+            if ("tests" in rel.parts) != tests:
+                continue
+            try:
+                for i, text in enumerate(path.read_text(encoding="utf-8", errors="replace").split("\n"), 1):
+                    if token in text:
+                        return str(rel), i
+            except OSError:
+                continue
+        return None
+
+    def line_of(self, rel: str, token: str) -> int:
+        path = self.root / rel
+        if not path.is_file():
+            return 0
+        for i, text in enumerate(path.read_text(encoding="utf-8", errors="replace").split("\n"), 1):
+            if token in text:
+                return i
+        return 0
 
     @cache
     def packages(self) -> tuple[str, ...]:
@@ -96,6 +201,12 @@ class Tree:
                     "workflow": list(inst.get("workflow", []) or []),
                     "guardrails": list(inst.get("guardrails", []) or []),
                     "data_locations": list(inst.get("data_locations", []) or []),
+                    "rules": [
+                        {"polarity": polarity_of(where), "text": text}
+                        for where, text in json_items(doc)
+                        if polarity_of(where) in ("must_not", "must")
+                        or where.startswith("/instructions/guardrails")
+                    ],
                     "text": flatten_json(doc),
                 }
         return found
