@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cross-connector use cases</title>
-<meta name="claude:search" content="An explorer of thirty cross-connector use cases, each drawn as a metro line whose stations are the steps a question takes across connectors and engine capabilities. Filter by domain, open a use case to see every step, the reasoning checks, the approved actions, the agent graph and the links between systems still to build. Looks like a transit map.">
+<meta name="claude:search" content="An explorer of thirty cross-connector use cases, written for a reader who knows nothing about this ecosystem: the page opens with what a use case is, what a hop is and what the three join states mean, every question carries a plain summary of who asks, what they get back, what works today and what is not connected yet, and each route is drawn as parallel stages with the critical path marked. Styled only from the published design tokens.">
 <style>
 /*arbora-design-tokens:begin*/
 /* @knuckles-team/arbora-design-tokens 0.1.0: verified against the lock; do not edit by hand. */
@@ -48,14 +48,30 @@ p{margin:0 0 var(--space-3);max-width:var(--measure-reading)}
 .key{display:flex;flex-wrap:wrap;gap:var(--space-4);font-size:var(--text-ui);color:var(--mute)}
 .key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:var(--space-1);vertical-align:-1px}
 #map{width:100%;height:auto;display:block}
+.about{background:var(--card)}
+.about-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--space-8)}
+@media(max-width:820px){.about-grid{grid-template-columns:minmax(0,1fr)}}
+.glossary{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3)}
+.glossary div{background:var(--bg);border:1px solid var(--rule);border-radius:var(--radius-surface);padding:var(--space-3) var(--space-4)}
+.glossary dt{font-weight:700;margin:0 0 var(--space-1)}
+.glossary dd{margin:0;color:var(--mute);font-size:var(--text-ui);line-height:var(--text-ui-leading)}
+.states{display:grid;gap:var(--space-3);margin:var(--space-4) 0 0}
+.states div{border-left:6px solid var(--rule);padding:var(--space-2) var(--space-4);background:var(--bg);border-radius:0 var(--radius-control) var(--radius-control) 0}
+.states div.ok{border-left-color:var(--ok)}
+.states div.inf{border-left-color:var(--inf)}
+.states div.miss{border-left-color:var(--miss)}
+.states b{display:block}
+.states span{color:var(--mute);font-size:var(--text-ui)}
 .chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-4) 0 var(--space-2)}
 .chip{font-family:system-ui,sans-serif;font-weight:600;font-size:var(--text-ui);line-height:var(--text-ui-leading);min-height:var(--target-comfortable);padding:var(--space-2) var(--space-3);border-radius:999px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{border-color:currentColor;background:var(--card)}
-.chip:focus-visible,.uc:focus-visible,button:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.chip:focus-visible,.uc:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:var(--space-4);margin-top:var(--space-4)}
 .uc{all:unset;cursor:pointer;display:block;background:var(--card);border-radius:var(--radius);padding:var(--space-4) var(--space-4);border-left:8px solid var(--c);box-shadow:var(--elevation-1)}
 .uc h4{margin:0 0 var(--space-1);font-size:var(--text-title);line-height:var(--text-title-leading)}
 .uc .meta{font-size:var(--text-meta);line-height:var(--text-meta-leading);color:var(--mute)}
+.uc .plain{display:block;margin-top:var(--space-2);font-size:var(--text-ui);line-height:var(--text-ui-leading);color:var(--mute)}
+.uc .plain b{color:var(--ink);font-weight:600}
 .strip{display:flex;align-items:center;margin-top:var(--space-3);height:14px;position:relative}
 .strip::before{content:"";position:absolute;left:0;right:0;top:5px;height:4px;background:var(--c);border-radius:2px}
 .strip s{position:relative;flex:1;display:flex;justify-content:center}
@@ -66,24 +82,36 @@ p{margin:0 0 var(--space-3);max-width:var(--measure-reading)}
 .q{font-size:var(--text-heading);line-height:var(--text-heading-leading);font-weight:600;margin:var(--space-3) 0 var(--space-6);max-width:60ch}
 .cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--space-6)}
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
-ol.line{list-style:none;margin:0;padding:0;position:relative}
-ol.line::before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:6px;background:var(--c);border-radius:3px}
-ol.line li{position:relative;padding:var(--space-1) 0 var(--space-2) 40px}
-ol.line li::before{content:"";position:absolute;left:4px;top:10px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:4px solid var(--c)}
-ol.line li.m::before{background:var(--miss);border-color:var(--miss)}
-ol.line li.i::before{border-color:var(--inf)}
-.st{font-weight:800}
-.cls{font-size:var(--text-meta);line-height:var(--text-meta-leading);color:var(--mute);margin-left:var(--space-1)}
-.tag{font-size:var(--text-meta);line-height:var(--text-meta-leading);font-weight:600;padding:0 var(--space-2);border-radius:999px;margin-left:var(--space-1);color:var(--bg);background:var(--miss);white-space:nowrap}
-.tag.i{background:var(--inf)}
-.tag.e{background:var(--mute)}
-.what{display:block;color:var(--mute);font-size:var(--text-ui)}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--space-3);margin:0 0 var(--space-6);padding:0}
+.glance div{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius-control);padding:var(--space-3) var(--space-4)}
+.glance dt{font-size:var(--text-meta);line-height:var(--text-meta-leading);font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.glance dd{margin:var(--space-1) 0 0;font-size:var(--text-ui);line-height:var(--text-ui-leading)}
+.stages{list-style:none;margin:var(--space-3) 0 0;padding:0;display:grid;gap:var(--space-3)}
+.stage{border:1px solid var(--rule);border-radius:var(--radius-control);padding:var(--space-3);background:var(--card)}
+.stage-head{font-size:var(--text-meta);line-height:var(--text-meta-leading);font-weight:700;color:var(--mute);margin-bottom:var(--space-2)}
+.stage-hops{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-3)}
+.hop{flex:1 1 240px;max-width:100%;border:2px solid var(--rule);border-radius:var(--radius-control);padding:var(--space-3);background:var(--bg)}
+.hop.critical{border-color:var(--c);box-shadow:var(--elevation-1)}
+.hop-node{font-weight:700;overflow-wrap:anywhere}
+.kind{font-size:var(--text-meta);line-height:var(--text-meta-leading);font-weight:600;padding:0 var(--space-2);border-radius:999px;margin-left:var(--space-1);color:var(--bg);background:var(--mute);white-space:nowrap}
+.kind.engine{background:var(--inf)}
+.kind.planned{background:var(--status-warning)}
+.cls{display:block;font-size:var(--text-meta);line-height:var(--text-meta-leading);color:var(--mute);margin-top:var(--space-1)}
+.lbl{font-weight:700}
+.st{display:inline-block;font-size:var(--text-meta);line-height:var(--text-meta-leading);font-weight:700;padding:0 var(--space-2);border-radius:999px;margin-top:var(--space-1);white-space:nowrap}
+.st.ok{color:var(--bg);background:var(--ok)}
+.st.inf{color:var(--bg);background:var(--inf)}
+.st.miss{color:var(--bg);background:var(--miss)}
+.crit{display:inline-block;font-size:var(--text-meta);line-height:var(--text-meta-leading);font-weight:700;padding:0 var(--space-2);border-radius:999px;margin-top:var(--space-1);margin-left:var(--space-1);color:var(--bg);background:var(--c);white-space:nowrap}
+.after{display:block;font-size:var(--text-meta);line-height:var(--text-meta-leading);color:var(--mute);margin-top:var(--space-1)}
+.what{display:block;color:var(--mute);font-size:var(--text-ui);margin-top:var(--space-2)}
 ul.plain{margin:0;padding-left:var(--space-6)}
 ul.plain li{margin-bottom:var(--space-2)}
 .ap{display:block;color:var(--mute);font-size:var(--text-ui)}
-.back{font-family:system-ui,sans-serif;font-weight:600;font-size:var(--text-ui);line-height:var(--text-ui-leading);min-height:var(--target-comfortable);padding:var(--space-2) var(--space-4);border-radius:var(--radius-control);border:2px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.back{font-family:system-ui,sans-serif;font-weight:600;font-size:var(--text-ui);line-height:var(--text-ui-leading);min-height:var(--target-comfortable);padding:var(--space-2) var(--space-4);border-radius:var(--radius-control);border:2px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-block;text-decoration:none}
 .small{font-size:var(--text-meta);line-height:var(--text-meta-leading);color:var(--mute)}
 @media(min-width:1800px){.wrap{max-width:1600px}}
+@media(min-width:2400px){.wrap{max-width:2200px}}
 @media(prefers-reduced-motion:no-preference){.uc{transition:transform var(--motion-fast) var(--motion-ease)}.uc:hover{transform:translateY(-2px)}}
 </style>
 </head>
@@ -91,12 +119,42 @@ ul.plain li{margin-bottom:var(--space-2)}
 <header class="band"><div class="wrap hero">
 <div>
 <h1>Thirty questions no single system can answer</h1>
-<p class="lede">Each use case is a line; each stop is one step through a connector or an engine capability. Solid stops work today. Red stops need a link between two systems that is not built yet — for example, nothing yet says that a device in one system is the same device in another.</p>
+<p class="lede">Each use case is one question the platform answers end to end: it starts in one system, walks through others, and ends in a decision or an action a person approves. Every step of the walk is shown with what it contributes and whether the link it needs exists today.</p>
 <div class="figs" id="figs"></div>
-<div class="key"><span><i style="background:var(--ok)"></i>works today</span><span><i style="background:var(--inf)"></i>the engine can derive it</span><span><i style="background:var(--miss)"></i>not connected yet</span></div>
+<div class="key"><span><i style="background:var(--ok)"></i>connected</span><span><i style="background:var(--inf)"></i>inferred — the engine derives it</span><span><i style="background:var(--miss)"></i>not connected yet</span><span><a href="#about">what these words mean</a></span><span><a href="../index.html">organization front door</a></span></div>
 </div>
 <svg id="map" role="img" aria-label="Hops per use case, drawn as metro lines by domain"></svg>
 </div></header>
+<section class="band about" id="about"><div class="wrap">
+<h2>New here? What this page shows</h2>
+<div class="about-grid">
+<div>
+<p>You do not need to know anything about this ecosystem to read it. A <b>use case</b> is one question that no single system can answer alone — for example, “a deploy token was leaked: what can it reach, and close it.” A <b>hop</b> is one step of the walk that answers it: one system, or one capability of the platform's own knowledge engine, contributing its part. A question with 21 hops walks through 21 steps.</p>
+<p>Every step rests on a <b>join</b> — the link between two systems' records that lets the walk cross from one to the other. A join carries one of three states, and the page marks every step with the state of the join it needs:</p>
+<div class="states">
+<div class="ok"><b>Connected</b><span>The link between the two systems exists on the platform's main branch today. The step works now.</span></div>
+<div class="inf"><b>Inferred</b><span>No explicit link exists, but the platform's own rules derive it. The step works once the engine materialises the rule.</span></div>
+<div class="miss"><b>Not connected yet</b><span>Nothing links them yet. The proposed specification row that would connect it is named under the question, with the repository that owns it.</span></div>
+</div>
+<p style="margin-top:var(--space-4)">Open any question below to read its plain summary — who asks it, what they get back, what works today and what is not connected yet — and its full route, drawn as the parallel stages it really runs in.</p>
+</div>
+<div>
+<h3 id="glossary-title">Glossary</h3>
+<dl class="glossary" id="glossary" aria-labelledby="glossary-title">
+<div><dt>Use case</dt><dd>One question the platform answers end to end across several systems, ending in a decision or an action.</dd></div>
+<div><dt>Hop</dt><dd>One step of a use case: one system or engine capability contributing its part of the answer.</dd></div>
+<div><dt>Connector</dt><dd>A small service that gives the platform access to one external system — a code host, a vault, a monitoring tool — through that system's own interface.</dd></div>
+<div><dt>Engine capability</dt><dd>A capability of the platform's own knowledge engine (the medulla repository): recording facts, checking rules, querying graphs, proving claims, ranking options.</dd></div>
+<div><dt>Join</dt><dd>The link between two systems' records that lets a use case walk from one to the other. Joins carry the three states above.</dd></div>
+<div><dt>Agent</dt><dd>An AI worker defined by a published prompt. The agents this page names are prompts the platform or a connector actually serves; no agent here is an invented role.</dd></div>
+<div><dt>Approval step</dt><dd>The human sign-off a consequential action needs before it runs. Every action in a use case carries one.</dd></div>
+<div><dt>Check layer</dt><dd>The engine's proofs over the answer: OWL rules derive facts, SHACL and ShEx validate shapes, Lean proves claims, and statistical decision ranks options under uncertainty.</dd></div>
+<div><dt>Stage</dt><dd>A group of steps that can run in parallel once everything they depend on has finished.</dd></div>
+<div><dt>Critical path</dt><dd>The longest chain of steps that must finish in order; every other step can run alongside it.</dd></div>
+</dl>
+</div>
+</div>
+</div></section>
 <section class="band" id="list" style="background:var(--card)"><div class="wrap">
 <h2>Pick a question</h2>
 <p class="small">Built from <a href="https://github.com/Knuckles-Team/.github/blob/main/catalogue/questions.md">the use-case catalogue</a>. Hop status is as catalogued, not live-measured.</p>
@@ -107,6 +165,8 @@ ul.plain li{margin-bottom:var(--space-2)}
 <script>
 {
 const DOM={"security":"var(--dom-security)","engineering":"var(--dom-engineering)","finance":"var(--dom-finance)","enterprise-architecture-privacy":"var(--dom-enterprise-architecture-privacy)","earth-and-safety":"var(--dom-earth-and-safety)","science-research":"var(--dom-science-research)","home-and-family":"var(--dom-home-and-family)","making-hardware":"var(--dom-making-hardware)","land-and-cities":"var(--dom-land-and-cities)","media":"var(--dom-media)","identity":"var(--dom-identity)","data-platforms":"var(--dom-data-platforms)","robotics":"var(--dom-robotics)","quantum":"var(--dom-quantum)"};
+const ST={EXISTS:["Connected","ok"],INFERRABLE:["Inferred","inf"],MISSING:["Not connected yet","miss"]};
+const KINDC={connector:"", "engine capability":"engine", planned:"planned"};
 const label=d=>d.replace(/-/g,' ').replace('enterprise architecture privacy','enterprise architecture and privacy');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let data=[],filter='all';
@@ -115,7 +175,7 @@ const cls=s=>s==='MISSING'?'m':s==='INFERRABLE'?'i':'';
 function figs(){
   const hops=data.reduce((a,u)=>a+u.chain.length,0),miss=data.reduce((a,u)=>a+u.chain.filter(c=>c.status==='MISSING').length,0);
   const nodes=new Set(data.flatMap(u=>u.chain.map(c=>c.node))).size;
-  document.getElementById('figs').innerHTML=[[data.length,'use cases'],[nodes,'connectors and engine capabilities'],[hops,'steps across systems'],[Math.round(100*(hops-miss)/hops)+'%','of steps work today']].map(([b,s])=>`<div class="fig"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  document.getElementById('figs').innerHTML=[[data.length,'use cases'],[nodes,'connectors and engine capabilities'],[hops,'steps across systems'],[Math.round(100*(hops-miss)/hops)+'%','of steps are connected today']].map(([b,s])=>`<div class="fig"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
 }
 function map(){
   const svg=document.getElementById('map'),W=svg.clientWidth||600,rows=data.length,rh=Math.max(10,Math.min(18,520/rows)),H=rows*rh+20,max=Math.max(...data.map(u=>u.chain.length));
@@ -129,27 +189,50 @@ function chips(){
   const ds=[...new Set(data.flatMap(u=>u.domains))];
   document.getElementById('chips').innerHTML=['all',...ds].map(d=>`<button class="chip" id="chip-${d}" data-d="${d}" aria-pressed="${d===filter}" style="${d==='all'?'':'color:'+DOM[d]}"><span style="color:var(--ink)">${d==='all'?'All domains':esc(label(d))}</span></button>`).join('');
 }
+function plain(u){
+  const s=u.summary,g=s.gets;
+  const parts=[];
+  if(s.asks)parts.push(`<span><b>Who asks:</b> ${esc(s.asks)}</span>`);
+  if(g&&g.do)parts.push(`<span><b>What they get back:</b> ${esc(g.do)}${g.approval?` (approval: ${esc(g.approval)})`:''}</span>`);
+  parts.push(`<span><b>Works today:</b> ${s.works_today} of ${u.chain.length} steps${s.inferred?`, ${s.inferred} the engine can derive`:''}</span>`);
+  parts.push(`<span><b>Not connected yet:</b> ${s.not_connected?`${s.not_connected} step${s.not_connected===1?'':'s'} — the proposed row${u.missing.length===1?'':'s'} named under the question`: 'none'}</span>`);
+  return parts.join(' · ');
+}
 function grid(){
   const list=data.filter(u=>filter==='all'||u.domains.includes(filter));
   document.getElementById('grid').innerHTML=list.map(u=>{const m=u.chain.filter(c=>c.status==='MISSING').length;
-    return `<a class="uc" href="#${u.id.toLowerCase()}" style="--c:${col(u)}"><h4>${esc(u.title)}</h4><div class="meta">${esc(u.role)} · ${u.chain.length} steps${m?` · ${m} not connected yet`:''}</div><div class="strip">${u.chain.map(c=>`<s class="${cls(c.status)}"></s>`).join('')}</div></a>`}).join('');
+    return `<a class="uc" href="#${u.id.toLowerCase()}" style="--c:${col(u)}"><h4>${esc(u.title)}</h4><div class="meta">${esc(u.role)} · ${u.chain.length} steps${m?` · ${m} not connected yet`:''}</div><span class="plain">${plain(u)}</span><div class="strip">${u.chain.map(c=>`<s class="${cls(c.status)}"></s>`).join('')}</div></a>`}).join('');
   document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===filter));
+}
+function stages(u){
+  return `<ol class="stages">${u.stages.map((stage,i)=>`<li class="stage" data-stage="${i+1}"><div class="stage-head">Stage ${i+1}${stage.length>1?` · ${stage.length} steps run in parallel`:''}</div><ol class="stage-hops">${stage.map(n=>{const c=u.chain[n-1],[word,kind]=ST[c.status];
+    const after=c.after.length?`<span class="after">after step${c.after.length===1?'':'s'} ${c.after.join(', ')}</span>`:'<span class="after">the walk starts here</span>';
+    return `<li class="hop${c.critical?' critical':''}" data-hop="${c.n}" data-critical="${c.critical}"><span class="hop-node">${esc(c.node)}</span>${c.node_kind?`<span class="kind ${KINDC[c.node_kind]||''}">${esc(c.node_kind)}</span>`:''}<span class="st ${kind}">${word}</span>${c.critical?'<span class="crit">critical path</span>':''}<span class="cls"><span class="lbl">${esc(c.class_label)}:</span> ${esc(c.cls)}</span>${after}<span class="what">${esc(c.what)}</span></li>`}).join('')}</ol></li>`).join('')}</ol>`;
 }
 function detail(id){
   const u=data.find(x=>x.id.toLowerCase()===id),sec=document.getElementById('detail');
   if(!u){sec.hidden=true;return}
   sec.hidden=false;sec.style.setProperty('--c',col(u));
+  const s=u.summary,g=s.gets;
   document.getElementById('dbody').innerHTML=`
   <button class="back" id="back">All questions</button>
   <h2 style="margin-top:var(--space-6)">${esc(u.title)}</h2>
   <div class="small">${esc(u.id)} · ${esc(u.role)} · ${u.domains.map(label).map(esc).join(', ')} · ${u.chain.length} steps</div>
   <p class="q">“${esc(u.question)}”</p>
-  <div class="cols"><div><h3>The route</h3><ol class="line" style="--c:${col(u)}">${u.chain.map(c=>`<li class="${cls(c.status)}"><span class="st">${esc(c.node)}</span><span class="cls">${esc(c.cls)}</span>${c.status==='MISSING'?'<span class="tag">not connected yet</span>':c.status==='INFERRABLE'?'<span class="tag i">engine derives it</span>':''}${c.note?`<span class="tag e">${esc(c.note)}</span>`:''}<span class="what">${esc(c.what)}</span></li>`).join('')}</ol></div>
+  <dl class="glance">
+    <div><dt>Who asks it</dt><dd>${esc(s.asks)}</dd></div>
+    <div><dt>What they get back</dt><dd>${esc(g.do)}${g.approval?`<span class="ap">Approval: ${esc(g.approval)}</span>`:''}</dd></div>
+    <div><dt>What works today</dt><dd>${s.works_today} of ${u.chain.length} steps are connected${s.inferred?`; ${s.inferred} more the engine can derive`:''}</dd></div>
+    <div><dt>What is not connected yet</dt><dd>${s.not_connected?`${s.not_connected} step${s.not_connected===1?'':'s'}; each is named below with the proposed row that would connect it and the repository that owns it`:'none — every step is connected or derivable today'}</dd></div>
+  </dl>
+  <div class="cols"><div><h3>The route — parallel stages</h3>
+   <p class="small">Steps in the same stage run in parallel once everything they depend on has finished. The marked steps form the critical path: the longest chain that must run in order (${u.critical_path.length} of ${u.chain.length} steps here; the widest stage holds ${u.width}).</p>
+   ${stages(u)}</div>
   <div>
    ${u.checks.length?`<h3>What the engine proves</h3><ul class="plain">${u.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
    ${u.actions.length?`<h3>What it does, with approval</h3><ul class="plain">${u.actions.map(a=>`<li>${esc(a.do)}${a.approval?`<span class="ap">Approval: ${esc(a.approval)}</span>`:''}</li>`).join('')}</ul>`:''}
-   ${u.agents.length?`<h3>The agents</h3><ul class="plain">${u.agents.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
-   ${u.missing.length?`<h3>Still to build</h3><p class="small">Each item below is planned work in the repository named: the join either waits on the engine property declaration (tagged on the route above) or waits on its carrier or emitter to land.</p><ul class="plain">${u.missing.map(a=>{const g=a.match(/^.*? → proposed (\S+) \(([^)]*)\): (.*)$/);return g?`<li>${esc(g[3].charAt(0).toUpperCase()+g[3].slice(1))} <span class="small">— planned in ${esc(g[2].replace(/^[A-Z]+-/,''))} (${esc(g[1])})</span></li>`:`<li>${esc(a)}</li>`}).join('')}</ul>`:''}
+   ${u.agents.length?`<h3>The agents</h3><ul class="plain">${u.agents.map(a=>{const m=a.match(/^([\w.-]+\/prompts\/[\w.-]+)$/);return m?`<li><span class="kind">served prompt</span> ${esc(a)}</li>`:`<li>${esc(a)}</li>`}).join('')}</ul>`:''}
+   ${u.missing.length?`<h3>Not connected yet</h3><p class="small">Each item below is proposed, unfiled work in the repository named: the proposed specification row that would connect it, and what it proposes.</p><ul class="plain">${u.missing.map(a=>`<li>${esc(a.what)} <span class="small">— proposed row ${esc(a.row)}, owned by ${esc(a.owner)}</span></li>`).join('')}</ul>`:''}
   </div></div>`;
   document.getElementById('back').addEventListener('click',()=>{location.hash='list'});
   sec.scrollIntoView();

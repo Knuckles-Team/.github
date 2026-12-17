@@ -7,6 +7,7 @@ on:
       - site/**
       - catalogue/**
       - scripts/build_usecase_explorer.py
+      - scripts/usecase_publish_gate.py
       - scripts/public_spec_report.py
       - scripts/requirement_progress.py
       - scripts/site_tokens.py
@@ -201,6 +202,8 @@ jobs:
           set -euo pipefail
           python3 hub/scripts/site_tokens.py --root hub --check
           python3 hub/scripts/site_tokens.py --root hub
+      - name: Gate the use-case explorer publication
+        run: python3 hub/scripts/usecase_publish_gate.py
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - name: Upload Pages artifact
