@@ -9,6 +9,7 @@ are inline, every link is relative or points at a connector's own page.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -388,6 +389,9 @@ def build(sources_root: Path, out: Path, data_path: Path | None = None, claims_p
     (out / "catalogue").mkdir(exist_ok=True)
     (out / "catalogue" / "usecases.v2.json").write_text(json.dumps(published, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     (out / "catalogue" / "usecases.v2.schema.json").write_text(json.dumps(catalogue.SCHEMA, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    digests = {name: hashlib.sha256((out / "catalogue" / name).read_bytes()).hexdigest()
+               for name in ("usecases.v2.json", "usecases.v2.schema.json")}
+    (out / "catalogue" / "digests.json").write_text(json.dumps({"schema": "usecase-catalogue-digests/1", "sha256": digests}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     if claims_path:
         rows = claims(doc, results, sources)
         claims_path.write_text("use_case\tclaim\tsource\tline\n" + "\n".join("\t".join(c.replace("\t", " ").replace("\n", " ") for c in r) for r in rows) + "\n", encoding="utf-8")

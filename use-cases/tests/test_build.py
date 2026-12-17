@@ -145,3 +145,8 @@ def test_the_build_publishes_one_versioned_catalogue(tmp_path):
     assert all(dep in ids for s in case["steps"] for dep in s["after"])
     assert all(c["min_version"] for c in case["connectors"])
     assert {c["id"] for c in case["connectors"]} <= set(document["systems"])
+    import hashlib
+
+    digests = json.loads((out / "digests.json").read_text(encoding="utf-8"))["sha256"]
+    for name, digest in digests.items():
+        assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
