@@ -58,6 +58,7 @@ AVAILABILITY_ORDER = {"planned": 0, "next_release": 1, "works_today": 2}
 STEP_KINDS = {"read", "reason", "act"}
 
 # Private words and paths that never appear on a public page.
+PROMISE = re.compile(r"never changes|only reads|nothing is (?:applied|changed)|waits for (?:you|a person)|nothing is saved until|never places|confirms every|before anything|only after you", re.I)
 NUMBER_WORDS = re.compile(r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve|both|single)\b", re.I)
 PRIVATE = re.compile(
     r"(\.arpa\b|heavenhomestead|/home/|/var/tmp|r14-disk|\bR510\b|\bR710\b|\bR820\b|"
@@ -206,8 +207,8 @@ def check_join(case, join, steps, sources, medulla, note, report) -> None:
     sides = []
     for ref in join["between"]:
         step = steps.get(ref)
-        if not step or not step.get("connector") or not step.get("records"):
-            report.fail(cid, "JOIN_SIDE", f"join side {ref} is not a connector step with records")
+        if not step or not step.get("connector") or (kind == "shared-class" and not step.get("records")):
+            report.fail(cid, "JOIN_SIDE", f"join side {ref} is not a connector step" + (" with records" if kind == "shared-class" else ""))
         else:
             sides.append(step)
     if kind == "shared-class":
@@ -232,7 +233,7 @@ def check_join(case, join, steps, sources, medulla, note, report) -> None:
             return
         for side in sides:
             repo = sources.repo(side["connector"])
-            if side["records"] not in allowed:
+            if side.get("records") and side["records"] not in allowed:
                 report.fail(cid, "JOIN_ROLE", f"{side['records']} may not take a role in {contract}")
             package_text = "".join(
                 path.read_text(encoding="utf-8", errors="replace")
@@ -317,8 +318,26 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
             state = release_state(medulla, "crate", engine["crate"])
             if state == "missing":
                 report.fail(cid, "ENGINE_CRATE", f"{sid}: {engine['crate']} is not a medulla crate")
+                continue
+            method = engine.get("served")
+            if not method:
+                report.fail(cid, "ENGINE_NOT_SERVED", f"{sid}: an engine step must name the served method a user calls")
+                continue
+            if method not in medulla.main.served_methods():
+                report.fail(cid, "ENGINE_NOT_SERVED", f"{sid}: {method} is not a served method of the engine")
+                continue
+            if method in medulla.release.served_tested():
+                served = "works_today"
+            elif method in medulla.main.served_tested():
+                served = "next_release"
             else:
-                note(state, tool_reason(medulla, state, f"The engine capability behind \"{step['label']}\""))
+                report.fail(cid, "ENGINE_UNTESTED", f"{sid}: {method} is served but no served test is bound to it; claim the step as planned with its spec row instead")
+                continue
+            state = weakest([state, served])
+            if state == "works_today":
+                note(state, f"The engine call {method} is served and tested in the released engine ({version_of(medulla)}).")
+            else:
+                note(state, f"The engine call {method} is served and tested on the engine main branch but not in its newest release ({version_of(medulla)}).")
             continue
         if not conn and step.get("agent"):
             # An agent-only step: arbora's own agent reads and reasons.
@@ -326,6 +345,10 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 report.fail(cid, "AGENT_UNKNOWN", f"{sid}: agent {step['agent']} is not listed among the use case's agents")
             if step["kind"] == "act":
                 report.fail(cid, "AGENT_ACT", f"{sid}: an agent alone cannot act; name the connector tool")
+            continue
+        if not conn and step.get("assistant"):
+            if step["kind"] != "reason" or step.get("agent"):
+                report.fail(cid, "ASSISTANT_STEP", f"{sid}: only a reasoning step with no agent can be left to the assistant")
             continue
         if not conn:
             report.fail(cid, "STEP_NO_SOURCE", f"{sid} names no connector, engine or planned row")
@@ -353,6 +376,11 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                     report.fail(cid, "TOOL_KIND", f"{sid}: {tool} writes but the step is a read")
                 if step["kind"] == "act" and verb not in ACT_VERBS:
                     report.fail(cid, "TOOL_KIND", f"{sid}: {tool} does not look like a write but the step is an act")
+        stores = step.get("stores")
+        if stores:
+            tree = repo.release if repo.release.exists() else repo.main
+            if tree.locate(stores["path"], stores["quote"]) is None:
+                report.fail(cid, "STORES_QUOTE", f"{sid}: {stores['path']} does not contain the quoted storing behaviour in the released tree")
         cls = step.get("records")
         if cls and cls not in repo.main.classes():
             report.fail(cid, "RECORD_CLASS", f"{sid}: {cls} is not a class of {conn}'s ontology")
@@ -363,6 +391,9 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 report.fail(cid, "AGENT_OWNER", f"{sid}: agent {agent} is not served by {conn}")
             if agent not in case.get("agents", []):
                 report.fail(cid, "AGENT_UNKNOWN", f"{sid}: agent {agent} is not listed among the use case's agents")
+            prompt = repo.main.prompts().get(stem)
+            if prompt and tool and tool not in (repo.main.root / prompt["path"]).read_text(encoding="utf-8", errors="replace"):
+                report.fail(cid, "AGENT_LACKS_TOOL", f"{sid}: the prompt of {agent} does not list {tool}; use an agent that does, or leave the agent off and let the assistant do the step")
     for agent in case.get("agents", []):
         owner, _, stem = agent.partition("/prompts/")
         repo = sources.repo(owner)
@@ -420,6 +451,9 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
         if agent not in used:
             report.fail(cid, "AGENT_UNUSED", f"{agent} does no step; remove it from the use case")
     for field in ("summary", "flow_intro", "run_note"):
+        promise = PROMISE.search(case.get(field, "") or "")
+        if promise:
+            report.fail(cid, "GENERAL_PROMISE", f"{field} makes a general promise ({promise.group(0)!r}); say what is enforced for each step")
         found = NUMBER_WORDS.search(case.get(field, "") or "")
         if found:
             report.fail(cid, "NUMBER_IN_PROSE", f"{field} states a number ({found.group(0)!r}); the page derives counts from the data")

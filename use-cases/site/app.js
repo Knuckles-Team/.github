@@ -16,7 +16,7 @@
   var agents = D.agents || [];
   var agentById = {};
   agents.forEach(function (a) { agentById[a.id] = a; });
-  var state = { who: "", want: "", status: "", q: "", aq: "" };
+  var state = { who: "", want: "", status: "", q: "", aq: "", awho: "" };
 
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
@@ -47,7 +47,8 @@
     read: ["M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z", "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"],
     reason: ["M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6z"],
     act: ["M4 12h14", "M13 6l6 6-6 6"],
-    lock: ["M5 11h14v10H5z", "M8 11V7a4 4 0 0 1 8 0v4"]
+    lock: ["M5 11h14v10H5z", "M8 11V7a4 4 0 0 1 8 0v4"],
+    store: ["M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z", "M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"]
   };
   function icon(name) {
     var svg = document.createElementNS(NS, "svg");
@@ -108,12 +109,12 @@
       c.parallelText ? h("p", { class: "uc-card-par", text: c.parallelText }) : null
     ]);
   }
-  function chips(list, key, allLabel) {
+  function chips(list, key, allLabel, after) {
     var box = h("div", { class: "uc-chips", role: "group" });
     function one(id, label) {
       box.appendChild(h("button", {
         type: "button", class: "uc-fchip", "aria-pressed": String(state[key] === id), text: label,
-        onclick: function () { state[key] = id; renderIndexBody(); syncChips(); }
+        onclick: function () { state[key] = id; (after || renderIndexBody)(); syncChips(); }
       }));
     }
     one("", allLabel);
@@ -142,18 +143,21 @@
       var core = open.concat(planned).filter(function (c) { return c.core; }).sort(function (x, y) { return x.core - y.core; });
       if (core.length) {
         bodyEl.appendChild(h("h2", { class: "uc-h2", text: "The core use cases" }));
-        bodyEl.appendChild(h("p", { class: "uc-sub", text: "What the platform is for, in the order its owner describes it. Each has its own page, labelled with what is released." }));
-        bodyEl.appendChild(h("ol", { class: "uc-core" }, core.map(function (c) {
-          return h("li", null, [h("span", { class: "uc-core-n", text: String(c.core) }), h("a", { href: "#" + c.id, text: c.title }), " ", badge(c.avail.word, true)]);
+        bodyEl.appendChild(h("p", { class: "uc-sub", text: "What the platform is for. Each has its own page, labelled with what is released." }));
+        bodyEl.appendChild(h("ul", { class: "uc-core" }, core.map(function (c) {
+          return h("li", null, [h("a", { href: "#" + c.id, text: c.title }), " ", badge(c.avail.word, true)]);
         })));
       }
-      var rest = open.filter(function (c) { return !c.featured; });
+      var rest = open.filter(function (c) { return !c.featured && !c.core; });
+      planned = planned.filter(function (c) { return !c.core; });
       if (rest.length) bodyEl.appendChild(h("h2", { class: "uc-h2", text: "By what you want to do" }));
+      var cluster = null;
       D.wants.forEach(function (w) {
         var group = rest.filter(function (c) { return c.wants[0] === w.id; });
         if (!group.length) return;
         var shown = 6;
-        var grid = h("div", { class: "uc-grid" });
+        var small = group.length <= 3;
+        var grid = h("div", { class: "uc-grid" + (small ? " uc-grid-fit" : "") });
         var more = h("button", { type: "button", class: "uc-btn uc-ghost uc-more-btn" });
         function paint() {
           clear(grid);
@@ -163,9 +167,13 @@
         }
         more.addEventListener("click", function () { shown = group.length; paint(); });
         paint();
-        bodyEl.appendChild(h("section", { class: "uc-group" }, [
+        var sec = h("section", { class: "uc-group" }, [
           h("h3", { class: "uc-h3", text: w.label + " (" + group.length + ")" }), grid, more
-        ]));
+        ]);
+        if (small) {
+          if (!cluster) { cluster = h("div", { class: "uc-groups-small" }); bodyEl.appendChild(cluster); }
+          cluster.appendChild(sec);
+        } else { cluster = null; bodyEl.appendChild(sec); }
       });
       open = [];
     } else {
@@ -305,11 +313,11 @@
 
     /* 5 approvals */
     root.appendChild(section("What needs approval", "approval", c.approvals.length ? [
-      h("p", { class: "uc-sub", text: "Reading never changes anything. Each change below waits for a person." }),
+      h("p", { class: "uc-sub", text: "For each change below, this says who is asked first: a person, or only your assistant's own permission prompt. Where a read also stores a copy of what it fetched, the step says so." }),
       h("ul", { class: "uc-appr" }, c.approvals.map(function (a) {
         return h("li", null, [
           h("b", { text: a.label }),
-          h("p", null, [icon("lock"), " Approved by ", h("b", { text: a.who }), "."]),
+          h("p", null, [icon("lock"), a.asks ? " A person is asked: " : " Who is asked: ", h("b", { text: a.who }), "."]),
           h("ul", { class: "uc-rules" }, a.rules.map(function (r) {
             return h("li", { class: "uc-rule uc-rule-" + r.polarity }, [
               h("p", { text: r.plain }),
@@ -322,7 +330,7 @@
           }))
         ]);
       }))
-    ] : [h("p", { class: "uc-sub", text: "This use case only reads; nothing is changed." })]));
+    ] : [h("p", { class: "uc-sub", text: "No step here changes another system. Where a read stores a copy of what it fetched, the step says so." })]));
 
     /* 6 availability */
     root.appendChild(section("Does it work today?", "avail", [
@@ -336,7 +344,7 @@
     root.appendChild(section("Go further", "links", [
       h("div", { class: "uc-linkgrid" }, [
         h("div", null, (c.systems.length ? [h("h3", { text: "The systems" })] : []).concat(c.systems.map(function (s) {
-          return h("p", null, [link(sys(s).name, sys(s).url, true), " ", h("span", { class: "uc-dim", text: sys(s).what })]);
+          return h("p", null, [sys(s).url ? link(sys(s).name, sys(s).url, true) : h("b", { text: sys(s).name }), " ", h("span", { class: "uc-dim", text: sys(s).what })]);
         }))),
         h("div", null, [h("h3", { text: "The engine" }), h("p", null, [
           "The reasoning and joining happen in the engine. See where each capability sits on the ",
@@ -360,7 +368,7 @@
         e.target.textContent = "Copied";
       } })
     ]);
-    out.appendChild(h("p", { class: "uc-dim", text: c.run.note }));
+    out.appendChild(h("p", { class: "uc-dim", text: "Good to know: " + c.run.note }));
     return out;
   }
 
@@ -368,7 +376,7 @@
     return h("ul", { class: "uc-legend", "aria-label": "How to read the steps" }, [
       h("li", null, [h("span", { class: "uc-swatch uc-k-read" }), " Reads from a system"]),
       h("li", null, [h("span", { class: "uc-swatch uc-k-reason" }), " Reasons over what was read"]),
-      h("li", null, [h("span", { class: "uc-swatch uc-k-act" }), " Changes something, only after approval"]),
+      h("li", null, [h("span", { class: "uc-swatch uc-k-act" }), " Changes something in a system"]),
       h("li", null, [h("span", { class: "uc-swatch uc-k-join" }), " Connects two systems through a shared thing"])
     ]);
   }
@@ -390,6 +398,7 @@
         : h("p", { class: "uc-waits uc-go", text: "Starts right away" })),
       s.join ? h("p", { class: "uc-join" }, [h("span", { class: "uc-swatch uc-k-join" }), " Joined on: " + s.join]) : null,
       s.approval ? h("p", { class: "uc-lock" }, [icon("lock"), " " + s.approval]) : null,
+      s.stores && !compact ? h("p", { class: "uc-stores" }, [icon("store"), " " + s.stores]) : null,
       compact ? null : techBox([["Tool or capability", h("code", { text: s.tool || s.crate || s.planned_row || "" })]].concat(s.records ? [["Record kind", h("code", { text: s.records })]] : []))
     ]);
   }
@@ -501,35 +510,56 @@
 
   /* ---------- agents ---------- */
   var RULE_HEAD = { must_not: "Must not", must: "Always", rule: "Rule" };
-  function agentCard(a) {
-    var body = h("div", { class: "uc-prompt", hidden: true }, [
-      h("p", { class: "uc-dim", text: "This is the prompt as it is served, read from " + a.source_label + "." }),
-      a.goal ? h("div", null, [h("h4", { text: "Goal" }), h("p", { text: a.goal })]) : null,
-      a.directive ? h("div", null, [h("h4", { text: "What it is told" }), h("p", { class: "uc-pre-text", text: a.directive })]) : null,
-      a.workflow.length ? h("div", null, [h("h4", { text: "How it works" }), h("ol", null, a.workflow.map(function (w) { return h("li", { text: w }); }))]) : null,
-      a.rules.length ? h("div", null, [h("h4", { text: "Its rules" }), h("ul", null, a.rules.map(function (r) {
-        return h("li", null, [r.polarity === "rule" ? "" : h("b", { text: RULE_HEAD[r.polarity] + ": " }), r.text]);
-      }))]) : null,
-      link("Read the source file", a.source_url, true)
-    ]);
+  var promptFiles = {};
+  /* Prompt texts are not part of this page: each repository's prompts load from agents/<repo>.json when one is opened. */
+  function loadPrompt(a, done, fail) {
+    var file = "agents/" + a.owner + ".json";
+    if (!promptFiles[file]) {
+      promptFiles[file] = fetch(file).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    }
+    promptFiles[file].then(function (all) {
+      var d = all[a.id.split("/").slice(1).join("/")];
+      if (d) done(d); else fail();
+    }, function () { delete promptFiles[file]; fail(); });
+  }
+  function promptBlocks(d, head) {
+    var rules = d.rules.map(function (r) { return h("li", null, [r.polarity === "rule" ? "" : h("b", { text: RULE_HEAD[r.polarity] + ": " }), r.text]); });
+    return [
+      d.goal ? h("div", null, [h(head, { class: "uc-h3", text: "Goal" }), h("p", { text: d.goal })]) : null,
+      d.directive ? h("div", null, [h(head, { class: "uc-h3", text: "What it is told" }), h("p", { class: "uc-pre-text", text: d.directive })]) : null,
+      d.workflow.length ? h("div", null, [h(head, { class: "uc-h3", text: "How it works" }), h("ol", null, d.workflow.map(function (w) { return h("li", { text: w }); }))]) : null,
+      rules.length ? h("div", null, [h(head, { class: "uc-h3", text: "Its rules" }), h("ul", null, rules)]) : null,
+      h("p", null, ["Served as written in ", link(d.source_label, d.source_url, true), "."])
+    ];
+  }
+  function agentCard(c) {
+    var a = agentById[c.id] || c;
+    var body = h("div", { class: "uc-prompt", hidden: true });
+    var loaded = false;
     var btn = h("button", { type: "button", class: "uc-btn uc-ghost", "aria-expanded": "false", text: "Show the prompt", onclick: function () {
       var open = body.hidden; body.hidden = !open; btn.setAttribute("aria-expanded", String(open)); btn.textContent = open ? "Hide the prompt" : "Show the prompt";
+      if (open && !loaded) {
+        body.appendChild(h("p", { class: "uc-dim", text: "Loading the prompt." }));
+        loadPrompt(a, function (d) { loaded = true; clear(body); promptBlocks(d, "h4").forEach(function (k) { if (k) body.appendChild(k); }); },
+          function () { clear(body); body.appendChild(h("p", { class: "uc-dim" }, ["The prompt could not be loaded here. ", link("Open the agent", "#agent/" + a.id)])); });
+      }
     } });
     return h("article", { class: "uc-agent" }, [
-      h("h3", { text: a.name }),
+      h("h3", { text: c.name }),
       h("p", { class: "uc-dim", text: a.builtin ? "Built into arbora" : "Served by the " + sys(a.owner).name + " connector" }),
-      h("p", { text: a.role_line }),
-      h("p", { class: "uc-steps-of" }, ["Does "].concat(a.steps.map(function (st, i) {
+      h("p", { text: c.role_line }),
+      h("p", { class: "uc-steps-of" }, ["Does "].concat(c.steps.map(function (st) {
         return h("a", { class: "uc-evchip", href: "#step-" + st.id, title: st.label,
           onclick: function (ev) { ev.preventDefault(); focusStep(st.id); }, text: "step " + st.n });
       }))),
-      h("div", { class: "uc-agent-foot" }, [btn, " ", link("Open this agent", "#agent/" + a.owner + "/" + a.ref.split("/prompts/")[1])]),
+      h("div", { class: "uc-agent-foot" }, [btn, " ", link("Open this agent", "#agent/" + a.id)]),
       body
     ]);
   }
 
   /* ---------- agents directory ---------- */
   function agentMatches(a) {
+    if (state.awho && a.who.indexOf(state.awho) < 0) return false;
     if (!state.aq) return true;
     var hay = (a.name + " " + a.ownerName + " " + a.role_line).toLowerCase();
     return state.aq.toLowerCase().split(/\s+/).filter(Boolean).every(function (p) { return hay.indexOf(p) >= 0; });
@@ -543,17 +573,19 @@
       h("p", { class: "uc-lede", text: "Every agent that ships, read from the prompts the connectors and arbora serve. Each one is a written prompt: its purpose, what it is told, what needs a person's approval, and the use cases it takes part in." })
     ]));
     var list = h("div", { class: "uc-agent-groups" });
+    var count = h("p", { class: "uc-sub", role: "status" });
     function paint() {
       clear(list);
-      var groups = {}, order = [];
+      var groups = {}, order = [], total = 0;
       agents.filter(agentMatches).forEach(function (a) {
         var key = a.builtin ? "Built into arbora" : a.ownerName;
         if (!groups[key]) { groups[key] = []; order.push(key); }
-        groups[key].push(a);
+        groups[key].push(a); total++;
       });
-      if (!order.length) list.appendChild(h("p", { class: "uc-empty", text: "No agent matches." }));
+      count.textContent = total + (total === 1 ? " agent" : " agents") + (state.awho || state.aq ? " match" : "");
+      if (!order.length) list.appendChild(h("p", { class: "uc-empty", text: "No agent matches. Clear the search or choose Anyone." }));
       order.forEach(function (key) {
-        list.appendChild(h("details", { class: "uc-agent-group", open: state.aq || groups[key][0].builtin ? true : null }, [
+        list.appendChild(h("details", { class: "uc-agent-group", open: state.aq || state.awho || groups[key][0].builtin ? true : null }, [
           h("summary", { text: key + " (" + groups[key].length + ")" }),
           h("ul", { class: "uc-agent-list" }, groups[key].map(function (a) {
             return h("li", null, [
@@ -565,8 +597,15 @@
         ]));
       });
     }
-    root.appendChild(h("input", { type: "search", class: "uc-search", placeholder: "Search agents by name, connector or purpose", "aria-label": "Search agents", value: state.aq,
-      oninput: function (e) { state.aq = e.target.value; paint(); } }));
+    var who = chips(D.who, "awho", "Anyone", paint);
+    who.__vals = [""].concat(D.who.map(function (x) { return x.id; }));
+    root.appendChild(h("section", { class: "uc-filters", "aria-label": "Find an agent" }, [
+      h("input", { type: "search", class: "uc-search", placeholder: "Search agents by name, connector or purpose", "aria-label": "Search agents", value: state.aq,
+        oninput: function (e) { state.aq = e.target.value; paint(); } }),
+      h("div", { class: "uc-frow" }, [h("span", { class: "uc-flabel", text: "I am" }), who]),
+      h("p", { class: "uc-dim", text: "An agent is filed under the people who ask the use cases it takes part in; agents no use case uses yet appear under Anyone." })
+    ]));
+    root.appendChild(count);
     root.appendChild(list);
     paint();
   }
@@ -579,28 +618,29 @@
       h("h1", { text: a.name }),
       h("p", { class: "uc-lede", text: a.role_line })
     ]));
-    var rules = a.rules.map(function (r) { return h("li", null, [r.polarity === "rule" ? "" : h("b", { text: RULE_HEAD[r.polarity] + ": " }), r.text]); });
-    root.appendChild(section("What it may change", "may-change", [
-      a.approval.length
-        ? h("p", { class: "uc-sub", text: "These tools change something, and its prompt says each needs a person's approval first (" + a.approval.length + "):" })
-        : h("p", { class: "uc-sub", text: "Its prompt lists no tool that needs approval." }),
-      a.approval.length ? h("details", { class: "uc-tech" }, [
-        h("summary", { text: "Technical detail: the tool names" }),
-        h("p", null, a.approval.map(function (t) { return h("code", { text: t }); }).reduce(function (acc, e) { acc.push(e, " "); return acc; }, []))
-      ]) : null
-    ]));
-    root.appendChild(section("What it is told", "prompt", [
-      a.goal ? h("div", null, [h("h3", { class: "uc-h3", text: "Goal" }), h("p", { text: a.goal })]) : null,
-      a.directive ? h("div", null, [h("h3", { class: "uc-h3", text: "Instructions" }), h("p", { class: "uc-pre-text", text: a.directive })]) : null,
-      a.workflow.length ? h("div", null, [h("h3", { class: "uc-h3", text: "How it works" }), h("ol", null, a.workflow.map(function (w) { return h("li", { text: w }); }))]) : null,
-      rules.length ? h("div", null, [h("h3", { class: "uc-h3", text: "Its rules" }), h("ul", null, rules)]) : null,
-      h("p", null, ["Served as written in ", link(a.source_label, a.source_url, true), "."])
-    ]));
+    var change = h("div", null, [h("p", { class: "uc-sub", text: "Loading." })]);
+    var told = h("div", null, [h("p", { class: "uc-sub", text: "Loading." })]);
+    root.appendChild(section("What it may change", "may-change", [change]));
+    root.appendChild(section("What it is told", "prompt", [told]));
     root.appendChild(section("Use cases it takes part in", "uses", a.usecases.length
       ? [h("ul", { class: "uc-agent-list" }, a.usecases.map(function (u) {
           return h("li", null, [h("a", { href: "#" + u.id, text: u.title }), " ", h("span", { class: "uc-dim", text: "step " + u.steps.join(", ") })]);
         }))]
       : [h("p", { class: "uc-sub", text: "No use case on this page uses this agent yet." })]));
+    loadPrompt(a, function (d) {
+      clear(change); clear(told);
+      change.appendChild(d.approval.length
+        ? h("p", { class: "uc-sub", text: "Its prompt names these tools or actions as needing a person's approval first (" + d.approval.length + "):" })
+        : h("p", { class: "uc-sub", text: "Its prompt lists no tool that needs approval." }));
+      if (d.approval.length) change.appendChild(h("details", { class: "uc-tech" }, [
+        h("summary", { text: "Technical detail: the tool names" }),
+        h("p", null, d.approval.map(function (t) { return h("code", { text: t }); }).reduce(function (acc, e) { acc.push(e, " "); return acc; }, []))
+      ]));
+      promptBlocks(d, "h3").forEach(function (k) { if (k) told.appendChild(k); });
+    }, function () {
+      clear(change); clear(told);
+      told.appendChild(h("p", { class: "uc-sub", text: "The prompt text could not be loaded. Serve this folder over http, or read the source file in the repository." }));
+    });
   }
 
   window.addEventListener("hashchange", route);

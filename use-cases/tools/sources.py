@@ -304,6 +304,30 @@ class Tree:
         return frozenset(p.name for p in crates.iterdir() if p.is_dir())
 
     @cache
+    def served_methods(self) -> frozenset[str]:
+        """Methods a user can call: the variants of the engine's served method catalogue."""
+        found: set[str] = set()
+        for path in sorted((self.root / "crates" / "medulla-protocol-types" / "src" / "protocol" / "method").glob("*.rs")):
+            for line in path.read_text(encoding="utf-8", errors="replace").split("\n"):
+                match = re.match(r"\s{4}([A-Z][A-Za-z0-9]+)\s*[{(,]?\s*(?:\{|,|\()?\s*$", line)
+                if match:
+                    found.add(match.group(1))
+        return frozenset(found)
+
+    @cache
+    def served_tested(self) -> frozenset[str]:
+        """Served methods named in a test under a served-tests path (a test bound to the call)."""
+        names: set[str] = set()
+        crates = self.root / "crates"
+        if not crates.is_dir():
+            return frozenset()
+        for path in crates.rglob("*.rs"):
+            rel = str(path.relative_to(crates))
+            if "served" in rel and ("test" in rel):
+                names.update(re.findall(r"\b[A-Z][A-Za-z0-9]+\b", path.read_text(encoding="utf-8", errors="replace")))
+        return frozenset(names) & self.served_methods()
+
+    @cache
     def core_classes(self) -> dict[str, tuple[str, ...]]:
         onto = self.root / "crates" / "medulla-core" / "ontology"
         if not onto.is_dir():

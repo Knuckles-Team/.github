@@ -143,3 +143,29 @@ def test_data_files_merge_and_conflicts_fail(tmp_path):
     (tmp_path / "usecases-2.json").write_text(json.dumps(second))
     with pytest.raises(verify.DataError):
         verify.load_doc(tmp_path)
+
+
+def test_an_engine_step_needs_a_served_method_with_a_bound_test(tmp_path, sources):
+    def with_served(name):
+        def change(case):
+            for step in case["steps"]:
+                if step.get("engine"):
+                    step["engine"]["served"] = name
+        return change
+
+    for name, code in ((None, "ENGINE_NOT_SERVED"), ("NoSuchCall", "ENGINE_NOT_SERVED"), ("DemoUntested", "ENGINE_UNTESTED")):
+        codes, _ = run(tmp_path, sources, mutated(with_served(name)))
+        assert code in codes, name
+
+
+def test_an_agent_must_list_the_tool_of_its_step(tmp_path, sources):
+    def other_tool(case):
+        case["steps"][0] = dict(case["steps"][0], tool="demo_get_newer_things")
+
+    codes, _ = run(tmp_path, sources, mutated(other_tool))
+    assert "AGENT_LACKS_TOOL" in codes
+
+
+def test_general_promises_are_refused_in_prose(tmp_path, sources):
+    codes, _ = run(tmp_path, sources, mutated(lambda case: case.update(summary="Reading never changes anything.")))
+    assert "GENERAL_PROMISE" in codes

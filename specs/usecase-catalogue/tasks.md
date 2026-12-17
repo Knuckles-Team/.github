@@ -14,3 +14,4 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T010 [US1] ORG-CATALOGUE-R010 Use cases are not only questions. Bound to use-cases/tests/test_page_browser.py::test_standing_jobs_are_listed_beside_questions.
 - [ ] T011 [US1] ORG-CATALOGUE-R011 The agents directory is generated from the shipped prompts. Bound to use-cases/tests/test_build.py::test_the_agents_directory_comes_from_the_prompts.
 - [ ] T012 [US1] ORG-CATALOGUE-R012 The data splits into files and the index scales. Bound to use-cases/tests/test_verify.py::test_data_files_merge_and_conflicts_fail.
+- [ ] T013 [US1] ORG-CATALOGUE-R013 Every step is something that can really run, and the page says only what is enforced. Bound to use-cases/tests/test_verify.py::test_an_agent_must_list_the_tool_of_its_step.

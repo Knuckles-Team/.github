@@ -37,11 +37,11 @@ STATUS = {
     },
 }
 INTRO = (
-    "Plain-language questions, the systems that answer them together, and what waits for your approval. "
+    "Plain-language questions, the systems that answer them together, and who is asked before anything is changed. "
     "Everything shown is checked against the real connectors and agents when this page is built."
 )
 FOOT = (
-    "Works today means every named tool, agent and engine feature is in a released version. It does not mean "
+    "Works today means every named tool, agent and engine feature is named in a released version and each step's agent lists its tool. It is not a promise that every call has been run end to end, and it does not mean "
     "your own deployment has those connectors set up. Answers shown are examples with made-up data."
 )
 
@@ -64,10 +64,7 @@ def prompt_view(sources: Sources, ref: str) -> dict:
     p = repo.main.prompts()[stem]
     return {
         "ref": ref, "owner": owner, "builtin": owner == "arbora",
-        "name": p["title"] or p["role"], "role_line": p["goal"] or p["description"],
-        "goal": p["goal"], "directive": p["directive"], "workflow": p["workflow"],
-        "rules": p["rules"],
-        "source_label": f"{owner}/{p['path']}", "source_url": blob(sources, owner, p["path"]),
+        "id": f"{owner}/{stem}", "name": p["title"] or p["role"], "role_line": role_line(p),
         "steps": [],
     }
 
@@ -124,9 +121,18 @@ def flow_intro(case: dict, stages: list[list[str]]) -> str:
     return " ".join(out)
 
 
-def agent_directory(sources: Sources, sources_root: Path, systems: dict, cases: list[dict]) -> list[dict]:
+def role_line(p: dict) -> str:
+    """The prompt's goal, unless that is a template sentence; then its description."""
+    goal = p["goal"] or ""
+    if not goal or re.search(r"using only its snapshot tools|^Complete the .* use case of", goal):
+        return p["description"] or goal
+    return goal
+
+
+def agent_directory(sources: Sources, sources_root: Path, systems: dict, cases: list[dict], details: dict) -> list[dict]:
     """Every agent that ships, from the prompts of every fetched repository at
-    main (nothing typed by hand), with the use cases it takes part in."""
+    main (nothing typed by hand), with the use cases it takes part in. The prompt
+    texts go to ``details`` (one file per repository, loaded when a prompt is opened)."""
     out = []
     for repo_dir in sorted(p for p in sources_root.iterdir() if p.is_dir()):
         repo = sources.repo(repo_dir.name)
@@ -142,16 +148,20 @@ def agent_directory(sources: Sources, sources_root: Path, systems: dict, cases: 
                 steps = [a["steps"] for a in c["agents"] if a["ref"] == ref]
                 if steps:
                     used.append({"id": c["id"], "title": c["title"], "steps": [s["n"] for s in steps[0]]})
+            who = sorted({w for c in cases for w in c["who"] if any(a["ref"] == ref for a in c["agents"])})
             out.append({
                 "ref": ref, "id": f"{repo_dir.name}/{stem}", "owner": repo_dir.name,
                 "ownerName": systems.get(repo_dir.name, {}).get("name") or repo_dir.name,
                 "builtin": repo_dir.name == "arbora", "name": p["title"] or p["role"] or stem,
-                "role_line": p["goal"] or p["description"], "goal": p["goal"], "directive": p["directive"],
-                "workflow": p["workflow"], "rules": p["rules"], "approval": p["approval_required"],
+                "role_line": role_line(p), "who": who,
                 "avail": "works_today" if stem in released else "next_release",
-                "source_label": f"{repo_dir.name}/{p['path']}", "source_url": blob(sources, repo_dir.name, p["path"]),
                 "usecases": used,
             })
+            details.setdefault(repo_dir.name, {})[stem] = {
+                "goal": p["goal"], "directive": p["directive"], "workflow": p["workflow"], "rules": p["rules"],
+                "approval": p["approval_required"],
+                "source_label": f"{repo_dir.name}/{p['path']}", "source_url": blob(sources, repo_dir.name, p["path"]),
+            }
     out.sort(key=lambda a: (not a["builtin"], a["ownerName"].lower(), a["name"].lower()))
     return out
 
@@ -178,6 +188,7 @@ def resolve(case: dict, result: dict, sources: Sources, labels: dict) -> dict:
         text = j["on"] + (" (a person approves the link once)" if j["kind"] == "approved-edge" else "")
         joins_at.setdefault(j["at"], []).append(text)
     approval_at = {a["step"]: a for a in case.get("approvals", [])}
+    asks = {sid: any(m["rule"]["repo"] != "arbora" for m in metas) for sid, metas in result["rules"].items()}
     agents = [prompt_view(sources, r) for r in case.get("agents", [])]
     agent_by_ref = {a["ref"]: a for a in agents}
     steps_out, systems, crates = [], [], {}
@@ -194,10 +205,12 @@ def resolve(case: dict, result: dict, sources: Sources, labels: dict) -> dict:
             "id": s["id"], "n": index[s["id"]], "kind": s["kind"], "label": s["label"], "short": s["short"],
             "system": conn or "", "engine": bool(s.get("engine")), "tool": s.get("tool", ""),
             "crate": (s.get("engine") or {}).get("crate", ""), "records": s.get("records", ""),
-            "after": s.get("after", []), "agent": agent["name"] if agent else "",
+            "after": s.get("after", []), "agent": agent["name"] if agent else ("your assistant" if s.get("assistant") else ""),
             "planned": bool(s.get("planned")), "planned_row": (s.get("planned") or {}).get("row", ""),
             "join": "; ".join(joins_at.get(s["id"], [])),
-            "approval": "Waits for your approval" if s["id"] in approval_at else "",
+            "approval": ("" if s["id"] not in approval_at else
+                         "Asks a person first" if asks.get(s["id"]) else "Runs when your assistant sends the preview back"),
+            "stores": (s.get("stores") or {}).get("plain", ""),
         })
     for ref in case.get("agents", []):
         if ref.startswith("arbora/") and "arbora" not in systems:
@@ -211,7 +224,8 @@ def resolve(case: dict, result: dict, sources: Sources, labels: dict) -> dict:
     if word == "works_today":
         why = ["Every tool and agent named is in a released version of its connector, and the engine features are in the released engine."]
     approvals = [{
-        "label": a["label"], "who": a["who"], "step": a["step"],
+        "label": a["label"], "step": a["step"], "asks": asks.get(a["step"], False),
+        "who": a["who"] if asks.get(a["step"]) else "your assistant's own permission prompt; nothing in the connector forces a person to confirm this one",
         "rules": [rule_view(sources, m) for m in result["rules"].get(a["step"], [])],
     } for a in case.get("approvals", [])]
     ans = case["answer"]
@@ -255,6 +269,13 @@ def claims(doc: dict, results: list[dict], sources: Sources) -> list[tuple[str, 
         rows.append((cid, f"Question: {case['question']}", "copy: not a checkable claim", ""))
         for step in case["steps"]:
             conn, tool = step.get("connector"), step.get("tool")
+            if step.get("assistant"):
+                rows.append((cid, f"Step {step['id']} ({step['label']}): no served agent does this; your assistant does", "computed: no agent is named", ""))
+            if step.get("stores"):
+                st = step["stores"]
+                rows.append((cid, f"Step {step['id']}: {st['plain']}", *src(conn, "release", st["path"], sources.repo(conn).release.locate(st["path"], st["quote"]).get("line", 0))))
+            if step.get("agent") and tool:
+                rows.append((cid, f"Step {step['id']}: the prompt of {step['agent']} lists {tool}", f"{step['agent']}", ""))
             if conn and tool:
                 repo = sources.repo(conn)
                 for tree_name in ("release", "main"):
@@ -330,8 +351,9 @@ def build(sources_root: Path, out: Path, data_path: Path | None = None, claims_p
     marks = icons(sources_root)
     systems = {}
     for key, v in doc["systems"].items():
-        systems[key] = {"name": v["name"], "what": v["what"], "url": f"{ORG_PAGES}/{key}/", "icon": marks.get(key, "")}
-    agents_dir = agent_directory(sources, sources_root, systems, cases)
+        systems[key] = {"name": v["name"], "what": v["what"], "url": "" if v.get("nopage") else f"{ORG_PAGES}/{key}/", "icon": marks.get(key, "")}
+    details: dict = {}
+    agents_dir = agent_directory(sources, sources_root, systems, cases, details)
     page = {
         "agents": agents_dir,
         "who": doc["who"], "wants": doc["wants"], "status": STATUS, "systems": systems,
@@ -345,6 +367,9 @@ def build(sources_root: Path, out: Path, data_path: Path | None = None, claims_p
             .replace("/*DATA*/", json.dumps(page, ensure_ascii=False).replace("</", "<\\/")))
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html, encoding="utf-8")
+    (out / "agents").mkdir(exist_ok=True)
+    for owner, texts in details.items():
+        (out / "agents" / f"{owner}.json").write_text(json.dumps(texts, ensure_ascii=False, sort_keys=True), encoding="utf-8")
     if claims_path:
         rows = claims(doc, results, sources)
         claims_path.write_text("use_case\tclaim\tsource\tline\n" + "\n".join("\t".join(c.replace("\t", " ").replace("\n", " ") for c in r) for r in rows) + "\n", encoding="utf-8")

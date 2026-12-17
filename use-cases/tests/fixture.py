@@ -38,6 +38,7 @@ def build_sources(root: Path) -> Path:
     prompt = {
         "agent": {"guardrails": {"never": ["Delete a thing without asking."], "approval_required": ["demo_delete_thing"]}},
         "identity": {"role": "Demo steward", "goal": "Look after the demo things."},
+        "tools": ["demo_get_things", "demo_delete_thing"],
         "instructions": {
             "core_directive": "You look after demo things.",
             "workflow": ["read the things"],
@@ -58,6 +59,10 @@ def build_sources(root: Path) -> Path:
     medulla = _repo(root, "medulla")
     for tree in ("main", "release"):
         (medulla / tree / "crates" / "medulla-federation").mkdir(parents=True, exist_ok=True)
+        _write(medulla / tree / "crates" / "medulla-protocol-types" / "src" / "protocol" / "method" / "method_01.rs",
+               "macro_rules! m {\n    DemoAsk {\n        q: String,\n    },\n\n    DemoUntested {\n        q: String,\n    },\n}\n")
+        _write(medulla / tree / "crates" / "medulla-server-served-tests" / "src" / "tests.rs",
+               "fn asks() { send(Method::DemoAsk { q: 1 }); }\n")
     scion = _repo(root, "scion-sdk")
     for tree in ("main", "release"):
         (scion / tree / "scion_sdk").mkdir(parents=True, exist_ok=True)
@@ -74,7 +79,7 @@ CASE = {
          "connector": "demo-agent", "tool": "demo_get_things", "records": "Thing",
          "agent": "demo-agent/prompts/demo-steward", "after": []},
         {"id": "b", "kind": "read", "label": "Read the engine view", "short": "the view",
-         "engine": {"crate": "medulla-federation", "label": "Asking systems at once"}, "after": []},
+         "engine": {"crate": "medulla-federation", "label": "Asking systems at once", "served": "DemoAsk"}, "after": []},
         {"id": "c", "kind": "reason", "label": "Decide what is stale", "short": "the decision",
          "agent": "demo-agent/prompts/demo-steward", "after": ["a", "b"]},
         {"id": "d", "kind": "act", "label": "Remove the stale things", "short": "the removal",

@@ -16,3 +16,4 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R010`: `use-cases/tests/test_page_browser.py::test_standing_jobs_are_listed_beside_questions` — Use cases are not only questions.
 - `ORG-CATALOGUE-R011`: `use-cases/tests/test_build.py::test_the_agents_directory_comes_from_the_prompts` — The agents directory is generated from the shipped prompts.
 - `ORG-CATALOGUE-R012`: `use-cases/tests/test_verify.py::test_data_files_merge_and_conflicts_fail` — The data splits into files and the index scales.
+- `ORG-CATALOGUE-R013`: `use-cases/tests/test_verify.py::test_an_agent_must_list_the_tool_of_its_step` — Every step is something that can really run, and the page says only what is enforced.

@@ -40,7 +40,9 @@ def test_the_build_is_one_file_and_refuses_violations(tmp_path):
     case = embedded(html)["cases"][0]
     assert case["avail"]["word"] == "works_today"
     assert case["stages"] == [["a", "b"], ["c"], ["d"]]
-    assert case["agents"][0]["rules"] and case["agents"][0]["steps"], "the served prompt text and its steps are carried"
+    assert case["agents"][0]["steps"] and "rules" not in case["agents"][0], "a case carries its agent steps, not the prompt text"
+    texts = json.loads((page.parent / "agents" / "demo-agent.json").read_text(encoding="utf-8"))
+    assert texts["demo-steward"]["rules"], "the prompt text is written once, to the repository's file"
     assert case["answer"]["statements"][0]["evidence"][0]["step"] == "a"
     bad, page2 = build(tmp_path / "bad", doc_with(steps=[dict(CASE["steps"][0], tool="demo_get_unicorns")] + CASE["steps"][1:]))
     assert bad.returncode == 1 and "TOOL_UNKNOWN" in bad.stderr
@@ -121,5 +123,7 @@ def test_the_agents_directory_comes_from_the_prompts(tmp_path):
     refs = {a["ref"]: a for a in agents}
     assert set(refs) == {"demo-agent/prompts/demo-spare", "demo-agent/prompts/demo-steward"}
     steward = refs["demo-agent/prompts/demo-steward"]
-    assert steward["usecases"][0]["id"] == "demo" and steward["approval"] == ["demo_delete_thing"]
+    texts = json.loads((page.parent / "agents" / "demo-agent.json").read_text(encoding="utf-8"))
+    assert steward["usecases"][0]["id"] == "demo" and texts["demo-steward"]["approval"] == ["demo_delete_thing"]
+    assert "directive" not in steward and steward["who"], "the directory entry is light and filed by who asks"
     assert steward["avail"] == "works_today" and refs["demo-agent/prompts/demo-spare"]["usecases"] == []
