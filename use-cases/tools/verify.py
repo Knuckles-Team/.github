@@ -98,7 +98,7 @@ def verb_of(tool: str, prefix: str) -> str:
 def stages_of(steps: list[dict]) -> list[list[str]]:
     """ASAP layering: a step runs in the first stage after all it waits for."""
     ids = [s["id"] for s in steps]
-    after = {s["id"]: list(s.get("after", [])) for s in steps}
+    after = {s["id"]: list(s.get("after", [])) + list(s.get("after_yes", [])) for s in steps}
     level: dict[str, int] = {}
 
     def depth(node: str, trail: tuple[str, ...]) -> int:
@@ -125,7 +125,9 @@ def check_graph(case: dict, report: Report) -> None:
         report.fail(cid, "STEP_DUPLICATE", "two steps share an id")
         return
     for step in case["steps"]:
-        for dep in step.get("after", []):
+        if step.get("after_yes") and step.get("kind") != "act":
+            report.fail(cid, "YES_EDGE_KIND", f"{step['id']}: only a step that changes something can wait for your yes")
+        for dep in list(step.get("after", [])) + list(step.get("after_yes", [])):
             if dep == step["id"]:
                 report.fail(cid, "STEP_CYCLE", f"{step['id']} waits on itself")
             elif dep not in ids:
@@ -324,6 +326,34 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 report.fail(cid, "PLANNED_ROW", f"{sid}: {planned['row']} is not a spec row on {planned['repo']} main")
             where = "this site's specification" if planned["repo"] == "this" else f"the {planned['repo']} specification"
             note("planned", f"{step['label']} is written down in {where} but not built yet.")
+            continue
+        operation = step.get("operation")
+        if operation:
+            arbora = sources.repo("arbora")
+            if not arbora.exists:
+                report.fail(cid, "OPERATION_SOURCE", "arbora is not fetched")
+                continue
+            op_id = operation["id"]
+            released = arbora.release.operations().get(op_id) if arbora.release.exists() else None
+            current = arbora.main.operations().get(op_id)
+            spec = released or current
+            if spec is None:
+                report.fail(cid, "OPERATION_UNKNOWN", f"{sid}: {op_id} is not an operation arbora serves")
+                continue
+            if spec["effect"] != operation["effect"]:
+                report.fail(cid, "OPERATION_EFFECT", f"{sid}: {op_id} has effect {spec['effect']}, not {operation['effect']}")
+            if operation["scope"] not in spec["scopes"]:
+                report.fail(cid, "OPERATION_SCOPE", f"{sid}: {op_id} is not served under the scope {operation['scope']}")
+            if (spec["effect"] == "read") != (step["kind"] in ("read", "reason")):
+                report.fail(cid, "OPERATION_KIND", f"{sid}: the step is a {step['kind']} but {op_id} has effect {spec['effect']}")
+            if released and op_id in arbora.release.operation_tested():
+                note("works_today", f"The operation {op_id} is served and tested in the released arbora ({version_of(arbora)}).")
+            elif current and op_id in arbora.main.operation_tested():
+                note("next_release", f"The operation {op_id} is served and tested on the arbora main branch but not in its newest release ({version_of(arbora)}).")
+            else:
+                report.fail(cid, "OPERATION_UNTESTED", f"{sid}: {op_id} is served but no test names it; claim the step as planned with its spec row instead")
+            if step.get("agent") and step["agent"] not in case.get("agents", []):
+                report.fail(cid, "AGENT_UNKNOWN", f"{sid}: agent {step['agent']} is not listed among the use case's agents")
             continue
         if engine:
             if not medulla.exists:

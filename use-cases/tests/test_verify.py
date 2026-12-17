@@ -169,3 +169,26 @@ def test_an_agent_must_list_the_tool_of_its_step(tmp_path, sources):
 def test_general_promises_are_refused_in_prose(tmp_path, sources):
     codes, _ = run(tmp_path, sources, mutated(lambda case: case.update(summary="Reading never changes anything.")))
     assert "GENERAL_PROMISE" in codes
+
+
+def test_an_operation_step_is_checked_against_the_served_operations(tmp_path, sources):
+    def operation(op_id, effect, scope, kind="read"):
+        def change(case):
+            case["steps"][1] = {"id": "b", "kind": kind, "label": "Ask arbora", "short": "the answer",
+                                "operation": {"id": op_id, "effect": effect, "scope": scope}, "after": []}
+        return change
+
+    codes, _ = run(tmp_path, sources, mutated(operation("demo.ask", "read", "demo:read")))
+    assert not codes & {"OPERATION_UNKNOWN", "OPERATION_EFFECT", "OPERATION_SCOPE", "OPERATION_KIND", "OPERATION_UNTESTED"}
+    for args, code in ((("demo.nope", "read", "demo:read"), "OPERATION_UNKNOWN"),
+                       (("demo.ask", "write", "demo:read"), "OPERATION_EFFECT"),
+                       (("demo.ask", "read", "other:scope"), "OPERATION_SCOPE"),
+                       (("demo.unnamed", "read", "demo:read"), "OPERATION_UNTESTED"),
+                       (("demo.write", "write", "demo:write"), "OPERATION_KIND")):
+        codes, _ = run(tmp_path, sources, mutated(operation(*args)))
+        assert code in codes, args
+
+
+def test_only_a_changing_step_can_wait_for_your_yes(tmp_path, sources):
+    codes, _ = run(tmp_path, sources, mutated(lambda case: case["steps"][1].update({"after_yes": ["a"]})))
+    assert "YES_EDGE_KIND" in codes

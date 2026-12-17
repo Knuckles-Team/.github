@@ -196,6 +196,8 @@ def resolve(case: dict, result: dict, sources: Sources, labels: dict) -> dict:
         conn = s.get("connector")
         if conn and conn not in systems:
             systems.append(conn)
+        if s.get("operation") and "arbora" not in systems:
+            systems.append("arbora")
         if s.get("engine"):
             crates[s["engine"]["crate"]] = s["engine"]["label"]
         agent = agent_by_ref.get(s.get("agent", ""))
@@ -203,9 +205,9 @@ def resolve(case: dict, result: dict, sources: Sources, labels: dict) -> dict:
             agent["steps"].append({"n": index[s["id"]], "id": s["id"], "label": s["label"]})
         steps_out.append({
             "id": s["id"], "n": index[s["id"]], "kind": s["kind"], "label": s["label"], "short": s["short"],
-            "system": conn or "", "engine": bool(s.get("engine")), "tool": s.get("tool", ""),
+            "system": conn or ("arbora" if s.get("operation") else ""), "engine": bool(s.get("engine")), "tool": s.get("tool", "") or (s.get("operation") or {}).get("id", ""),
             "crate": (s.get("engine") or {}).get("crate", ""), "records": s.get("records", ""),
-            "after": s.get("after", []), "agent": agent["name"] if agent else ("your assistant" if s.get("assistant") else ""),
+            "after": list(s.get("after", [])) + list(s.get("after_yes", [])), "yes": list(s.get("after_yes", [])), "agent": agent["name"] if agent else ("your assistant" if s.get("assistant") else ""),
             "planned": bool(s.get("planned")), "planned_row": (s.get("planned") or {}).get("row", ""),
             "join": "; ".join(joins_at.get(s["id"], [])),
             "approval": ("" if s["id"] not in approval_at else
@@ -271,6 +273,9 @@ def claims(doc: dict, results: list[dict], sources: Sources) -> list[tuple[str, 
             conn, tool = step.get("connector"), step.get("tool")
             if step.get("assistant"):
                 rows.append((cid, f"Step {step['id']} ({step['label']}): no served agent does this; your assistant does", "computed: no agent is named", ""))
+            if step.get("operation"):
+                op = step["operation"]
+                rows.append((cid, f"Step {step['id']}: arbora serves the operation {op['id']} with effect {op['effect']} under scope {op['scope']}", f"arbora operations list (registry factory)", ""))
             if step.get("stores"):
                 st = step["stores"]
                 rows.append((cid, f"Step {step['id']}: {st['plain']}", *src(conn, "release", st["path"], sources.repo(conn).release.locate(st["path"], st["quote"]).get("line", 0))))

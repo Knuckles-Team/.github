@@ -152,7 +152,7 @@
   },
   "mattermost-mcp": {
    "name": "Mattermost",
-   "what": "team chat"
+   "what": "team chat channels and messages"
   },
   "ciso-assistant-api": {
    "name": "CISO Assistant",

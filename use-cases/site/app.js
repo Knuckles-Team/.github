@@ -377,10 +377,19 @@
       h("li", null, [h("span", { class: "uc-swatch uc-k-read" }), " Reads from a system"]),
       h("li", null, [h("span", { class: "uc-swatch uc-k-reason" }), " Reasons over what was read"]),
       h("li", null, [h("span", { class: "uc-swatch uc-k-act" }), " Changes something in a system"]),
-      h("li", null, [h("span", { class: "uc-swatch uc-k-join" }), " Connects two systems through a shared thing"])
+      h("li", null, [h("span", { class: "uc-swatch uc-k-join" }), " Connects two systems through a shared thing"]),
+      h("li", null, [h("span", { class: "uc-swatch uc-k-yes" }), " Dashed arrow: waits for your yes, passes no data"])
     ]);
   }
 
+  function waitsText(s, waits) {
+    var data = waits.filter(function (w) { return s.yes.indexOf(w.id) < 0; });
+    var yes = waits.filter(function (w) { return s.yes.indexOf(w.id) >= 0; });
+    var parts = [];
+    if (data.length) parts.push("Waits for: " + data.map(function (w) { return w.n + ". " + w.short; }).join("; "));
+    if (yes.length) parts.push("Waits for your yes on: " + yes.map(function (w) { return w.n + ". " + w.short; }).join("; ") + " (nothing is passed on)");
+    return parts.join(". ");
+  }
   function stepCard(c, s, compact) {
     var sysName = s.engine ? "Arbora engine" : (s.system ? sys(s.system).name : "");
     var waits = s.after.map(function (id) { return c.steps.filter(function (x) { return x.id === id; })[0]; });
@@ -394,7 +403,7 @@
       sysName ? h("span", { class: "uc-chip uc-step-sys" }, [s.system ? sysIcon(s.system) : null, sysName]) : null,
       s.planned ? h("span", { class: "uc-chip uc-planned-chip", text: "Planned" }) : null,
       s.agent && !compact ? h("p", { class: "uc-by" }, ["Done by ", h("b", { text: s.agent })]) : null,
-      compact ? null : (waits.length ? h("p", { class: "uc-waits", text: "Waits for: " + waits.map(function (w) { return w.n + ". " + w.short; }).join("; ") })
+      compact ? null : (waits.length ? h("p", { class: "uc-waits", text: waitsText(s, waits) })
         : h("p", { class: "uc-waits uc-go", text: "Starts right away" })),
       s.join ? h("p", { class: "uc-join" }, [h("span", { class: "uc-swatch uc-k-join" }), " Joined on: " + s.join]) : null,
       s.approval ? h("p", { class: "uc-lock" }, [icon("lock"), " " + s.approval]) : null,
@@ -470,7 +479,7 @@
         var dx = Math.max(24, (x2 - x1) / 2);
         var path = document.createElementNS(NS, "path");
         path.setAttribute("d", "M" + x1 + "," + y1 + " C" + (x1 + dx) + "," + y1 + " " + (x2 - dx) + "," + y2 + " " + x2 + "," + y2);
-        path.setAttribute("class", "uc-wire" + (s.kind === "act" ? " uc-wire-act" : "") + (s.join ? " uc-wire-join" : ""));
+        path.setAttribute("class", "uc-wire" + (s.kind === "act" ? " uc-wire-act" : "") + (s.join ? " uc-wire-join" : "") + (s.yes.indexOf(p) >= 0 ? " uc-wire-yes" : ""));
         path.setAttribute("marker-end", "url(#" + mid + ")");
         path.setAttribute("data-from", p);
         path.setAttribute("data-to", s.id);

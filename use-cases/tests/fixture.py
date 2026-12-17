@@ -56,6 +56,12 @@ def build_sources(root: Path) -> Path:
     arbora = _repo(root, "arbora")
     for tree in ("main", "release"):
         _write(arbora / tree / "arbora" / "skills" / "graph-runtime-and-governance" / "SKILL.md", PREVIEW + "\n")
+        _write(arbora / tree / "tests" / "test_ops.py", 'ASKED = "demo.ask"\nOTHER = "demo.write"\n')
+        _write(arbora / f"operations-{tree}.json", json.dumps({
+            "demo.ask": {"effect": "read", "scopes": ["demo:read"]},
+            "demo.write": {"effect": "write", "scopes": ["demo:write"]},
+            "demo.unnamed": {"effect": "read", "scopes": ["demo:read"]},
+        }))
     medulla = _repo(root, "medulla")
     for tree in ("main", "release"):
         (medulla / tree / "crates" / "medulla-federation").mkdir(parents=True, exist_ok=True)

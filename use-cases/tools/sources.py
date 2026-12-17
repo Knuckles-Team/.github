@@ -9,6 +9,7 @@ default branch ("main"), which is how availability is computed.
 Standard library only.
 """
 
+import ast
 import json
 import re
 from functools import cache
@@ -70,8 +71,9 @@ def polarity_of(path: str) -> str:
 class Tree:
     """One checked-out tree of a repository (main or release)."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, operations_file: Path | None = None):
         self.root = root
+        self.operations_file = operations_file
 
     def exists(self) -> bool:
         return self.root.is_dir()
@@ -304,6 +306,72 @@ class Tree:
         return frozenset(p.name for p in crates.iterdir() if p.is_dir())
 
     @cache
+    def operations(self) -> dict:
+        """Served operations of arbora, read from the source that declares them:
+        id -> {effect, scopes}. A declaration is a call with an id (``id=`` or
+        ``op_id=``) and ``effect=Effect.X``; scopes are resolved from literals
+        and module constants."""
+        found: dict = {}
+        if self.operations_file is not None and self.operations_file.is_file():
+            dumped = json.loads(self.operations_file.read_text(encoding="utf-8"))
+            return {k: {"effect": v["effect"], "scopes": set(v["scopes"])} for k, v in dumped.items()}
+        base = self.root / "arbora"
+        if not base.is_dir():
+            return found
+        for path in base.rglob("*.py"):
+            text = path.read_text(encoding="utf-8", errors="replace")
+            if "effect=Effect." not in text and "effect = Effect." not in text:
+                continue
+            try:
+                tree = ast.parse(text)
+            except SyntaxError:
+                continue
+            consts = {}
+            for node in tree.body:
+                if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+                    for target in node.targets:
+                        if isinstance(target, ast.Name):
+                            consts[target.id] = node.value.value
+
+            def strings(node):
+                out = set()
+                for sub in ast.walk(node):
+                    if isinstance(sub, ast.Constant) and isinstance(sub.value, str):
+                        out.add(sub.value)
+                    elif isinstance(sub, ast.Name) and sub.id in consts:
+                        out.add(consts[sub.id])
+                return out
+
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.Call):
+                    continue
+                kw = {k.arg: k.value for k in node.keywords if k.arg}
+                ident = kw.get("id") or kw.get("op_id")
+                eff = kw.get("effect")
+                if not (isinstance(ident, ast.Constant) and isinstance(ident.value, str)):
+                    continue
+                if not (isinstance(eff, ast.Attribute) and isinstance(eff.value, ast.Name) and eff.value.id == "Effect"):
+                    continue
+                scopes = set()
+                for key in ("scopes", "scope", "required_scopes"):
+                    if key in kw:
+                        scopes |= strings(kw[key])
+                found[ident.value] = {"effect": eff.attr.lower(), "scopes": scopes}
+        return found
+
+    @cache
+    def operation_tested(self) -> frozenset[str]:
+        """Operation ids named in a test of the tree."""
+        ids = set(self.operations())
+        named: set[str] = set()
+        tests = self.root / "tests"
+        if tests.is_dir():
+            for path in tests.rglob("*.py"):
+                text = path.read_text(encoding="utf-8", errors="replace")
+                named.update(i for i in ids if f'"{i}"' in text or f"'{i}'" in text)
+        return frozenset(named)
+
+    @cache
     def served_methods(self) -> frozenset[str]:
         """Methods a user can call: the variants of the engine's served method catalogue."""
         found: set[str] = set()
@@ -366,10 +434,10 @@ class Repo:
         meta = root / "meta.json"
         self.meta = json.loads(meta.read_text(encoding="utf-8")) if meta.is_file() else {}
         self.name = root.name
-        self.main = Tree(root / "main")
+        self.main = Tree(root / "main", root / "operations-main.json")
         override = Sources.main_overrides.get(root.name)
         self.next = Tree(override) if override else self.main  # the tree of the next release, where given
-        self.release = Tree(root / "release")
+        self.release = Tree(root / "release", root / "operations-release.json")
 
     @property
     def exists(self) -> bool:

@@ -15,3 +15,4 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T011 [US1] ORG-CATALOGUE-R011 The agents directory is generated from the shipped prompts. Bound to use-cases/tests/test_build.py::test_the_agents_directory_comes_from_the_prompts.
 - [ ] T012 [US1] ORG-CATALOGUE-R012 The data splits into files and the index scales. Bound to use-cases/tests/test_verify.py::test_data_files_merge_and_conflicts_fail.
 - [ ] T013 [US1] ORG-CATALOGUE-R013 Every step is something that can really run, and the page says only what is enforced. Bound to use-cases/tests/test_verify.py::test_an_agent_must_list_the_tool_of_its_step.
+- [ ] T014 [US1] ORG-CATALOGUE-R014 A step can be a served arbora operation, and "after your yes" is its own edge. Bound to use-cases/tests/test_verify.py::test_an_operation_step_is_checked_against_the_served_operations.

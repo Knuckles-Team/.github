@@ -191,3 +191,5 @@ code{font:var(--text-meta) ui-monospace,SFMono-Regular,Menlo,monospace;backgroun
 .uc-groups-small{display:grid;gap:var(--space-4) var(--space-6);grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
 .uc-groups-small>.uc-group{margin-top:var(--space-6)}
 .uc-grid-fit{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.uc-wire-yes{stroke-dasharray:6 5}
+.uc-k-yes{background:transparent;border:2px dashed currentColor}
