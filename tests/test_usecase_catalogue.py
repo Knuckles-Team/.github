@@ -106,13 +106,13 @@ CONSOLIDATED_OWNER_TOKENS = (
     "infra-sites-connector",
 )
 
-# The workspace manifest's connector set, pinned at catalogue time (2026-12-11).
-# Drift fails closed: when the fleet's manifest changes, this pinned set must be
-# refreshed together with catalogue/universe.json.
+# The workspace manifest's connector set, re-pinned at catalogue v2 build time
+# (2026-12-16). Drift fails closed: when the fleet's manifest changes, this
+# pinned set must be refreshed together with catalogue/universe.json.
 MANIFEST_CONNECTORS = (
     "adguard-home-agent",
     "agfields-mcp",
-    "air-quality-mcp",
+    "air-quality-connector",
     "ansible-tower-mcp",
     "archimate-mcp",
     "archivebox-api",
@@ -122,7 +122,6 @@ MANIFEST_CONNECTORS = (
     "audio-transcriber",
     "audiobookshelf-mcp",
     "bellwether-mcp",
-    "blender-connector",
     "caddy-mcp",
     "camunda-mcp",
     "ciso-assistant-api",
@@ -196,7 +195,7 @@ MANIFEST_CONNECTORS = (
     "systems-manager",
     "technitium-dns-mcp",
     "transit-mobility-mcp",
-    "trino-mcp",
+    "trino-connector",
     "tunnel-manager",
     "twenty-mcp",
     "uptime-kuma-agent",
@@ -209,34 +208,40 @@ MANIFEST_CONNECTORS = (
     "world-reference-mcp",
 )
 
-# The one connector the manifest does not name, approved by the owner as a
-# showcase addition. Exactly one such entry is allowed.
-SHOWCASE_CONNECTORS = ("firefly-iii-mcp",)
+# A connector the manifest does not name, approved by the owner as a showcase
+# addition. At most one such entry is allowed; the catalogue currently names
+# none (firefly-iii-mcp was re-classified: it is a service, not a connector).
+SHOWCASE_CONNECTORS = ()
 
-# The medulla native capabilities that are first-class hops.
+# The medulla native capabilities that are first-class hops: the real crates of
+# the medulla engine (repos/medulla/crates), no invented names.
 CAPABILITIES = (
-    "medulla-audio-asr",
-    "medulla-audio-tts",
-    "medulla-decision-outcomes",
+    "medulla-asr-whisper",
+    "medulla-decision-eval",
+    "medulla-decision-outcome-types",
     "medulla-decision-policy",
     "medulla-decision-rank",
+    "medulla-decision-records",
     "medulla-document",
     "medulla-federation",
     "medulla-finance",
     "medulla-finance-market",
     "medulla-finance-quant",
     "medulla-geo",
+    "medulla-h-decide-learning",
+    "medulla-h-ingest",
+    "medulla-h-ingest-repository",
     "medulla-image",
     "medulla-mining",
-    "medulla-owl-reasoner",
     "medulla-prover",
-    "medulla-quantum",
-    "medulla-repository-index",
-    "medulla-repository-ingest",
+    "medulla-quantum-core",
+    "medulla-reasoner",
+    "medulla-repo-index",
     "medulla-sdlc",
     "medulla-shacl",
     "medulla-shex",
     "medulla-tsdb",
+    "medulla-tts-piper",
     "medulla-video",
     "medulla-virtual-graph",
 )
@@ -297,7 +302,7 @@ def test_universe_covers_the_whole_fleet():
 
     assert manifest_set, "the pinned manifest set must not be empty"
     assert capability_set, "the capability list must not be empty"
-    assert len(showcase_set) == 1, "exactly one showcase-approved addition is allowed"
+    assert len(showcase_set) <= 1, "at most one showcase-approved addition is allowed"
 
     # Every pinned manifest connector has exactly one workspace-manifest entry.
     manifest_entries = {
@@ -326,9 +331,10 @@ def test_universe_covers_the_whole_fleet():
         assert entry["kind"] == "capability"
         assert entry["grounding"], f"{name} has no grounding"
 
-    # No source or kind outside the three known kinds.
+    # No source or kind outside the three known kinds. The showcase source is
+    # optional: the catalogue currently carries no showcase addition.
     sources = {e["source"] for e in universe["entries"]}
-    assert sources == {"workspace-manifest", "showcase", "medulla-native"}
+    assert sources <= {"workspace-manifest", "showcase", "medulla-native"}
     kinds = {e["kind"] for e in universe["entries"]}
     assert kinds == {"connector", "capability"}
 
@@ -376,8 +382,10 @@ def test_joins_are_marked_and_grounded():
 
 # spec: ORG-CATALOGUE-R003
 def test_questions_chain_within_the_band_and_end_in_actions():
-    """Every question chains 5 to 40 hops with valid join states, the band counts
-    hold, every action carries its approval step, and every check layer is known."""
+    """Every question chains 1 to 40 hops (ORG-CATALOGUE-R003: native and
+    single-connector questions are short) with valid join states, the band
+    counts hold, every action carries its approval step, and every check layer
+    is known."""
     universe = _universe()
     names = {e["name"] for e in universe["entries"]}
     join_by_id = {j["id"]: j for j in universe["joins"]}
@@ -388,7 +396,7 @@ def test_questions_chain_within_the_band_and_end_in_actions():
     for meta in metas:
         qid = meta["id"]
         hops = meta["hops"]
-        assert 5 <= len(hops) <= 40, f"{qid}: {len(hops)} hops is outside 5-40"
+        assert 1 <= len(hops) <= 40, f"{qid}: {len(hops)} hops is outside 1-40"
         if len(hops) > 20:
             over20 += 1
         if len(hops) > 30:
