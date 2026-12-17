@@ -52,7 +52,7 @@
    "wants": [
     "fix"
    ],
-   "summary": "Firing alerts are grouped before anyone is paged again. A silence is proposed with an exact match and an end time; creating it is the step that asks for your approval.",
+   "summary": "The alerts Alertmanager holds are grouped before anyone is paged again. A silence is proposed with an exact match and an end time; creating it is the step that asks for your approval.",
    "steps": [
     {
      "id": "alerts",
@@ -69,7 +69,7 @@
      "kind": "read",
      "connector": "lgtm-mcp",
      "tool": "lgtm_get_alert_groups",
-     "label": "Read the alerts grouped by receiver",
+     "label": "Read the alert groups by receiver",
      "short": "the groups",
      "after": [],
      "agent": "lgtm-mcp/prompts/lgtm-mcp-on-call-responder"
@@ -398,7 +398,7 @@
   {
    "id": "plan-the-next-cycle",
    "title": "What should the next work cycle hold?",
-   "question": "Which open work items fit the next two weeks, and what carries over from the current cycle?",
+   "question": "Which work items fit the next two weeks, and what carries over from the current cycle?",
    "asked_by": "A project lead",
    "who": [
     "dev",
@@ -407,7 +407,7 @@
    "wants": [
     "plan"
    ],
-   "summary": "Open items and the current cycle are read together; leftovers are listed so that nothing moves out of a cycle without its owner being told.",
+   "summary": "The project's work items and the current cycle are read together; leftovers are listed with their assignees.",
    "steps": [
     {
      "id": "proj",
@@ -436,8 +436,8 @@
      "kind": "read",
      "connector": "plane-agent",
      "tool": "plane_list_work_items",
-     "label": "List the open work items",
-     "short": "the open items",
+     "label": "List the work items of the project",
+     "short": "the work items",
      "after": [
       "proj"
      ],
@@ -614,7 +614,7 @@
      "kind": "read",
      "connector": "erpnext-agent",
      "tool": "erpnext_list_follow_ups",
-     "label": "List the follow-ups still open",
+     "label": "List the open follow-up to-dos for leads (reference doctype Lead, first page)",
      "short": "the open follow-ups",
      "after": [],
      "agent": "erpnext-agent/prompts/sales_rep"
@@ -837,7 +837,7 @@
      "connector": "langfuse-agent",
      "tool": "langfuse_datasets_get_run",
      "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
-     "label": "Read one run with its items",
+     "label": "Read each run with its items",
      "short": "the run items",
      "after": [
       "runs"
@@ -849,7 +849,7 @@
      "connector": "langfuse-agent",
      "tool": "langfuse_scores_get_many",
      "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
-     "label": "Read the scores of the traces those items point to",
+     "label": "Read the scores, one trace at a time",
      "short": "the scores",
      "after": [
       "ritems"
