@@ -163,7 +163,7 @@ def test_agents_md_is_the_agent_front_door():
     for needle in (
         "reference/ecosystem-boundaries.md",
         "reference/spec-standard.md",
-        "spec-status.html",
+        "github.io/status/",
         "/architecture/",
         "scripts/bootstrap.sh",
         "Spec: none (docs)",
