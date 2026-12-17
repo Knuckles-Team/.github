@@ -26,6 +26,8 @@ def test_every_old_address_redirects_and_keeps_the_fragment(tmp_path: Path) -> N
         REDIRECTS["use-cases/index.html"] == "/use-cases/"
         and REDIRECTS["architecture/index.html"] == "/architecture/"
     )
+    assert REDIRECTS["build-first.html"] == "/build/"
+    assert REDIRECTS["skills.html"] == "/skills/"
 
 
 @pytest.mark.spec("ORG-FRONT-R020")

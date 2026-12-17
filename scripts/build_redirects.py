@@ -11,8 +11,8 @@ ORIGIN = "https://knuckles-team.github.io"
 # old path under /.github/  ->  new path at the root
 REDIRECTS = {
     "index.html": "/",
-    "skills.html": "/contribute/",
-    "build-first.html": "/contribute/",
+    "skills.html": "/skills/",
+    "build-first.html": "/build/",
     "spec-status.html": "/status/",
     "use-cases/index.html": "/use-cases/",
     "architecture/index.html": "/architecture/",
