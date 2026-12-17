@@ -1,0 +1,252 @@
+"""Read the real repositories (see fetch_sources.py) as a queryable index.
+
+Spec: ORG-CATALOGUE-R009. Everything the verifier and the page builder know
+about a connector comes from here: its tools, its served prompts (the agents),
+the classes of its ontology pack, its newest release and whether it is
+archived. Each question can be asked of the released tree ("release") or of the
+default branch ("main"), which is how availability is computed.
+
+Standard library only.
+"""
+
+import json
+import re
+from functools import cache
+from pathlib import Path
+
+CLASS_HEAD = re.compile(r"^(:|[A-Za-z][\w-]*:)?([A-Za-z0-9_]+)\s+a\s+owl:Class\b", re.M)
+SUBCLASS = re.compile(r"rdfs:subClassOf\s+([^;.]+?)\s*(?:;|\.\s*$|\.\s*\n)", re.S)
+CURIE = re.compile(r"(?<![\w:])(:|[A-Za-z][\w-]*:)([A-Za-z0-9_]+)")
+TOOL_ARG = re.compile(
+    r"(?:ToolStep\(\s*|tool=\s*|read_tool=\s*|write_tool=\s*)\"([a-z][a-z0-9]*(?:_[a-z0-9]+)+)\""
+)
+METHOD = re.compile(r"^\s{4}def ([a-z][a-z0-9_]*)\(self", re.M)
+DECORATED = re.compile(r"@(?:mcp|server)\.tool\([^)]*\)\s*(?:async\s+)?def ([a-z][a-z0-9_]*)\(")
+SPEC_ROW = re.compile(r"`([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-R\d{3}(?:\.\d+)*)`")
+
+
+def squash(text: str) -> str:
+    """Whitespace-normalised text, the form quotes are compared in."""
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def flatten_json(value) -> str:
+    """Every string of a JSON document, one per line, as readers see it."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        return "\n".join(flatten_json(v) for v in value.values())
+    if isinstance(value, list):
+        return "\n".join(flatten_json(v) for v in value)
+    return ""
+
+
+class Tree:
+    """One checked-out tree of a repository (main or release)."""
+
+    def __init__(self, root: Path):
+        self.root = root
+
+    def exists(self) -> bool:
+        return self.root.is_dir()
+
+    def text(self, rel: str) -> str:
+        path = self.root / rel
+        if not path.is_file():
+            return ""
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        if path.suffix == ".json":
+            try:
+                return flatten_json(json.loads(raw))
+            except ValueError:
+                return raw
+        return raw
+
+    @cache
+    def packages(self) -> tuple[str, ...]:
+        """Top-level python packages that ship prompts or an ontology pack."""
+        found = []
+        if not self.exists():
+            return ()
+        for child in sorted(self.root.iterdir()):
+            if child.is_dir() and not child.name.startswith((".", "_")):
+                if (child / "prompts").is_dir() or (child / "ontology").is_dir():
+                    found.append(child.name)
+        return tuple(found)
+
+    @cache
+    def prompts(self) -> dict[str, dict]:
+        """Served prompts: stem -> {path, title, role, goal, directive, ...}."""
+        found = {}
+        for pkg in self.packages():
+            for path in sorted((self.root / pkg / "prompts").glob("*.json")):
+                try:
+                    doc = json.loads(path.read_text(encoding="utf-8"))
+                except ValueError:
+                    continue
+                identity = doc.get("identity", {}) or {}
+                inst = doc.get("instructions", {}) or {}
+                found[path.stem] = {
+                    "path": f"{pkg}/prompts/{path.name}",
+                    "title": doc.get("title") or identity.get("role") or path.stem,
+                    "role": identity.get("role", ""),
+                    "goal": identity.get("goal", ""),
+                    "description": doc.get("description", ""),
+                    "directive": inst.get("core_directive", ""),
+                    "workflow": list(inst.get("workflow", []) or []),
+                    "guardrails": list(inst.get("guardrails", []) or []),
+                    "data_locations": list(inst.get("data_locations", []) or []),
+                    "text": flatten_json(doc),
+                }
+        return found
+
+    @cache
+    def tools(self) -> frozenset[str]:
+        """Tool names the connector declares (SDK-checked contracts, sources)
+        plus operations derived from its API client methods."""
+        names: set[str] = set()
+        methods: set[str] = set()
+        for pkg in self.packages():
+            base = self.root / pkg
+            for name in ("connector_contracts.py", "connector_sources.py"):
+                path = base / name
+                if path.is_file():
+                    names.update(TOOL_ARG.findall(path.read_text(encoding="utf-8")))
+            for path in base.glob("*.py"):
+                names.update(DECORATED.findall(path.read_text(encoding="utf-8", errors="replace")))
+            for path in base.glob("api*.py"):
+                methods.update(METHOD.findall(path.read_text(encoding="utf-8")))
+            api_dir = base / "api"
+            if api_dir.is_dir():
+                for path in api_dir.glob("*.py"):
+                    methods.update(METHOD.findall(path.read_text(encoding="utf-8")))
+        # Served names the connector's own prompts and skills write in code
+        # font: kept when their first word is shared by five or more of them
+        # (a tool family), so a single stray word is never taken for a tool.
+        backticked = re.compile(r"`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`")
+        coded: set[str] = set()
+        for pkg in self.packages():
+            base = self.root / pkg
+            for path in sorted(base.glob("prompts/*.json")) + sorted(base.glob("skills/*/SKILL.md")):
+                coded.update(backticked.findall(path.read_text(encoding="utf-8", errors="replace")))
+        heads: dict[str, int] = {}
+        for name in coded:
+            heads[name.split("_")[0]] = heads.get(name.split("_")[0], 0) + 1
+        names.update(n for n in coded if heads[n.split("_")[0]] >= 5)
+        methods = {m for m in methods if not m.startswith("_")}
+        prefixes: dict[str, int] = {}
+        for name in names:
+            for method in methods:
+                if name.endswith("_" + method):
+                    prefix = name[: -len(method) - 1]
+                    prefixes[prefix] = prefixes.get(prefix, 0) + 1
+        if prefixes:
+            prefix = max(prefixes, key=prefixes.get)
+            names.update(f"{prefix}_{m}" for m in methods)
+        return frozenset(names)
+
+    @cache
+    def documented_tools(self) -> frozenset[str]:
+        """Tools the connector itself documents: named in its contracts, its
+        data sources, its skills or its prompts. A use case may only name a
+        tool the connector documents, so a derived name is never enough."""
+        words: set[str] = set()
+        ident = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
+        for pkg in self.packages():
+            base = self.root / pkg
+            files = [base / "connector_contracts.py", base / "connector_sources.py"]
+            files += sorted(base.glob("skills/*/SKILL.md")) + sorted(base.glob("prompts/*.json"))
+            for path in files:
+                if path.is_file():
+                    words.update(ident.findall(path.read_text(encoding="utf-8", errors="replace")))
+        return frozenset(words) & self.tools()
+
+    def tool_prefix(self) -> str:
+        names = sorted(self.tools())
+        if not names:
+            return ""
+        counts: dict[str, int] = {}
+        for name in names:
+            head = name.split("_")[0]
+            counts[head] = counts.get(head, 0) + 1
+        return max(counts, key=counts.get)
+
+    @cache
+    def classes(self) -> dict[str, tuple[str, ...]]:
+        """Pack classes: local name -> parent curies, from ontology/*.ttl."""
+        return parse_classes(
+            [
+                path
+                for pkg in self.packages()
+                for path in sorted((self.root / pkg / "ontology").glob("*.ttl"))
+                if "shapes" not in path.name
+            ]
+        )
+
+    @cache
+    def crates(self) -> frozenset[str]:
+        crates = self.root / "crates"
+        if not crates.is_dir():
+            return frozenset()
+        return frozenset(p.name for p in crates.iterdir() if p.is_dir())
+
+    @cache
+    def core_classes(self) -> dict[str, tuple[str, ...]]:
+        onto = self.root / "crates" / "medulla-core" / "ontology"
+        if not onto.is_dir():
+            return {}
+        return parse_classes([p for p in sorted(onto.glob("*.ttl")) if "shapes" not in p.name])
+
+    @cache
+    def spec_rows(self) -> frozenset[str]:
+        rows: set[str] = set()
+        for path in self.root.glob("specs/**/requirements.md"):
+            rows.update(SPEC_ROW.findall(path.read_text(encoding="utf-8", errors="replace")))
+        return frozenset(rows)
+
+
+def parse_classes(paths: list[Path]) -> dict[str, tuple[str, ...]]:
+    """owl:Class declarations of Turtle files: name -> parent curies."""
+    found: dict[str, tuple[str, ...]] = {}
+    for path in paths:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        heads = list(CLASS_HEAD.finditer(text))
+        for index, head in enumerate(heads):
+            end = heads[index + 1].start() if index + 1 < len(heads) else len(text)
+            block = text[head.start() : end]
+            parents = []
+            for match in SUBCLASS.finditer(block + "\n"):
+                parents.extend(f"{p}{n}" for p, n in CURIE.findall(match.group(1)))
+            found[head.group(2)] = tuple(parents)
+    return found
+
+
+class Repo:
+    """A fetched repository: its meta plus its main and release trees."""
+
+    def __init__(self, root: Path):
+        self.root = root
+        meta = root / "meta.json"
+        self.meta = json.loads(meta.read_text(encoding="utf-8")) if meta.is_file() else {}
+        self.name = root.name
+        self.main = Tree(root / "main")
+        self.release = Tree(root / "release")
+
+    @property
+    def exists(self) -> bool:
+        return bool(self.meta) and self.main.exists()
+
+    @property
+    def active(self) -> bool:
+        return self.exists and self.meta.get("archived") is False
+
+    def tree(self, which: str) -> Tree:
+        return self.release if which == "release" else self.main
+
+
+class Sources:
+    def __init__(self, root: Path):
+        self.root = root
+
+    def repo(self, name: str) -> Repo:
+        return Repo(self.root / name)
