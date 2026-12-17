@@ -314,7 +314,7 @@ class Tree:
         found: dict = {}
         if self.operations_file is not None and self.operations_file.is_file():
             dumped = json.loads(self.operations_file.read_text(encoding="utf-8"))
-            return {k: {"effect": v["effect"], "scopes": set(v["scopes"])} for k, v in dumped.items()}
+            return {k: {"effect": v["effect"], "scopes": set(v["scopes"]), "handler": v.get("handler", "")} for k, v in dumped.items()}
         base = self.root / "arbora"
         if not base.is_dir():
             return found
@@ -362,13 +362,19 @@ class Tree:
     @cache
     def operation_tested(self) -> frozenset[str]:
         """Operation ids named in a test of the tree."""
-        ids = set(self.operations())
+        ops = self.operations()
         named: set[str] = set()
         tests = self.root / "tests"
         if tests.is_dir():
             for path in tests.rglob("*.py"):
                 text = path.read_text(encoding="utf-8", errors="replace")
-                named.update(i for i in ids if f'"{i}"' in text or f"'{i}'" in text)
+                for op_id, spec in ops.items():
+                    handler = str(spec.get("handler", "")).rpartition(".")[2]
+                    # a test names the operation by id, or calls the handler that serves it; the
+                    # refusal handler of an operation waiting on an engine scope serves nothing
+                    served = bool(handler) and not handler.startswith("refuse_") and handler in text
+                    if f'"{op_id}"' in text or f"'{op_id}'" in text or served:
+                        named.add(op_id)
         return frozenset(named)
 
     @cache

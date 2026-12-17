@@ -38,7 +38,8 @@ def main() -> int:
     ops = {}
     for op in get_registry():
         scopes = declared.get(op.id) or {str(s) for s in op.scopes}
-        ops[op.id] = {"effect": str(op.effect.value), "scopes": sorted(scopes)}
+        handler = str(getattr(op.binding, "handler", "") or "")
+        ops[op.id] = {"effect": str(op.effect.value), "scopes": sorted(scopes), "handler": handler}
     args.out.write_text(json.dumps(ops, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(f"{len(ops)} operations -> {args.out}")
     return 0

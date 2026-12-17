@@ -225,6 +225,7 @@
       ]),
       heroExample()
     ]));
+    root.appendChild(h("p", { class: "uc-note", text: D.foot }));
     root.appendChild(h("p", { class: "uc-agents-link" }, [link("Browse all " + agents.length + " agents that ship with arbora and the connectors", "#agents")]));
     root.appendChild(h("section", { class: "uc-filters", "aria-label": "Find a use case" }, [
       search,
@@ -238,7 +239,6 @@
     root.appendChild(bodyEl);
     renderIndexBody();
     syncChips();
-    root.appendChild(h("p", { class: "uc-foot", text: D.foot }));
     drawWires();
     var ex = root.querySelector(".uc-flow");
     if (ex && !reduce.matches) { ex.classList.add("uc-play"); setTimeout(function () { ex.classList.remove("uc-play"); }, 2600); }

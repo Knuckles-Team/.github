@@ -46,9 +46,10 @@
      "label": "List the registered agents",
      "short": "the agents",
      "after": [],
-     "planned": {
-      "repo": "arbora",
-      "row": "ARBORA-OPS-R912"
+     "operation": {
+      "id": "agents.library.list",
+      "effect": "read",
+      "scope": "agent:library-read"
      }
     },
     {
@@ -163,9 +164,10 @@
      "after": [
       "draft"
      ],
-     "planned": {
-      "repo": "arbora",
-      "row": "ARBORA-OPS-R912"
+     "operation": {
+      "id": "agents.library.create",
+      "effect": "write",
+      "scope": "agent:library-write"
      }
     },
     {
@@ -176,9 +178,10 @@
      "after": [
       "make"
      ],
-     "planned": {
-      "repo": "arbora",
-      "row": "ARBORA-OPS-R912"
+     "operation": {
+      "id": "agents.library.get",
+      "effect": "read",
+      "scope": "agent:library-read"
      }
     }
    ],
@@ -376,9 +379,10 @@
      "label": "List the registered agents",
      "short": "the agents",
      "after": [],
-     "planned": {
-      "repo": "arbora",
-      "row": "ARBORA-OPS-R912"
+     "operation": {
+      "id": "agents.library.list",
+      "effect": "read",
+      "scope": "agent:library-read"
      }
     },
     {
@@ -415,9 +419,10 @@
      "after": [
       "lib"
      ],
-     "planned": {
-      "repo": "arbora",
-      "row": "ARBORA-OPS-R912"
+     "operation": {
+      "id": "agents.library.get",
+      "effect": "read",
+      "scope": "agent:library-read"
      }
     },
     {

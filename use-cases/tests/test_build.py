@@ -91,7 +91,7 @@ def test_every_style_variable_is_a_token_or_set_by_the_page():
     tokens = (USE_CASES / "site/tokens.css").read_text(encoding="utf-8")
     script = (USE_CASES / "site/app.js").read_text(encoding="utf-8")
     defined = set(re.findall(r"(--[a-z0-9-]+):", tokens + css)) | set(re.findall(r'"(--[a-z0-9-]+)"', script))
-    used = set(re.findall(r"var\((--[a-z0-9-]+)", css))
+    used = set(re.findall(r"var\((--[a-z0-9-]+)\)", css))  # a variable with a fallback may be set by a shell
     assert used <= defined, sorted(used - defined)
 
 
