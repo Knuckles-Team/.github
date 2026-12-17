@@ -272,6 +272,20 @@ def check_join(case, join, steps, sources, medulla, note, report) -> None:
         else:
             report.fail(cid, "JOIN_GUARD", f"{guard} is not a file of medulla")
             return
+        # The engine can only link applications it can name: a closed list must hold both sides.
+        proposal = next((p for p in (medulla.next.root / "crates").glob("*/src/entity_link_proposal.rs")), None)
+        if proposal is None:
+            report.fail(cid, "JOIN_LINK_MODEL", "the engine has no entity-link proposal model")
+            return
+        text = proposal.read_text(encoding="utf-8", errors="replace")
+        if "pub enum AttachedApplication" in text:
+            body = text.split("pub enum AttachedApplication", 1)[1].split("}", 1)[0].lower().replace("_", "")
+            for ref in join["between"]:
+                conn = steps[ref]["connector"]
+                word = re.sub(r"(-api|-mcp|-agent)$", "", conn).replace("-", "")
+                if word not in body:
+                    report.fail(cid, "JOIN_APP_NOT_LINKABLE", f"the engine's list of linkable applications has no {conn}; the join cannot be made even in the next release")
+                    return
         final = weakest([state, gstate])
         note(final, f"Joining across a link a person has approved ({row['row']}) uses {crate} and its approval guard, "
              + ("both in the released engine." if final == "works_today" else f"not yet both in the released engine ({version_of(medulla)})."))
@@ -533,9 +547,13 @@ def verify(data_path: Path, sources_root: Path) -> tuple[Report, list[dict]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", required=True, type=Path)
+    parser.add_argument("--main-tree", action="append", default=[], metavar="REPO=DIR", help="read a repository's next-release tree from DIR (used for what the next release can link)")
     parser.add_argument("--data", default=DEFAULT_DATA, type=Path)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
+    for item in args.main_tree:
+        name, _, path = item.partition("=")
+        Sources.main_overrides[name] = Path(path)
     report, results = verify(args.data, args.sources)
     if args.report:
         args.report.write_text(

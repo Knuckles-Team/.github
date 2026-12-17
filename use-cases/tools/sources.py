@@ -367,6 +367,8 @@ class Repo:
         self.meta = json.loads(meta.read_text(encoding="utf-8")) if meta.is_file() else {}
         self.name = root.name
         self.main = Tree(root / "main")
+        override = Sources.main_overrides.get(root.name)
+        self.next = Tree(override) if override else self.main  # the tree of the next release, where given
         self.release = Tree(root / "release")
 
     @property
@@ -382,6 +384,9 @@ class Repo:
 
 
 class Sources:
+    # A repository whose "main" is read from another checkout (the tree of the next release).
+    main_overrides: dict[str, Path] = {}
+
     def __init__(self, root: Path):
         self.root = root
 

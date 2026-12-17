@@ -37,7 +37,7 @@ STATUS = {
     },
 }
 INTRO = (
-    "Plain-language questions, the systems that answer them together, and who is asked before anything is changed. "
+    "Plain-language questions, the systems that answer them together, and what each change asks of you. "
     "Everything shown is checked against the real connectors and agents when this page is built."
 )
 FOOT = (
@@ -384,10 +384,14 @@ def build(sources_root: Path, out: Path, data_path: Path | None = None, claims_p
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", required=True, type=Path)
+    parser.add_argument("--main-tree", action="append", default=[], metavar="REPO=DIR", help="read a repository's next-release tree from DIR (used for what the next release can link)")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--data", type=Path)
     parser.add_argument("--claims", type=Path, help="write every checkable claim as a flat TSV")
     args = parser.parse_args()
+    for item in args.main_tree:
+        name, _, path = item.partition("=")
+        Sources.main_overrides[name] = Path(path)
     return build(args.sources, args.out, args.data, args.claims)
 
 

@@ -206,14 +206,15 @@
     },
     {
      "connector": "servicenow-api",
-     "tool": "servicenow_get_cmdb_instance",
+     "tool": "servicenow_get_cmdb_instances",
+     "records": "CmdbApplication",
      "after": [
       "incident"
      ],
      "id": "app",
      "kind": "read",
-     "label": "Look up the configuration item the incident names",
-     "short": "the configuration item"
+     "label": "List the application configuration items",
+     "short": "the applications"
     },
     {
      "connector": "gitlab-api",
@@ -238,7 +239,7 @@
      ],
      "id": "join",
      "kind": "reason",
-     "label": "Match the configuration item to its projects",
+     "label": "Match the incident's application to its projects",
      "short": "the match"
     }
    ],
@@ -250,7 +251,7 @@
       "projects"
      ],
      "at": "join",
-     "on": "the configuration item and the project that builds it, once a person approves the link",
+     "on": "the application and the project that builds it, once a person approves the link",
      "row": {
       "repo": "medulla",
       "row": "MEDULLA-CQ-XSRC-R004.5"
@@ -264,10 +265,10 @@
     "servicenow-api/prompts/incident_responder"
    ],
    "answer": {
-    "intro": "Two projects build the failing item; one has a broken pipeline.",
+    "intro": "Two projects build the failing application; one has a broken pipeline.",
     "statements": [
      {
-      "text": "The incident names the configuration item \"checkout\".",
+      "text": "The incident names the application \"checkout\".",
       "from": [
        "incident",
        "app"
@@ -313,12 +314,23 @@
    "steps": [
     {
      "connector": "nextcloud-agent",
+     "tool": "nextcloud_list_calendars",
+     "id": "calendars",
+     "kind": "read",
+     "label": "Find the shopping calendar",
+     "short": "the calendars",
+     "after": []
+    },
+    {
+     "connector": "nextcloud-agent",
      "tool": "nextcloud_list_tasks",
+     "after": [
+      "calendars"
+     ],
      "id": "tasks",
      "kind": "read",
      "label": "Read the tasks of the shopping calendar",
-     "short": "the tasks",
-     "after": []
+     "short": "the tasks"
     },
     {
      "connector": "mealie-mcp",
@@ -753,7 +765,7 @@
      ],
      "id": "news",
      "kind": "read",
-     "label": "Read recent news on those holdings",
+     "label": "Read recent news on those holdings (needs the Alpaca data backend)",
      "short": "the news"
     },
     {
@@ -790,7 +802,7 @@
      }
     ]
    },
-   "run_note": "Placing an order is a separate step outside this flow: live orders ask a person by default, paper orders do not.",
+   "run_note": "The news read works only with the Alpaca data backend, not the default paper backend. Placing an order is a separate step outside this flow: live orders ask a person by default, paper orders do not.",
    "aliases": [],
    "featured": 0,
    "joins": [],
@@ -1331,18 +1343,44 @@
     },
     {
      "connector": "erpnext-agent",
-     "tool": "erpnext_submit_document",
+     "tool": "erpnext_create_document",
      "agent": "erpnext-agent/prompts/erp_operator",
      "after": [
       "summary"
      ],
+     "id": "draft",
+     "kind": "act",
+     "label": "Create a draft payment entry",
+     "short": "the draft"
+    },
+    {
+     "connector": "erpnext-agent",
+     "tool": "erpnext_submit_document",
+     "agent": "erpnext-agent/prompts/erp_operator",
+     "after": [
+      "draft"
+     ],
      "id": "reminder",
      "kind": "act",
-     "label": "Submit a draft payment entry",
+     "label": "Submit the draft payment entry",
      "short": "the submission"
     }
    ],
    "approvals": [
+    {
+     "step": "draft",
+     "label": "Create a draft",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    },
     {
      "step": "reminder",
      "label": "Submit a document",
