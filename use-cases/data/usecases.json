@@ -67,7 +67,7 @@
   },
   "nextcloud-agent": {
    "name": "Nextcloud",
-   "what": "files, calendars, tasks and chat"
+   "what": "files, calendar and tasks"
   },
   "mealie-mcp": {
    "name": "Mealie",
@@ -115,11 +115,11 @@
   },
   "lgtm-mcp": {
    "name": "Grafana and Alertmanager",
-   "what": "dashboards and alerts"
+   "what": "dashboards, alerts and silences"
   },
   "erpnext-agent": {
    "name": "ERPNext",
-   "what": "sales, stock, accounts and payroll"
+   "what": "orders, leads, stock and accounts"
   },
   "emerald-exchange": {
    "name": "Emerald Exchange",
@@ -156,7 +156,7 @@
   },
   "ciso-assistant-api": {
    "name": "CISO Assistant",
-   "what": "security controls and evidence"
+   "what": "risks, controls and compliance assessments"
   },
   "jellyfin-mcp": {
    "name": "Jellyfin",
@@ -208,13 +208,11 @@
      "connector": "servicenow-api",
      "tool": "servicenow_get_cmdb_instances",
      "records": "CmdbApplication",
-     "after": [
-      "incident"
-     ],
      "id": "app",
      "kind": "read",
      "label": "List the application configuration items",
-     "short": "the applications"
+     "short": "the applications",
+     "after": []
     },
     {
      "connector": "gitlab-api",
@@ -251,7 +249,7 @@
       "projects"
      ],
      "at": "join",
-     "on": "the application and the project that builds it, once a person approves the link",
+     "on": "the application and the project that builds it, once a person approves the link; the names must match closely for the engine to propose it",
      "row": {
       "repo": "medulla",
       "row": "MEDULLA-CQ-XSRC-R004.5"
@@ -265,17 +263,17 @@
     "servicenow-api/prompts/incident_responder"
    ],
    "answer": {
-    "intro": "Two projects build the failing application; one has a broken pipeline.",
+    "intro": "One project matches the failing application and its pipeline is broken.",
     "statements": [
      {
-      "text": "The incident names the application \"checkout\".",
+      "text": "The incident names the application \"checkout-api\".",
       "from": [
        "incident",
        "app"
       ]
      },
      {
-      "text": "Two code projects build it: \"checkout-api\" and \"checkout-web\".",
+      "text": "One code project has the same name, \"checkout-api\".",
       "from": [
        "projects",
        "join"
@@ -290,7 +288,7 @@
      }
     ]
    },
-   "run_note": "The link between the incident's item and a project is proposed by the engine and applied only after a person approves it.",
+   "run_note": "The engine proposes the link only when the application and project names match closely; it is applied only after a person approves it. The link between the incident's item and a project is proposed by the engine and applied only after a person approves it.",
    "core": 1
   },
   {
