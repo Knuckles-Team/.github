@@ -36,7 +36,9 @@ def build(out: Path) -> list[str]:
     written = []
     for old, new in REDIRECTS.items():
         target = ORIGIN + new
-        text = PAGE.format(target=html.escape(target, quote=True), target_js='"' + target + '"')
+        text = PAGE.format(
+            target=html.escape(target, quote=True), target_js='"' + target + '"'
+        )
         path = out / old
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")

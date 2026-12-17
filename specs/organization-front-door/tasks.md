@@ -1,6 +1,6 @@
 # Work items
 
-- [x] T101 [P] [US1] ORG-FRONT-R001 Audit `profile/README.md`, `site/index.html` and `site/skills.html` against the shipped repositories. Reconcile every name, responsibility and link, and keep the five-core-repository framing consistent. Bound to tests/test_front_door.py::test_component_roles_and_navigation_remain_consistent.
+- [x] T101 [P] [US1] ORG-FRONT-R001 Audit `profile/README.md` against the shipped repositories. Reconcile every name, responsibility and link, and keep the five-core-repository framing consistent. Bound to tests/test_front_door.py::test_component_roles_and_navigation_remain_consistent.
 
 Audit source: `5e674839fb10e1aea4e3f11468fe804636fdd8b6`. See [complete evidence](evidence/audit.json), [test output](evidence/pytest.txt), and [independent review](evidence/independent-review.json).
 

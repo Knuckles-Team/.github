@@ -22,11 +22,17 @@ def test_every_old_address_redirects_and_keeps_the_fragment(tmp_path: Path) -> N
         assert f'<link rel="canonical" href="{target}">' in text
         assert f'location.replace("{target}" + location.hash)' in text
         assert f'<a href="{target}">' in text
-    assert REDIRECTS["use-cases/index.html"] == "/use-cases/" and REDIRECTS["architecture/index.html"] == "/architecture/"
+    assert (
+        REDIRECTS["use-cases/index.html"] == "/use-cases/"
+        and REDIRECTS["architecture/index.html"] == "/architecture/"
+    )
 
 
 @pytest.mark.spec("ORG-FRONT-R020")
 def test_no_site_pages_remain_beside_the_redirects() -> None:
     assert not (ROOT / "site/index.html").exists()
     assert not (ROOT / "scripts/public_spec_report.py").exists()
-    assert not re.search(r"<html", "".join(p.read_text(errors="ignore") for p in (ROOT / "site").glob("*.html")))
+    assert not re.search(
+        r"<html",
+        "".join(p.read_text(errors="ignore") for p in (ROOT / "site").glob("*.html")),
+    )

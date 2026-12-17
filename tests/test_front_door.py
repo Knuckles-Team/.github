@@ -9,7 +9,6 @@ import pytest
 
 from scripts.check_front_door import (
     PAGES,
-    SELF_BLOB,
     audit,
     check_http,
     check_relative,

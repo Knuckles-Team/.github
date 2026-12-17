@@ -4,7 +4,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 ## Summary
 
-The public status page shows `No committed status.json` and UNKNOWN for every family. Spec status is computed at read time, so no repository commits a `status.json`. The page reads that file in `committed_specs`, so each family fails. The fix computes status from the default-branch head with the pipelines generator, as the Canopy explorer already does. The same workflow also needs the release manifests and must publish the Canopy export files. Rows ORG-FRONT-R009 and ORG-FRONT-R010 hold the work. They serve the Canopy rows in the pipelines repository.
+The organization repository keeps the profile, the community files and the redirect pages for the old addresses. The front site itself is built in the front-site repository.
 
 ## Technical Context
 
@@ -23,7 +23,7 @@ The public status page shows `No committed status.json` and UNKNOWN for every fa
 The organization constitution is the one in the pipelines repository. This repository has no copy.
 
 - I. One owner per concept: pass. The generator owns status computation; this repository only calls it.
-- II. Extend before you create: pass. Rows extend ORG-FRONT-R004 and ORG-FRONT-R003.1.
+- II. Extend before you create: pass. Rows extend the existing front-door checks.
 - III. Specs describe the current state only: pass.
 - V. Hard cutover, no legacy path: pass. The committed `status.json` read and the files are deleted in one change.
 - XXI. Public files stay portable and neutral: pass.
@@ -34,7 +34,6 @@ The organization constitution is the one in the pipelines repository. This repos
 ```
 scripts/public_spec_report.py                          existing: read_status_documents (new function), committed_specs, render
 .github/workflows/spec-status-pages.yml                existing: step order, PYTHONPATH, sparse list, export check
-site/llms.txt                                          existing: export and hash forms
 specs/README.md                                        existing: drop the status.json sentence
 specs/*/status.json                                    existing: deleted
 tests/test_public_spec_report.py                       existing
@@ -53,13 +52,21 @@ The findings are in [research.md](research.md).
 
 ## Phase 1: Design
 
+1. **Owner.** The organization repository owns the profile, the community files and the redirects; the front site belongs to the front-site repository.
+2. **Cohesion.** The profile text and its link checks change together; the redirect table changes with the site address map.
+3. **Dependency direction.** This repository points at the front site and never builds it.
+4. **Interface depth.** none: each script has one caller.
+5. **Special cases.** Every old address goes through one redirect table with no per-address branch.
+6. **State.** none: the pages are static.
+7. **Environment.** none: no deployment varies.
+
 Data flow: `main` (line 450) loops over `REPOS`. For each, `committed_specs` calls `read_status_documents(repo, head)`, which calls `generate_at(str(repo), head)`. It passes each document to `evaluate_status`. `render` prints the head and the generator commit. A failure raises `StatusUncomputable`, `main` exits 1, and the deploy step does not run, so the last page stays.
 
 The workflow runs the generator checkout first, then the render with `PYTHONPATH=generator`, then the Canopy build, then a verify step for the export, then the upload.
 
 ### Front-door rollout
 
-1. Treat `profile/README.md`, `site/index.html`, and `site/skills.html` as one coordinated
+1. Treat `profile/README.md` as one coordinated
    surface: a change to a component's name, repository, or responsibility updates all three
    together, plus this repository's `README.md` and `CONTRIBUTING.md` wherever they restate
    the same component list or contribution path.
@@ -89,18 +96,6 @@ The row is the owner-side counterpart of the spec-delivery drill-down row in `Kn
 - Single list: the repository tuple `REPOS` and `SPEC_DELIVERY_PAGES` live in one module.
   The latter should hold only repositories whose page returns HTTP 200.
 
-### Canonical architecture explorer (ORG-FRONT-R003)
-
-The row is the owner-side counterpart of the architecture explorer row in `Knuckles-Team/pipelines`.
-
-- Build: `spec-status-pages.yml` sparse-checks out `scripts/architecture_explorer` from pipelines
-  `main` and runs `build.py --mode github --page hub/site/architecture/index.html` before upload.
-- Currency: the cron `7,37 * * * *` rebuilds every 30 minutes; `repository_dispatch:
-  specs-changed` rebuilds sooner when the shared Pages workflow holds a dispatch token. The
-  concurrency group cancels a superseded build.
-- Links: the profile, `README.md` and the site point to the bare explorer URL; per-repository
-  pages elsewhere deep-link to their own node. `spec-status.html` keeps building for the site pages
-  and `CONTRIBUTING.md` that still link it.
 
 ### 2026-10-25 display-brand amendment
 
@@ -113,19 +108,6 @@ repository slugs, spec prefixes and the `tuig` command remain unchanged.
 The architecture explorer still comes from the canonical pipelines generator;
 no generated architecture or spec-status output is hand-edited.
 
-### 2026-10-26 canonical source-chart invocation amendment (ORG-FRONT-R003.1)
-
-The actual organization workflow, distinct from the reusable repository Pages
-workflow, must opt into the pipelines source-family configuration when building
-the canonical explorer. Retain the existing read token and deployment permissions;
-add the shared alias/error/trailer import closure and the same pinned networkx
-3.6.1 scoring dependency as the qualified generator. Smoke-import the render path
-before network capture. Missing or invalid source charts fail the build before
-artifact upload; never substitute a frozen study or silently serve evidence-only
-as a qualified priority/dependency release. The scoped source-family and no-activity
-limitations remain those of the generator. Verify the served same-build receipt
-only after successful canonical deployment; do not hand-edit generated site files.
-
 
 ## Phase 2: Task approach
 
@@ -135,15 +117,6 @@ Each task is one child row. A standard lane implements one task in under 30 minu
 
 | Task | Row | Files to touch | Extend this | Test | Tier |
 |---|---|---|---|---|---|
-| T001 | ORG-FRONT-R009.1 | scripts/public_spec_report.py; tests/test_public_spec_report.py | committed_specs at public_spec_report.py:104 | `tests/test_public_spec_report.py::test_status_documents_are_generated_from_the_head_commit` | standard |
-| T002 | ORG-FRONT-R009.2 | scripts/public_spec_report.py; specs/README.md; specs/organization-front-door/status.json (delete); specs/crossrepo-authority-governance/status.json (delete) | committed_specs at public_spec_report.py:104 | `tests/test_public_spec_report.py::test_spec_without_a_committed_manifest_is_evaluated_from_generated_status` | standard |
-| T003 | ORG-FRONT-R009.3 | .github/workflows/spec-status-pages.yml; tests/test_architecture_explorer_site.py | workflow step list in spec-status-pages.yml | `tests/test_architecture_explorer_site.py::test_render_step_follows_the_generator_checkout_and_sets_pythonpath` | standard |
-| T004 | ORG-FRONT-R009.4 | scripts/public_spec_report.py; tests/test_public_spec_report.py | main in public_spec_report.py:450 | `tests/test_public_spec_report.py::test_a_shallow_checkout_fails_the_render_with_status_uncomputable` | standard |
-| T005 | ORG-FRONT-R009.5 | scripts/public_spec_report.py; tests/test_public_spec_report.py | render in public_spec_report.py:364 | `tests/test_public_spec_report.py::test_page_states_computed_head_and_generator_commit_and_no_missing_manifest_text` | standard |
-| T006 | ORG-FRONT-R009.6 | tests/test_public_spec_report.py | git fixture helpers in test_public_spec_report.py | `tests/test_public_spec_report.py::test_cli_renders_landed_state_for_a_repository_without_committed_status` | standard |
-| T007 | ORG-FRONT-R010.1 | .github/workflows/spec-status-pages.yml; tests/test_architecture_explorer_site.py | sparse-checkout list in spec-status-pages.yml | `tests/test_architecture_explorer_site.py::test_workflow_checks_out_releases_for_the_explorer` | standard |
-| T008 | ORG-FRONT-R010.2 | .github/workflows/spec-status-pages.yml; tests/test_architecture_explorer_site.py | step list in spec-status-pages.yml | `tests/test_architecture_explorer_site.py::test_workflow_verifies_the_export_files_before_upload` | standard |
-| T009 | ORG-FRONT-R010.3 | site/llms.txt; tests/test_front_door.py | test_site_llms_txt_points_agents_at_the_front_door_and_contribution_path | `tests/test_front_door.py::test_site_llms_txt_names_the_canopy_export_and_hash_forms` | standard |
 
 ## Complexity Tracking
 
@@ -158,11 +131,9 @@ none
 
 ## Production caller chain
 
-- Workflow `spec-status-pages.yml` step `Render from public committed specs` (line 137) runs `scripts/public_spec_report.py` `main` (line 450).
-- `main` calls `committed_specs` (line 104), then `read_status_documents`, then `pipelines_hooks.specs.generator.generate_at`, then `evaluate_status` and `render`.
-- Obsolete paths to delete: the `git ls-tree` manifest lookup, the `No committed status.json` and `Invalid status.json` branches, and the tracked `specs/*/status.json` files.
+The visitor opens `profile/README.md`, generated by `scripts/spec_delivery_links.py` and checked by `scripts/check_front_door.py`. The redirect pages come from `scripts/build_redirects.py` through `.github/workflows/redirects.yml`. No obsolete path remains.
 
 ## Cross-repo seams
 
-- Release manifests and export files: PIPE-PAGES-R056.3 and PIPE-PAGES-R057.3 in the pipelines repository consume ORG-FRONT-R010.1 and ORG-FRONT-R010.2. The contract is [canopy-publishing.md](contracts/canopy-publishing.md).
-- Generated status documents: PIPE-GATES-R027 in the pipelines repository owns `generate_at`, which ORG-FRONT-R009.1 reads. The contract is [status-documents.md](contracts/status-documents.md).
+- `contracts/harness-plugin-packages.md`: the harness plugin install lines, used by ORG-FRONT-R012.
+- `contracts/explainer-video.md`: the explainer video, used by ORG-FRONT-R017.
