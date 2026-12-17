@@ -14,3 +14,5 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R008`: `use-cases/tests/test_page_browser.py::test_wires_match_dependencies_and_layout_holds` — The flow is drawn as the true dependency graph.
 - `ORG-CATALOGUE-R009`: `use-cases/tests/test_build.py::test_the_workflow_runs_the_build_before_publishing` — The publication builds from fetched sources and stops on violation.
 - `ORG-CATALOGUE-R010`: `use-cases/tests/test_page_browser.py::test_standing_jobs_are_listed_beside_questions` — Use cases are not only questions.
+- `ORG-CATALOGUE-R011`: `use-cases/tests/test_build.py::test_the_agents_directory_comes_from_the_prompts` — The agents directory is generated from the shipped prompts.
+- `ORG-CATALOGUE-R012`: `use-cases/tests/test_verify.py::test_data_files_merge_and_conflicts_fail` — The data splits into files and the index scales.

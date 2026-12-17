@@ -124,6 +124,38 @@ def flow_intro(case: dict, stages: list[list[str]]) -> str:
     return " ".join(out)
 
 
+def agent_directory(sources: Sources, sources_root: Path, systems: dict, cases: list[dict]) -> list[dict]:
+    """Every agent that ships, from the prompts of every fetched repository at
+    main (nothing typed by hand), with the use cases it takes part in."""
+    out = []
+    for repo_dir in sorted(p for p in sources_root.iterdir() if p.is_dir()):
+        repo = sources.repo(repo_dir.name)
+        if not repo.exists or repo.meta.get("archived") is not False:
+            continue
+        released = repo.release.prompts() if repo.release.exists() else {}
+        for stem, p in sorted(repo.main.prompts().items()):
+            if not p["is_agent"]:
+                continue  # a served prompt that is not an agent (a sample or a task prompt)
+            ref = f"{repo_dir.name}/prompts/{stem}"
+            used = []
+            for c in cases:
+                steps = [a["steps"] for a in c["agents"] if a["ref"] == ref]
+                if steps:
+                    used.append({"id": c["id"], "title": c["title"], "steps": [s["n"] for s in steps[0]]})
+            out.append({
+                "ref": ref, "id": f"{repo_dir.name}/{stem}", "owner": repo_dir.name,
+                "ownerName": systems.get(repo_dir.name, {}).get("name") or repo_dir.name,
+                "builtin": repo_dir.name == "arbora", "name": p["title"] or p["role"] or stem,
+                "role_line": p["goal"] or p["description"], "goal": p["goal"], "directive": p["directive"],
+                "workflow": p["workflow"], "rules": p["rules"], "approval": p["approval_required"],
+                "avail": "works_today" if stem in released else "next_release",
+                "source_label": f"{repo_dir.name}/{p['path']}", "source_url": blob(sources, repo_dir.name, p["path"]),
+                "usecases": used,
+            })
+    out.sort(key=lambda a: (not a["builtin"], a["ownerName"].lower(), a["name"].lower()))
+    return out
+
+
 def icons(sources_root: Path) -> dict[str, str]:
     """A system's own icon, only when its repository has one that no other repository shares."""
     found: dict[str, bytes] = {}
@@ -198,7 +230,7 @@ def resolve(case: dict, result: dict, sources: Sources, labels: dict) -> dict:
         "id": case["id"], "aliases": case.get("aliases", []), "title": case["title"], "question": case["question"],
         "askedBy": case["asked_by"], "who": case["who"], "wants": case["wants"],
         "whoLabels": [labels[w] for w in case["who"]], "featured": case.get("featured") or 0,
-        "owner": case.get("owner", False), "summary": case["summary"], "flowIntro": flow_intro(case, stages),
+        "owner": case.get("owner", False), "core": case.get("core", 0), "summary": case["summary"], "flowIntro": flow_intro(case, stages),
         "avail": {"word": word, "why": why}, "steps": steps_out, "stages": stages,
         "parallel": widest, "parallelText": parallel_text(case, stages), "systems": systems,
         "engineUsed": [{"crate": c, "label": l} for c, l in crates.items()],
@@ -273,14 +305,18 @@ def claims(doc: dict, results: list[dict], sources: Sources) -> list[tuple[str, 
 
 
 def build(sources_root: Path, out: Path, data_path: Path | None = None, claims_path: Path | None = None) -> int:
-    data_path = data_path or ROOT / "data" / "usecases.json"
-    report, results = verify.verify(data_path, sources_root)
+    data_path = data_path or ROOT / "data"
+    try:
+        report, results = verify.verify(data_path, sources_root)
+    except verify.DataError as error:
+        print(f"DATA_FILES  {error}", file=sys.stderr)
+        return 1
     if report.errors:
         for e in report.errors:
             print(f"{e['code']}  {e['use_case']}: {e['message']}", file=sys.stderr)
         print(f"USECASE_VERIFY_FAIL: {len(report.errors)} violations; nothing built", file=sys.stderr)
         return 1
-    doc = json.loads(data_path.read_text(encoding="utf-8"))
+    doc = verify.load_doc(data_path)
     sources = Sources(sources_root)
     labels = {w["id"]: w["label"] for w in doc["who"]}
     by_id = {r["id"]: r for r in results}
@@ -295,7 +331,9 @@ def build(sources_root: Path, out: Path, data_path: Path | None = None, claims_p
     systems = {}
     for key, v in doc["systems"].items():
         systems[key] = {"name": v["name"], "what": v["what"], "url": f"{ORG_PAGES}/{key}/", "icon": marks.get(key, "")}
+    agents_dir = agent_directory(sources, sources_root, systems, cases)
     page = {
+        "agents": agents_dir,
         "who": doc["who"], "wants": doc["wants"], "status": STATUS, "systems": systems,
         "intro": INTRO, "foot": FOOT, "canopy": "../architecture/", "cases": cases,
     }

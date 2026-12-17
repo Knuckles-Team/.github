@@ -124,3 +124,22 @@ def test_an_agent_must_do_a_step_and_prose_states_no_counts(tmp_path, sources):
     assert "AGENT_UNUSED" in codes
     codes, _ = run(tmp_path, sources, mutated(lambda c: c.update(summary="Three systems answer at once.")))
     assert "NUMBER_IN_PROSE" in codes
+
+
+def test_data_files_merge_and_conflicts_fail(tmp_path):
+    import json
+    first = {"who": [{"id": "ops", "label": "IT operations"}], "wants": [], "systems": {}, "use_cases": [{"id": "a", "aliases": ["uc-q1"]}]}
+    second = {"who": [{"id": "ops", "label": "IT operations"}], "wants": [], "systems": {}, "use_cases": [{"id": "b", "aliases": []}]}
+    (tmp_path / "usecases-1.json").write_text(json.dumps(first))
+    (tmp_path / "usecases-2.json").write_text(json.dumps(second))
+    merged = verify.load_doc(tmp_path)
+    assert [c["id"] for c in merged["use_cases"]] == ["a", "b"] and len(merged["who"]) == 1
+    second["who"][0]["label"] = "Operations"
+    (tmp_path / "usecases-2.json").write_text(json.dumps(second))
+    with pytest.raises(verify.DataError):
+        verify.load_doc(tmp_path)
+    second["who"][0]["label"] = "IT operations"
+    second["use_cases"][0]["id"] = "a"
+    (tmp_path / "usecases-2.json").write_text(json.dumps(second))
+    with pytest.raises(verify.DataError):
+        verify.load_doc(tmp_path)

@@ -14,3 +14,5 @@ Governing spec: [spec.md](../spec.md). Rows: [requirements.md](../requirements.m
 - [ ] CHK008 `ORG-CATALOGUE-R008` The flow is drawn as the true dependency graph. Verified by `use-cases/tests/test_page_browser.py::test_wires_match_dependencies_and_layout_holds`.
 - [ ] CHK009 `ORG-CATALOGUE-R009` The publication builds from fetched sources and stops on violation. Verified by `use-cases/tests/test_build.py::test_the_workflow_runs_the_build_before_publishing`.
 - [ ] CHK010 `ORG-CATALOGUE-R010` Use cases are not only questions. Verified by `use-cases/tests/test_page_browser.py::test_standing_jobs_are_listed_beside_questions`.
+- [ ] CHK011 `ORG-CATALOGUE-R011` The agents directory is generated from the shipped prompts. Verified by `use-cases/tests/test_build.py::test_the_agents_directory_comes_from_the_prompts`.
+- [ ] CHK012 `ORG-CATALOGUE-R012` The data splits into files and the index scales. Verified by `use-cases/tests/test_verify.py::test_data_files_merge_and_conflicts_fail`.

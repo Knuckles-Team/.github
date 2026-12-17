@@ -13,7 +13,10 @@
     byId[c.id] = c;
     (c.aliases || []).forEach(function (a) { alias[a] = c.id; });
   });
-  var state = { who: "", want: "", status: "", q: "" };
+  var agents = D.agents || [];
+  var agentById = {};
+  agents.forEach(function (a) { agentById[a.id] = a; });
+  var state = { who: "", want: "", status: "", q: "", aq: "" };
 
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
@@ -73,6 +76,8 @@
     var hash = decodeURIComponent(location.hash.replace(/^#/, ""));
     window.scrollTo(0, 0);
     if (!hash || hash === "/" ) return index();
+    if (hash === "agents") return agentsIndex();
+    if (hash.indexOf("agent/") === 0) { var ag = agentById[hash.slice(6)]; return ag ? agentPage(ag) : agentsIndex(); }
     if (byId[hash]) return detail(byId[hash]);
     var key = hash.toLowerCase();
     if (alias[key]) { history.replaceState(null, "", "#" + alias[key]); return detail(byId[alias[key]]); }
@@ -134,8 +139,35 @@
       var feat = open.filter(function (c) { return c.featured; });
       bodyEl.appendChild(h("h2", { class: "uc-h2", text: "Start with these" }));
       bodyEl.appendChild(h("div", { class: "uc-grid uc-grid-feature" }, feat.map(function (c) { return card(c, true); })));
-      open = open.filter(function (c) { return !c.featured; });
-      if (open.length) bodyEl.appendChild(h("h2", { class: "uc-h2", text: "More use cases" }));
+      var core = open.concat(planned).filter(function (c) { return c.core; }).sort(function (x, y) { return x.core - y.core; });
+      if (core.length) {
+        bodyEl.appendChild(h("h2", { class: "uc-h2", text: "The core use cases" }));
+        bodyEl.appendChild(h("p", { class: "uc-sub", text: "What the platform is for, in the order its owner describes it. Each has its own page, labelled with what is released." }));
+        bodyEl.appendChild(h("ol", { class: "uc-core" }, core.map(function (c) {
+          return h("li", null, [h("span", { class: "uc-core-n", text: String(c.core) }), h("a", { href: "#" + c.id, text: c.title }), " ", badge(c.avail.word, true)]);
+        })));
+      }
+      var rest = open.filter(function (c) { return !c.featured; });
+      if (rest.length) bodyEl.appendChild(h("h2", { class: "uc-h2", text: "By what you want to do" }));
+      D.wants.forEach(function (w) {
+        var group = rest.filter(function (c) { return c.wants[0] === w.id; });
+        if (!group.length) return;
+        var shown = 6;
+        var grid = h("div", { class: "uc-grid" });
+        var more = h("button", { type: "button", class: "uc-btn uc-ghost uc-more-btn" });
+        function paint() {
+          clear(grid);
+          group.slice(0, shown).forEach(function (c) { grid.appendChild(card(c)); });
+          more.hidden = shown >= group.length;
+          if (!more.hidden) more.textContent = "Show " + (group.length - shown) + " more";
+        }
+        more.addEventListener("click", function () { shown = group.length; paint(); });
+        paint();
+        bodyEl.appendChild(h("section", { class: "uc-group" }, [
+          h("h3", { class: "uc-h3", text: w.label + " (" + group.length + ")" }), grid, more
+        ]));
+      });
+      open = [];
     } else {
       bodyEl.appendChild(h("h2", { class: "uc-h2", text: list.length + (list.length === 1 ? " use case" : " use cases") }));
     }
@@ -183,6 +215,7 @@
       ]),
       heroExample()
     ]));
+    root.appendChild(h("p", { class: "uc-agents-link" }, [link("Browse all " + agents.length + " agents that ship with arbora and the connectors", "#agents")]));
     root.appendChild(h("section", { class: "uc-filters", "aria-label": "Find a use case" }, [
       search,
       h("div", { class: "uc-frow" }, [h("span", { class: "uc-flabel", text: "I am" }), who]),
@@ -490,9 +523,84 @@
         return h("a", { class: "uc-evchip", href: "#step-" + st.id, title: st.label,
           onclick: function (ev) { ev.preventDefault(); focusStep(st.id); }, text: "step " + st.n });
       }))),
-      h("div", { class: "uc-agent-foot" }, [btn]),
+      h("div", { class: "uc-agent-foot" }, [btn, " ", link("Open this agent", "#agent/" + a.owner + "/" + a.ref.split("/prompts/")[1])]),
       body
     ]);
+  }
+
+  /* ---------- agents directory ---------- */
+  function agentMatches(a) {
+    if (!state.aq) return true;
+    var hay = (a.name + " " + a.ownerName + " " + a.role_line).toLowerCase();
+    return state.aq.toLowerCase().split(/\s+/).filter(Boolean).every(function (p) { return hay.indexOf(p) >= 0; });
+  }
+  function agentsIndex() {
+    document.title = "Agents - Use cases";
+    clear(root);
+    root.appendChild(h("nav", { class: "uc-crumb", "aria-label": "Breadcrumb" }, [link("\u2190 All use cases", "#")]));
+    root.appendChild(h("header", { class: "uc-dhead" }, [
+      h("h1", { text: "Agents" }),
+      h("p", { class: "uc-lede", text: "Every agent that ships, read from the prompts the connectors and arbora serve. Each one is a written prompt: its purpose, what it is told, what needs a person's approval, and the use cases it takes part in." })
+    ]));
+    var list = h("div", { class: "uc-agent-groups" });
+    function paint() {
+      clear(list);
+      var groups = {}, order = [];
+      agents.filter(agentMatches).forEach(function (a) {
+        var key = a.builtin ? "Built into arbora" : a.ownerName;
+        if (!groups[key]) { groups[key] = []; order.push(key); }
+        groups[key].push(a);
+      });
+      if (!order.length) list.appendChild(h("p", { class: "uc-empty", text: "No agent matches." }));
+      order.forEach(function (key) {
+        list.appendChild(h("details", { class: "uc-agent-group", open: state.aq || groups[key][0].builtin ? true : null }, [
+          h("summary", { text: key + " (" + groups[key].length + ")" }),
+          h("ul", { class: "uc-agent-list" }, groups[key].map(function (a) {
+            return h("li", null, [
+              h("a", { href: "#agent/" + a.id, text: a.name }), " ",
+              a.usecases.length ? h("span", { class: "uc-chip", text: a.usecases.length + (a.usecases.length === 1 ? " use case" : " use cases") }) : null,
+              h("span", { class: "uc-dim", text: " " + a.role_line })
+            ]);
+          }))
+        ]));
+      });
+    }
+    root.appendChild(h("input", { type: "search", class: "uc-search", placeholder: "Search agents by name, connector or purpose", "aria-label": "Search agents", value: state.aq,
+      oninput: function (e) { state.aq = e.target.value; paint(); } }));
+    root.appendChild(list);
+    paint();
+  }
+  function agentPage(a) {
+    document.title = a.name + " - Agents";
+    clear(root);
+    root.appendChild(h("nav", { class: "uc-crumb", "aria-label": "Breadcrumb" }, [link("\u2190 All agents", "#agents")]));
+    root.appendChild(h("header", { class: "uc-dhead" }, [
+      h("div", { class: "uc-dhead-badges" }, [badge(a.avail, false), h("span", { class: "uc-tag", text: a.builtin ? "Built into arbora" : "Served by the " + a.ownerName + " connector" })]),
+      h("h1", { text: a.name }),
+      h("p", { class: "uc-lede", text: a.role_line })
+    ]));
+    var rules = a.rules.map(function (r) { return h("li", null, [r.polarity === "rule" ? "" : h("b", { text: RULE_HEAD[r.polarity] + ": " }), r.text]); });
+    root.appendChild(section("What it may change", "may-change", [
+      a.approval.length
+        ? h("p", { class: "uc-sub", text: "These tools change something, and its prompt says each needs a person's approval first (" + a.approval.length + "):" })
+        : h("p", { class: "uc-sub", text: "Its prompt lists no tool that needs approval." }),
+      a.approval.length ? h("details", { class: "uc-tech" }, [
+        h("summary", { text: "Technical detail: the tool names" }),
+        h("p", null, a.approval.map(function (t) { return h("code", { text: t }); }).reduce(function (acc, e) { acc.push(e, " "); return acc; }, []))
+      ]) : null
+    ]));
+    root.appendChild(section("What it is told", "prompt", [
+      a.goal ? h("div", null, [h("h3", { class: "uc-h3", text: "Goal" }), h("p", { text: a.goal })]) : null,
+      a.directive ? h("div", null, [h("h3", { class: "uc-h3", text: "Instructions" }), h("p", { class: "uc-pre-text", text: a.directive })]) : null,
+      a.workflow.length ? h("div", null, [h("h3", { class: "uc-h3", text: "How it works" }), h("ol", null, a.workflow.map(function (w) { return h("li", { text: w }); }))]) : null,
+      rules.length ? h("div", null, [h("h3", { class: "uc-h3", text: "Its rules" }), h("ul", null, rules)]) : null,
+      h("p", null, ["Served as written in ", link(a.source_label, a.source_url, true), "."])
+    ]));
+    root.appendChild(section("Use cases it takes part in", "uses", a.usecases.length
+      ? [h("ul", { class: "uc-agent-list" }, a.usecases.map(function (u) {
+          return h("li", null, [h("a", { href: "#" + u.id, text: u.title }), " ", h("span", { class: "uc-dim", text: "step " + u.steps.join(", ") })]);
+        }))]
+      : [h("p", { class: "uc-sub", text: "No use case on this page uses this agent yet." })]));
   }
 
   window.addEventListener("hashchange", route);

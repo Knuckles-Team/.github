@@ -314,7 +314,8 @@
      }
     ]
    },
-   "run_note": "Needs the next release to run end to end: the join across an approved link."
+   "run_note": "Needs the next release to run end to end: the join across an approved link.",
+   "core": 1
   },
   {
    "id": "shopping-list-from-meal-plan",
@@ -422,7 +423,8 @@
     ]
    },
    "run_note": "Needs the next release to run end to end: matching a task line to a recipe item.",
-   "approvals": []
+   "approvals": [],
+   "core": 1
   },
   {
    "id": "code-behind-incident",
@@ -501,7 +503,8 @@
    "aliases": [],
    "featured": 0,
    "joins": [],
-   "approvals": []
+   "approvals": [],
+   "core": 0
   },
   {
    "id": "hand-a-task-to-agents",
@@ -610,7 +613,8 @@
    },
    "run_note": "The agent named here is built into Arbora and ships in its next release.",
    "aliases": [],
-   "joins": []
+   "joins": [],
+   "core": 2
   },
   {
    "id": "research-from-many-sources",
@@ -740,7 +744,8 @@
    },
    "run_note": "The brief-writing agent is built into Arbora and ships in its next release.",
    "aliases": [],
-   "joins": []
+   "joins": [],
+   "core": 4
   },
   {
    "id": "paper-trade-recommendation",
@@ -825,7 +830,8 @@
    "aliases": [],
    "featured": 0,
    "joins": [],
-   "approvals": []
+   "approvals": [],
+   "core": 6
   },
   {
    "id": "muscle-gain-plan",
@@ -981,7 +987,8 @@
     ]
    },
    "run_note": "Each connector works alone today. Checking meals against nutrition targets across them needs the next release.",
-   "aliases": []
+   "aliases": [],
+   "core": 7
   },
   {
    "id": "cut-and-cardio-plan",
@@ -1082,7 +1089,8 @@
    "run_note": "Works with wger alone.",
    "aliases": [],
    "featured": 0,
-   "joins": []
+   "joins": [],
+   "core": 7
   },
   {
    "id": "check-a-proof",
@@ -1149,7 +1157,8 @@
    "aliases": [],
    "featured": 0,
    "joins": [],
-   "approvals": []
+   "approvals": [],
+   "core": 8
   },
   {
    "id": "host-health-and-fix",
@@ -1293,7 +1302,8 @@
    },
    "run_note": "The ranking agent is built into Arbora and ships in its next release.",
    "aliases": [],
-   "joins": []
+   "joins": [],
+   "core": 9
   },
   {
    "id": "small-business-month-end",
@@ -1416,7 +1426,8 @@
    "run_note": "Works with ERPNext alone.",
    "aliases": [],
    "featured": 0,
-   "joins": []
+   "joins": [],
+   "core": 10
   },
   {
    "id": "triage-and-heal",
@@ -1521,7 +1532,8 @@
    "run_note": "Recommending works today. Applying a fix automatically is not built yet.",
    "aliases": [],
    "featured": 0,
-   "joins": []
+   "joins": [],
+   "core": 12
   },
   {
    "id": "agents-never-exceed-capacity",
@@ -1599,7 +1611,8 @@
    "aliases": [],
    "featured": 0,
    "joins": [],
-   "approvals": []
+   "approvals": [],
+   "core": 11
   },
   {
    "id": "code-graphs-and-neural-development",
@@ -1705,7 +1718,8 @@
    "run_note": "Reading and checking work in the engine. Writing code back to git is planned.",
    "aliases": [],
    "featured": 0,
-   "joins": []
+   "joins": [],
+   "core": 3
   },
   {
    "id": "ecosystem-improves-itself",
@@ -1809,7 +1823,8 @@
    "run_note": "Reading traces works. Proposals beyond prompts are planned.",
    "aliases": [],
    "featured": 0,
-   "joins": []
+   "joins": [],
+   "core": 5
   },
   {
    "id": "connector-prompts-in-the-standard-lists",
@@ -1883,7 +1898,8 @@
    "aliases": [],
    "featured": 0,
    "joins": [],
-   "approvals": []
+   "approvals": [],
+   "core": 13
   },
   {
    "id": "plan-the-week-of-meals",
@@ -2010,7 +2026,8 @@
    },
    "run_note": "Works with Mealie alone.",
    "owner": false,
-   "joins": []
+   "joins": [],
+   "core": 0
   },
   {
    "id": "tidy-the-file-tree",
@@ -2130,7 +2147,8 @@
    "aliases": [],
    "featured": 0,
    "owner": false,
-   "joins": []
+   "joins": [],
+   "core": 0
   },
   {
    "id": "secrets-behind-a-repository",
@@ -2277,7 +2295,8 @@
     ]
    },
    "run_note": "Each system can be read today. Tying them together across the shared repository key is planned.",
-   "owner": false
+   "owner": false,
+   "core": 0
   },
   {
    "id": "offboard-a-person",
@@ -2416,7 +2435,8 @@
    "run_note": "Works with Keycloak and GitHub.",
    "featured": 6,
    "owner": false,
-   "joins": []
+   "joins": [],
+   "core": 0
   },
   {
    "id": "release-readiness",
@@ -2526,7 +2546,8 @@
    "aliases": [],
    "featured": 5,
    "owner": false,
-   "joins": []
+   "joins": [],
+   "core": 0
   },
   {
    "id": "triage-issues-and-vulnerabilities",
@@ -2624,7 +2645,8 @@
    "aliases": [],
    "featured": 0,
    "owner": false,
-   "joins": []
+   "joins": [],
+   "core": 0
   },
   {
    "id": "unhealthy-workloads",
@@ -2723,7 +2745,8 @@
    "aliases": [],
    "featured": 0,
    "owner": false,
-   "joins": []
+   "joins": [],
+   "core": 0
   },
   {
    "id": "triage-my-feeds",
@@ -2822,7 +2845,8 @@
    "aliases": [],
    "featured": 0,
    "owner": false,
-   "joins": []
+   "joins": [],
+   "core": 0
   },
   {
    "id": "find-and-queue-papers",
@@ -2921,7 +2945,8 @@
    "aliases": [],
    "featured": 0,
    "owner": false,
-   "joins": []
+   "joins": [],
+   "core": 0
   },
   {
    "id": "seal-competitor-pages",
@@ -3017,7 +3042,92 @@
    "aliases": [],
    "featured": 0,
    "owner": false,
-   "joins": []
+   "joins": [],
+   "core": 0
+  },
+  {
+   "id": "virtual-graph-across-systems",
+   "owner": true,
+   "title": "Ask across systems without copying their data",
+   "question": "Which services use this database, and who owns each of them? Read it where it lives, do not copy it anywhere.",
+   "asked_by": "A platform owner",
+   "who": [
+    "platform",
+    "ops"
+   ],
+   "wants": [
+    "find-out"
+   ],
+   "summary": "The engine treats each attached source as a virtual graph: it reads the source in place through an approved mapping and pulls only what the question needs, so nothing is copied into the graph first.",
+   "steps": [
+    {
+     "engine": {
+      "crate": "medulla-virtual-graph",
+      "label": "Reading attached sources in place through approved mappings"
+     },
+     "id": "choose",
+     "kind": "read",
+     "label": "Pick the approved source that holds each kind of record",
+     "short": "the source choice",
+     "after": []
+    },
+    {
+     "engine": {
+      "crate": "medulla-federation",
+      "label": "Asking several systems at once and joining the answers"
+     },
+     "after": [
+      "choose"
+     ],
+     "id": "ask",
+     "kind": "read",
+     "label": "Ask each source where it lives, taking only the columns the question needs",
+     "short": "the in-place reads"
+    },
+    {
+     "engine": {
+      "crate": "medulla-h-query",
+      "label": "Answering questions over the engine's records"
+     },
+     "after": [
+      "ask"
+     ],
+     "id": "answer",
+     "kind": "reason",
+     "label": "Join the pieces into one answer and name the sources",
+     "short": "the joined answer"
+    }
+   ],
+   "approvals": [],
+   "agents": [],
+   "answer": {
+    "intro": "Four services use the database; three have a named owner.",
+    "statements": [
+     {
+      "text": "The mapping for the database names which tables hold services and owners.",
+      "from": [
+       "choose"
+      ]
+     },
+     {
+      "text": "Only the service and owner columns were read; no rows were copied into the graph.",
+      "from": [
+       "ask"
+      ]
+     },
+     {
+      "text": "One service has no owner recorded in the source.",
+      "from": [
+       "answer"
+      ]
+     }
+    ]
+   },
+   "run_note": "Works with the engine's attached sources; which databases you can attach depends on your deployment.",
+   "aliases": [],
+   "featured": 0,
+   "joins": [],
+   "core": 1
   }
  ]
 }

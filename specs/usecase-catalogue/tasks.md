@@ -12,3 +12,5 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T008 [US1] ORG-CATALOGUE-R008 The flow is drawn as the true dependency graph. Bound to use-cases/tests/test_page_browser.py::test_wires_match_dependencies_and_layout_holds.
 - [ ] T009 [US1] ORG-CATALOGUE-R009 The publication builds from fetched sources and stops on violation. Bound to use-cases/tests/test_build.py::test_the_workflow_runs_the_build_before_publishing.
 - [ ] T010 [US1] ORG-CATALOGUE-R010 Use cases are not only questions. Bound to use-cases/tests/test_page_browser.py::test_standing_jobs_are_listed_beside_questions.
+- [ ] T011 [US1] ORG-CATALOGUE-R011 The agents directory is generated from the shipped prompts. Bound to use-cases/tests/test_build.py::test_the_agents_directory_comes_from_the_prompts.
+- [ ] T012 [US1] ORG-CATALOGUE-R012 The data splits into files and the index scales. Bound to use-cases/tests/test_verify.py::test_data_files_merge_and_conflicts_fail.

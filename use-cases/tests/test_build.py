@@ -48,7 +48,9 @@ def test_the_build_is_one_file_and_refuses_violations(tmp_path):
 
 
 def test_the_published_data_has_unique_ids_and_aliases():
-    doc = json.loads((USE_CASES / "data/usecases.json").read_text(encoding="utf-8"))
+    sys.path.insert(0, str(USE_CASES / "tools"))
+    import verify
+    doc = verify.load_doc(USE_CASES / "data")
     ids = [c["id"] for c in doc["use_cases"]]
     aliases = [a for c in doc["use_cases"] for a in c["aliases"]]
     assert len(ids) == len(set(ids))
@@ -110,3 +112,14 @@ def test_a_planned_use_case_cannot_be_featured(tmp_path):
                    answer={"intro": "x", "statements": [{"text": "x", "from": ["p"]}]})
     run, _ = build(tmp_path, doc)
     assert run.returncode == 1
+
+
+def test_the_agents_directory_comes_from_the_prompts(tmp_path):
+    run, page = build(tmp_path, doc_with())
+    assert run.returncode == 0, run.stderr
+    agents = embedded(page.read_text(encoding="utf-8"))["agents"]
+    refs = {a["ref"]: a for a in agents}
+    assert set(refs) == {"demo-agent/prompts/demo-spare", "demo-agent/prompts/demo-steward"}
+    steward = refs["demo-agent/prompts/demo-steward"]
+    assert steward["usecases"][0]["id"] == "demo" and steward["approval"] == ["demo_delete_thing"]
+    assert steward["avail"] == "works_today" and refs["demo-agent/prompts/demo-spare"]["usecases"] == []

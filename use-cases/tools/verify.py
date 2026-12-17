@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sources import SPEC_ROW, Repo, Sources, squash  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_DATA = HERE.parent / "data" / "usecases.json"
+DEFAULT_DATA = HERE.parent / "data"
 
 READ_VERBS = frozenset(
     "get list search find query read fetch check describe lookup show download "
@@ -372,6 +372,8 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
         state = release_state(repo, "prompt", stem)
         if state == "missing":
             report.fail(cid, "AGENT_UNKNOWN", f"{agent} is not a served prompt")
+        elif not repo.main.prompts()[stem]["is_agent"]:
+            report.fail(cid, "AGENT_UNKNOWN", f"{agent} is a served prompt but not an agent")
         elif state == "works_today":
             note(state, f"The agent {stem} is served by the released {owner} {version_of(repo)}.")
         else:
@@ -445,8 +447,43 @@ def sources_name(conn: str) -> str:
     return conn
 
 
+class DataError(ValueError):
+    """The data files disagree with each other."""
+
+
+def load_doc(path: Path) -> dict:
+    """One data file, or every ``*.json`` of a directory merged: ``who``,
+    ``wants`` and ``systems`` are unioned (the same id with a different value
+    is an error) and the use cases are concatenated in file-name order, so two
+    people can add use cases in separate files without touching each other."""
+    if not path.is_dir():
+        return json.loads(path.read_text(encoding="utf-8"))
+    merged: dict = {"schema": 2, "who": [], "wants": [], "systems": {}, "use_cases": []}
+    for file in sorted(path.glob("*.json")):
+        part = json.loads(file.read_text(encoding="utf-8"))
+        for key in ("who", "wants"):
+            have = {x["id"]: x for x in merged[key]}
+            for item in part.get(key, []):
+                if item["id"] in have and have[item["id"]] != item:
+                    raise DataError(f"{file.name}: {key} {item['id']!r} differs from an earlier file")
+                if item["id"] not in have:
+                    merged[key].append(item)
+        for name, value in part.get("systems", {}).items():
+            if name in merged["systems"] and merged["systems"][name] != value:
+                raise DataError(f"{file.name}: system {name!r} differs from an earlier file")
+            merged["systems"][name] = value
+        merged["use_cases"].extend(part.get("use_cases", []))
+    ids = [c["id"] for c in merged["use_cases"]]
+    if len(ids) != len(set(ids)):
+        raise DataError("two files define the same use case id")
+    aliases = [a for c in merged["use_cases"] for a in c.get("aliases", [])]
+    if len(aliases) != len(set(aliases)) or set(aliases) & set(ids):
+        raise DataError("an alias is used twice or equals a use case id")
+    return merged
+
+
 def verify(data_path: Path, sources_root: Path) -> tuple[Report, list[dict]]:
-    doc = json.loads(data_path.read_text(encoding="utf-8"))
+    doc = load_doc(data_path)
     sources = Sources(sources_root)
     report = Report()
     results = []

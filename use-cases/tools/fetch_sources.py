@@ -31,7 +31,7 @@ from pathlib import Path
 
 ORG = "Knuckles-Team"
 HERE = Path(__file__).resolve().parent
-DATA = HERE.parent / "data" / "usecases.json"
+DATA = HERE.parent / "data"
 CORE = ("medulla", "arbora", "scion-sdk")
 TAG = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 
@@ -105,21 +105,33 @@ def fetch(repo: str, root: Path) -> dict:
 
 
 def repos_in_data() -> list[str]:
-    doc = json.loads(DATA.read_text(encoding="utf-8"))
+    """The core repositories plus every connector a use case names, over all data files."""
     names = set(CORE)
-    for case in doc["use_cases"]:
-        for step in case["steps"]:
-            if step.get("connector"):
-                names.add(step["connector"])
+    for path in sorted(DATA.glob("*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        for case in doc.get("use_cases", []):
+            for step in case["steps"]:
+                if step.get("connector"):
+                    names.add(step["connector"])
+            for agent in case.get("agents", []):
+                names.add(agent.partition("/prompts/")[0])
     return sorted(names)
+
+
+def repos_with_agents() -> list[str]:
+    """Every active repository of the organization (the agents directory lists
+    the prompts of all of them); the list comes from the GitHub API."""
+    out = run(["gh", "api", "--paginate", f"orgs/{ORG}/repos?per_page=100", "--jq", ".[] | select(.archived|not) | .name"])
+    return sorted({n for n in out.split() if n and not n.startswith(".")} | set(CORE))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("repos", nargs="*")
+    parser.add_argument("--all", action="store_true", help="every active repository, for the agents directory")
     args = parser.parse_args()
-    names = args.repos or repos_in_data()
+    names = args.repos or (repos_with_agents() if args.all else repos_in_data())
     args.root.mkdir(parents=True, exist_ok=True)
     failed = []
     for name in names:

@@ -201,6 +201,8 @@ class Tree:
                     "workflow": list(inst.get("workflow", []) or []),
                     "guardrails": list(inst.get("guardrails", []) or []),
                     "data_locations": list(inst.get("data_locations", []) or []),
+                    "is_agent": "agent" in doc or path.stem.startswith("builtin-"),
+                    "approval_required": list((((doc.get("agent") or {}).get("guardrails") or {}).get("approval_required")) or []),
                     "rules": [
                         {"polarity": polarity_of(where), "text": text}
                         for where, text in json_items(doc)
