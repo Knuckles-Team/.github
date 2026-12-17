@@ -44,7 +44,7 @@
   {
    "id": "silence-the-noisy-alert",
    "title": "Which alerts are noise, and can one be silenced safely?",
-   "question": "Which of the alerts firing now are one problem repeated, and can the repeats be silenced until the fix lands?",
+   "question": "Which of the alerts Alertmanager holds are one problem repeated, and can the repeats be silenced until the fix lands?",
    "asked_by": "An on-call engineer",
    "who": [
     "ops"
@@ -59,7 +59,7 @@
      "kind": "read",
      "connector": "lgtm-mcp",
      "tool": "lgtm_get_alerts",
-     "label": "Read the alerts firing now",
+     "label": "Read the alerts Alertmanager holds",
      "short": "the alerts",
      "after": [],
      "agent": "lgtm-mcp/prompts/lgtm-mcp-on-call-responder"
@@ -137,7 +137,7 @@
     "intro": "The repeats are one group and one silence covers them.",
     "statements": [
      {
-      "text": "The firing alerts fall into groups by receiver.",
+      "text": "The alerts fall into groups by receiver.",
       "from": [
        "alerts",
        "groups"
@@ -162,7 +162,7 @@
   {
    "id": "find-and-file-a-document",
    "title": "Where is that document, and is it filed properly?",
-   "question": "Which scanned document is the March electricity bill, and does it carry the right correspondent and tags?",
+   "question": "Which scanned document is the March electricity bill, and is it filed with the tags that exist for it?",
    "asked_by": "A household or small-business owner",
    "who": [
     "home",
@@ -172,7 +172,7 @@
     "find-out",
     "fix"
    ],
-   "summary": "The archive is searched with a bounded query and only the matching document's metadata is read. A correction to many documents at once is shown to you first.",
+   "summary": "The archive is searched and the matching document's record is read with its filing. A correction to documents is shown to you first.",
    "steps": [
     {
      "id": "find",
@@ -188,9 +188,9 @@
      "id": "doc",
      "kind": "read",
      "connector": "paperless-ngx-mcp",
-     "tool": "paperless_ngx_get_document_metadata",
-     "label": "Read the document's metadata",
-     "short": "the metadata",
+     "tool": "paperless_ngx_get_document",
+     "label": "Read the document with its correspondent and tags",
+     "short": "the document",
      "after": [
       "find"
      ],
@@ -210,7 +210,7 @@
      "id": "gap",
      "kind": "reason",
      "agent": "paperless-ngx-mcp/prompts/paperless-ngx-archivist",
-     "label": "Compare the document's filing with the tags in use",
+     "label": "Compare the document's tags with the tags that exist",
      "short": "the comparison",
      "after": [
       "doc",
@@ -258,14 +258,19 @@
     "intro": "The document is found and one correction is proposed.",
     "statements": [
      {
-      "text": "One document matches the search.",
+      "text": "The search returns the document.",
       "from": [
-       "find",
+       "find"
+      ]
+     },
+     {
+      "text": "The document's own tags and correspondent are read from its record.",
+      "from": [
        "doc"
       ]
      },
      {
-      "text": "Its tags differ from those used for similar documents.",
+      "text": "A tag that exists but is not set on the document is proposed.",
       "from": [
        "gap",
        "tags"
@@ -292,7 +297,7 @@
    "wants": [
     "find-out"
    ],
-   "summary": "A failed check on its own is not an outage. The recent heartbeats, the average response time and the certificate are read together, and the answer says which it is.",
+   "summary": "A failed check on its own is not an outage. The status changes, the average response time and the certificate are read for every monitor, and the answer for this service says which it is.",
    "steps": [
     {
      "id": "mon",
@@ -311,9 +316,7 @@
      "tool": "uptime_kuma_get_important_heartbeats",
      "label": "Read the recent status changes",
      "short": "the status changes",
-     "after": [
-      "mon"
-     ],
+     "after": [],
      "agent": "uptime-kuma-agent/prompts/uptime-kuma-agent-service-reliability-engineer"
     },
     {
@@ -323,9 +326,7 @@
      "tool": "uptime_kuma_avg_ping",
      "label": "Read the average response time",
      "short": "the response time",
-     "after": [
-      "mon"
-     ],
+     "after": [],
      "agent": "uptime-kuma-agent/prompts/uptime-kuma-agent-service-reliability-engineer"
     },
     {
@@ -335,18 +336,17 @@
      "tool": "uptime_kuma_cert_info",
      "label": "Read the certificate state",
      "short": "the certificate",
-     "after": [
-      "mon"
-     ],
+     "after": [],
      "agent": "uptime-kuma-agent/prompts/uptime-kuma-agent-service-reliability-engineer"
     },
     {
      "id": "verdict",
      "kind": "reason",
      "agent": "uptime-kuma-agent/prompts/uptime-kuma-agent-service-reliability-engineer",
-     "label": "Tell a sustained failure from a flap",
+     "label": "Pick this service's monitor and tell a sustained failure from a flap",
      "short": "the verdict",
      "after": [
+      "mon",
       "beats",
       "ping",
       "cert"
@@ -358,22 +358,29 @@
     "uptime-kuma-agent/prompts/uptime-kuma-agent-service-reliability-engineer"
    ],
    "answer": {
-    "intro": "The service is flapping and not down.",
+    "intro": "The checks are read together and a verdict is given for the service.",
     "statements": [
      {
-      "text": "The status changes are short and recover on their own.",
+      "text": "The monitors that belong to the service are picked from the list.",
+      "from": [
+       "mon",
+       "verdict"
+      ]
+     },
+     {
+      "text": "The recent status changes show whether failures last or recover.",
       "from": [
        "beats"
       ]
      },
      {
-      "text": "The response time is within its usual range.",
+      "text": "The average response time is read for the monitor.",
       "from": [
        "ping"
       ]
      },
      {
-      "text": "The certificate is valid.",
+      "text": "The certificate state is read for the monitor.",
       "from": [
        "cert"
       ]
@@ -468,27 +475,27 @@
     "intro": "A next cycle is proposed with the leftovers named.",
     "statements": [
      {
-      "text": "The current cycle still holds unfinished items.",
+      "text": "The current cycle holds the items read from it.",
       "from": [
        "current"
       ]
      },
      {
-      "text": "Open items outside any cycle are candidates for the next one.",
+      "text": "Items of the project that are not in the current cycle are candidates for the next one.",
       "from": [
        "open",
-       "cycles"
+       "current"
       ]
      },
      {
-      "text": "The proposal names each item that would carry over and its owner.",
+      "text": "The proposal names each item that would carry over and its assignee.",
       "from": [
        "plan"
       ]
      }
     ]
    },
-   "run_note": "Reads and proposes only; creating the cycle is a separate step you ask for."
+   "run_note": "Reads and proposes only; creating the cycle or moving an item is a separate step you ask for."
   },
   {
    "id": "recurring-incidents-one-problem",
@@ -581,7 +588,7 @@
   {
    "id": "follow-up-and-find-a-slot",
    "title": "Which leads are overdue, and when can we call them?",
-   "question": "Which sales leads have gone without a follow-up, and which day this week has room for the calls?",
+   "question": "Which sales leads have no follow-up scheduled, and which day this week has room for the calls?",
    "asked_by": "A small-business owner",
    "who": [
     "business"
@@ -590,14 +597,14 @@
     "plan",
     "find-out"
    ],
-   "summary": "Leads and their follow-ups come from the business system and free time comes from the calendar. Each is read next to the other and a call list is proposed.",
+   "summary": "Leads and their open follow-ups come from the business system and free time comes from the calendar. Each is read next to the other and a call list is proposed.",
    "steps": [
     {
      "id": "leads",
      "kind": "read",
      "connector": "erpnext-agent",
      "tool": "erpnext_list_leads",
-     "label": "List the open leads",
+     "label": "List the leads (the first page the tool returns)",
      "short": "the leads",
      "after": [],
      "agent": "erpnext-agent/prompts/sales_rep"
@@ -607,8 +614,8 @@
      "kind": "read",
      "connector": "erpnext-agent",
      "tool": "erpnext_list_follow_ups",
-     "label": "List the follow-ups already logged",
-     "short": "the follow-ups",
+     "label": "List the follow-ups still open",
+     "short": "the open follow-ups",
      "after": [],
      "agent": "erpnext-agent/prompts/sales_rep"
     },
@@ -616,7 +623,7 @@
      "id": "overdue",
      "kind": "reason",
      "agent": "erpnext-agent/prompts/sales_rep",
-     "label": "Pick the leads with no recent follow-up",
+     "label": "Pick the leads with no open follow-up",
      "short": "the overdue leads",
      "after": [
       "leads",
@@ -666,7 +673,7 @@
     "intro": "A call list and the free slots are proposed.",
     "statements": [
      {
-      "text": "Several leads have no follow-up logged recently.",
+      "text": "Some leads on the first page have no open follow-up.",
       "from": [
        "leads",
        "fu",
@@ -681,14 +688,14 @@
       ]
      },
      {
-      "text": "Each overdue lead is paired with a proposed slot.",
+      "text": "Each such lead is paired with a proposed slot.",
       "from": [
        "slots"
       ]
      }
     ]
    },
-   "run_note": "Reads and proposes only; no invitation is sent and no lead record is changed."
+   "run_note": "Reads and proposes only; no invitation is sent and no lead record is changed. Only the first page of leads is read."
   },
   {
    "id": "compliance-gaps-to-act-on",
@@ -719,12 +726,24 @@
      "kind": "read",
      "connector": "ciso-assistant-api",
      "tool": "ciso_assistant_api_compliance_assessments_action_plan_list",
-     "label": "Read the action plan of the assessment",
-     "short": "the action plan",
+     "label": "Read the applied controls of the assessment",
+     "short": "the assessment's controls",
      "after": [
       "assess"
      ],
      "agent": "ciso-assistant-api/prompts/grc_specialist"
+    },
+    {
+     "id": "req",
+     "kind": "read",
+     "connector": "ciso-assistant-api",
+     "tool": "ciso_assistant_api_requirement_assessments_list",
+     "agent": "ciso-assistant-api/prompts/grc_specialist",
+     "label": "List the requirement assessments and their results",
+     "short": "the requirements",
+     "after": [
+      "assess"
+     ]
     },
     {
      "id": "ctl",
@@ -743,6 +762,7 @@
      "label": "List the unmet requirements that have no control",
      "short": "the gaps",
      "after": [
+      "req",
       "plan",
       "ctl"
      ]
@@ -756,15 +776,16 @@
     "intro": "The unowned gaps are listed.",
     "statements": [
      {
-      "text": "The assessment lists requirements that are not met.",
+      "text": "The requirement assessments show which requirements are not compliant.",
       "from": [
        "assess",
-       "plan"
+       "req"
       ]
      },
      {
-      "text": "Some of them have no applied control.",
+      "text": "Some of them are covered by no applied control.",
       "from": [
+       "plan",
        "ctl",
        "gap"
       ]
@@ -775,8 +796,8 @@
   },
   {
    "id": "which-answers-got-worse",
-   "title": "Did the last prompt change make answers better or worse?",
-   "question": "Did the new prompt version score better than the old one on our test set?",
+   "title": "Did the second test run score better than the first?",
+   "question": "Did the later run on our test set score better than the earlier run, item by item?",
    "asked_by": "An engineer who builds with language models",
    "who": [
     "dev",
@@ -786,41 +807,53 @@
     "find-out",
     "build"
    ],
-   "summary": "Test sets and their runs are read from the observability tool, and the runs are compared item by item before anyone promotes a prompt.",
+   "summary": "Test sets, their runs, the run items and the scores are read from the observability tool, and the runs are compared item by item.",
    "steps": [
     {
      "id": "sets",
      "kind": "read",
      "connector": "langfuse-agent",
      "tool": "langfuse_datasets_list",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
      "label": "List the test sets",
      "short": "the test sets",
-     "after": [],
-     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer"
+     "after": []
     },
     {
      "id": "runs",
      "kind": "read",
      "connector": "langfuse-agent",
      "tool": "langfuse_datasets_get_runs",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
      "label": "List the runs on one test set",
      "short": "the runs",
      "after": [
       "sets"
-     ],
-     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer"
+     ]
     },
     {
-     "id": "items",
+     "id": "ritems",
      "kind": "read",
      "connector": "langfuse-agent",
-     "tool": "langfuse_dataset_items_list",
-     "label": "Read the test items",
-     "short": "the items",
+     "tool": "langfuse_datasets_get_run",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
+     "label": "Read one run with its items",
+     "short": "the run items",
      "after": [
-      "sets"
-     ],
-     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer"
+      "runs"
+     ]
+    },
+    {
+     "id": "scores",
+     "kind": "read",
+     "connector": "langfuse-agent",
+     "tool": "langfuse_scores_get_many",
+     "agent": "langfuse-agent/prompts/langfuse-agent-evaluation-engineer",
+     "label": "Read the scores of the traces those items point to",
+     "short": "the scores",
+     "after": [
+      "ritems"
+     ]
     },
     {
      "id": "cmp",
@@ -829,8 +862,7 @@
      "label": "Compare the scores of the two runs per item",
      "short": "the comparison",
      "after": [
-      "runs",
-      "items"
+      "scores"
      ]
     }
    ],
@@ -839,24 +871,30 @@
     "langfuse-agent/prompts/langfuse-agent-evaluation-engineer"
    ],
    "answer": {
-    "intro": "The two runs are compared on the same items.",
+    "intro": "The two runs are compared on the items they share.",
     "statements": [
      {
-      "text": "Both runs cover the same test items.",
+      "text": "The runs of the test set are listed.",
       "from": [
-       "runs",
-       "items"
+       "runs"
       ]
      },
      {
-      "text": "Items where the newer run scored lower are listed first.",
+      "text": "The items each run covered are read.",
       "from": [
+       "ritems"
+      ]
+     },
+     {
+      "text": "The scores of those items are compared and the items where the later run scored lower are listed first.",
+      "from": [
+       "scores",
        "cmp"
       ]
      }
     ]
    },
-   "run_note": "Reads only; promoting or deleting a prompt version is a separate approved step."
+   "run_note": "Reads only; which prompt version a run used is not read here, so the case compares runs and not versions."
   }
  ]
 }
