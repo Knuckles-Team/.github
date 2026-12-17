@@ -199,6 +199,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 hub/use-cases/tools/fetch_sources.py --root use-case-sources
+          python3 -m venv ops-venv
+          ops-venv/bin/pip install --quiet arbora
+          ops-venv/bin/python hub/use-cases/tools/dump_operations.py --tree use-case-sources/arbora/release --out use-case-sources/arbora/operations-release.json
           python3 hub/use-cases/tools/build.py --sources use-case-sources --out hub/site/use-cases
       - name: Verify and refresh the design-token blocks
         run: |
