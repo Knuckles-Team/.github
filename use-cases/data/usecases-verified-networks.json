@@ -1,0 +1,78 @@
+{
+ "schema": 2,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "data-science-mcp": {"name": "Data Science", "what": "training and evaluating models"}
+ },
+ "use_cases": [
+  {
+   "id": "pick-a-network-for-a-board",
+   "title": "Design a small network for one device and see what is proved about it",
+   "question": "Which network fits this sensor board, why this one, and what is proved about it?",
+   "asked_by": "An engineer with a sensor board",
+   "who": ["dev", "platform"],
+   "wants": ["build", "find-out"],
+   "summary": "Arbora reads the real facts of the board, the engine offers the networks that fit and keeps the reason each other network dropped, the chosen network is trained and checked in Lean, and a person approves before it is put on the board and measured there.",
+   "steps": [
+    {
+     "id": "task", "kind": "input", "label": "Describe the task, the data and the limits of the board", "short": "the request", "after": [],
+     "source": {"from": "person", "ref": "the task, the data set and the limits"}
+    },
+    {
+     "id": "board", "kind": "read", "label": "Read the real hardware facts of the board", "short": "the board facts", "after": ["task"],
+     "connector": "tunnel-manager", "tool": "tm_system_get_hardware"
+    },
+    {
+     "id": "design", "kind": "reason", "label": "Generate the networks that fit and rank them with a reason for each dropped one", "short": "the design", "after": ["board"],
+     "planned": {"repo": "medulla", "row": "MEDULLA-NETWORK-DESIGN-R001.9"}
+    },
+    {
+     "id": "train", "kind": "reason", "label": "Train the chosen network within a budget and export it", "short": "the training", "after": ["design"],
+     "planned": {"repo": "data-science-mcp", "row": "CONN-DATA-SCIENCE-MCP-NETWORK-TRAINING-R001"}
+    },
+    {
+     "id": "prove", "kind": "read", "label": "Check the structure, size and memory of the network in Lean", "short": "the Lean check", "after": ["design"],
+     "planned": {"repo": "lean-mcp", "row": "CONN-LEAN-MCP-R033"}
+    },
+    {
+     "id": "deploy", "kind": "act", "label": "Put the network on the board after a person approves", "short": "the deployment", "after": ["train", "prove"],
+     "planned": {"repo": "tunnel-manager", "row": "CONN-TUNNEL-MANAGER-DEVICE-DEPLOYMENT-R002"}
+    },
+    {
+     "id": "measure", "kind": "read", "label": "Measure latency, memory and power on the board", "short": "the measurement", "after": ["deploy"],
+     "planned": {"repo": "tunnel-manager", "row": "CONN-TUNNEL-MANAGER-DEVICE-DEPLOYMENT-R003"}
+    }
+   ],
+   "agents": [],
+   "answer": {
+    "intro": "One network fits the board, and each limit shows how it is known.",
+    "statements": [
+     {"text": "The board facts come from the board, and a fact it could not report is listed as missing.", "from": ["board"]},
+     {"text": "The engine names the networks that fit and gives the reason each other one dropped.", "from": ["design"]},
+     {"text": "The structure, size and memory are proved about the description of the network and nothing else.", "from": ["prove"]},
+     {"text": "Latency, memory and power are measured on the board and are never presented as proofs.", "from": ["measure"]}
+    ]
+   },
+   "run_note": "A board that offers no shell is described by a declared profile, and every limit then says so. Large transformers are out of reach for proofs. Every step after the board facts is specified and not built.",
+   "aliases": [],
+   "joins": [],
+   "approvals": [
+    {
+     "step": "deploy",
+     "label": "Put the network on the board",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
