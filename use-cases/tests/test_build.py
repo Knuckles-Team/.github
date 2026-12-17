@@ -80,3 +80,12 @@ def test_the_styles_use_tokens_and_no_raw_colour():
     css = (USE_CASES / "site/app.css").read_text(encoding="utf-8")
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(", css)
     assert "prefers-reduced-motion" in css
+
+
+def test_every_style_variable_is_a_token_or_set_by_the_page():
+    css = (USE_CASES / "site/app.css").read_text(encoding="utf-8")
+    tokens = (USE_CASES / "site/tokens.css").read_text(encoding="utf-8")
+    script = (USE_CASES / "site/app.js").read_text(encoding="utf-8")
+    defined = set(re.findall(r"(--[a-z0-9-]+):", tokens + css)) | set(re.findall(r'"(--[a-z0-9-]+)"', script))
+    used = set(re.findall(r"var\((--[a-z0-9-]+)", css))
+    assert used <= defined, sorted(used - defined)

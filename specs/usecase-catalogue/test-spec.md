@@ -13,3 +13,4 @@ Governing spec: [spec.md](spec.md).
 - `ORG-CATALOGUE-R007`: `use-cases/tests/test_page_browser.py::test_detail_sections_come_in_order` — The index and the detail page explain themselves to a stranger.
 - `ORG-CATALOGUE-R008`: `use-cases/tests/test_page_browser.py::test_wires_match_dependencies_and_layout_holds` — The flow is drawn as the true dependency graph.
 - `ORG-CATALOGUE-R009`: `use-cases/tests/test_build.py::test_the_workflow_runs_the_build_before_publishing` — The publication builds from fetched sources and stops on violation.
+- `ORG-CATALOGUE-R010`: `use-cases/tests/test_page_browser.py::test_standing_jobs_are_listed_beside_questions` — Use cases are not only questions.

@@ -143,3 +143,5 @@ code{font:var(--text-meta) ui-monospace,SFMono-Regular,Menlo,monospace;backgroun
 @keyframes uc-draw{from{stroke-dashoffset:var(--len,2000)}to{stroke-dashoffset:0}}
 @keyframes uc-fade{from{opacity:0}to{opacity:.7}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.uc-note{margin:var(--space-4) 0 0;padding:var(--space-3) var(--space-4);border-left:4px solid var(--status-warning);background:var(--status-warning-surface);border-radius:var(--radius-surface)}

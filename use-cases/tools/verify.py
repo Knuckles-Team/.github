@@ -306,7 +306,8 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
                 report.fail(cid, "PLANNED_REPO", f"{sid}: {planned['repo']} is not a repository")
             elif planned["row"] not in spec_rows(sources, planned["repo"]):
                 report.fail(cid, "PLANNED_ROW", f"{sid}: {planned['row']} is not a spec row on {planned['repo']} main")
-            note("planned", f"{step['label']} is specified in {planned['repo']} but not built yet.")
+            where = "this site's specification" if planned["repo"] == "this" else f"the {planned['repo']} specification"
+            note("planned", f"{step['label']} is written down in {where} but not built yet.")
             continue
         if engine:
             if not medulla.exists:

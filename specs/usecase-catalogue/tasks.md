@@ -11,3 +11,4 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T007 [US1] ORG-CATALOGUE-R007 The index and the detail page explain themselves to a stranger. Bound to use-cases/tests/test_page_browser.py::test_detail_sections_come_in_order.
 - [ ] T008 [US1] ORG-CATALOGUE-R008 The flow is drawn as the true dependency graph. Bound to use-cases/tests/test_page_browser.py::test_wires_match_dependencies_and_layout_holds.
 - [ ] T009 [US1] ORG-CATALOGUE-R009 The publication builds from fetched sources and stops on violation. Bound to use-cases/tests/test_build.py::test_the_workflow_runs_the_build_before_publishing.
+- [ ] T010 [US1] ORG-CATALOGUE-R010 Use cases are not only questions. Bound to use-cases/tests/test_page_browser.py::test_standing_jobs_are_listed_beside_questions.

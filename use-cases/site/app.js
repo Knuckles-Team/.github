@@ -156,14 +156,10 @@
 
   /* ---------- retired anchor ---------- */
   function retired(key) {
-    clear(root);
-    document.title = "Retired example";
-    root.appendChild(h("section", { class: "uc-hero" }, [
-      h("p", { class: "uc-eyebrow", text: "Retired example" }),
-      h("h1", { text: "This example is no longer on the page" }),
-      h("p", { class: "uc-lede", text: "The earlier version of this page held several hundred generated examples. Each one is checked now against the real connectors and agents, and the ones that could not be proven were removed. This was one of them (" + key.toUpperCase() + ")." }),
-      h("p", null, [h("a", { class: "uc-btn", href: "#", text: "Browse the checked use cases" })])
-    ]));
+    index();
+    document.title = "Use cases";
+    var note = h("p", { class: "uc-note", role: "status", text: "The example you followed (" + key.toUpperCase() + ") is no longer on this page. The earlier version held several hundred generated examples; each one is now checked against the real connectors and agents, and the ones that could not be proven were removed." });
+    root.insertBefore(note, root.firstChild);
   }
 
   /* ---------- detail ---------- */
@@ -225,7 +221,7 @@
     root.appendChild(section("Who takes part", "agents", c.agents.length ? [
       h("p", { class: "uc-sub", text: "These are the agents the connectors and arbora already serve. Each is a written prompt; open one to read exactly what it is told." }),
       h("div", { class: "uc-agents" }, c.agents.map(agentCard))
-    ] : [h("p", { class: "uc-sub", text: "No agent is needed: the engine answers from its own records." })]));
+    ] : [h("p", { class: "uc-sub", text: "No served agent takes part in this one." })]));
 
     /* 5 approvals */
     root.appendChild(section("What needs approval", "approval", c.approvals.length ? [
@@ -252,7 +248,7 @@
     /* 7 links */
     root.appendChild(section("Go further", "links", [
       h("div", { class: "uc-linkgrid" }, [
-        h("div", null, [h("h3", { text: "The systems" })].concat(c.systems.map(function (s) {
+        h("div", null, (c.systems.length ? [h("h3", { text: "The systems" })] : []).concat(c.systems.map(function (s) {
           return h("p", null, [link(sys(s).name, sys(s).url, true), " ", h("span", { class: "uc-dim", text: sys(s).what })]);
         }))),
         h("div", null, [h("h3", { text: "The engine" }), h("p", null, [
