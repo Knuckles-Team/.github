@@ -3,10 +3,16 @@
 import sys
 from pathlib import Path
 
-try:
-    from .public_spec_report import SPEC_DELIVERY_PAGES
-except ImportError:  # direct script invocation
-    from public_spec_report import SPEC_DELIVERY_PAGES
+# Repositories whose documentation site serves /spec-delivery/.
+SPEC_DELIVERY_PAGES = (
+    "medulla",
+    "scion-sdk",
+    "meristem",
+    "arbora",
+    "overstory",
+    "tuig",
+    "axil",
+)
 
 README = Path(__file__).resolve().parents[1] / "profile/README.md"
 BEGIN = "<!-- spec-delivery:begin -->"

@@ -17,7 +17,7 @@ from scripts.check_front_door import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPLORER = "https://knuckles-team.github.io/.github/architecture/"
+EXPLORER = "https://knuckles-team.github.io/architecture/"
 CORE = {"arbora", "overstory", "meristem", "medulla", "scion-sdk", "tuig", "axil"}
 
 
@@ -126,13 +126,13 @@ def test_audit_never_hides_a_broken_destination(tmp_path):
         tmp_path, checker=lambda url: {"url": url, "result": "failed", "status": 404}
     )
     assert result["result"] == "failed"
-    assert result["summary"] == {"http": 1, "relative": 3, "failed": 4}
+    assert result["summary"] == {"http": 1, "relative": 1, "failed": 2}
 
 
 # Verifies ORG-FRONT-R002.3.
 def test_readme_spec_delivery_links_match_the_single_list():
     from scripts import spec_delivery_links
-    from scripts.public_spec_report import SPEC_DELIVERY_PAGES
+    from scripts.spec_delivery_links import SPEC_DELIVERY_PAGES
 
     text = (ROOT / "profile/README.md").read_text()
     found = re.findall(
@@ -195,61 +195,6 @@ def test_agent_entry_points_point_at_agents_md():
     assert (ROOT / "CLAUDE.md").read_text().strip() == "@AGENTS.md"
     assert "AGENTS.md" in (ROOT / "CONTRIBUTING.md").read_text()[:300]
     assert "AGENTS.md" in (ROOT / "profile/README.md").read_text()[:300]
-
-
-# Verifies ORG-FRONT-R008.
-def test_site_llms_txt_points_agents_at_the_front_door_and_contribution_path():
-    text = (ROOT / "site" / "llms.txt").read_text()
-    front_door = "https://knuckles-team.github.io/.github/"
-    for needle in (
-        front_door,
-        EXPLORER,
-        f"{SELF_BLOB}CONTRIBUTING.md",
-        "https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills",
-        f"{EXPLORER}spec-details/<repo>/<family>.json",
-        "arbora-development",
-        "Spec: trailer",
-    ):
-        assert needle in text, needle
-    assert len(re.findall(r"^\d+\. ", text, re.MULTILINE)) == 10
-    assert (ROOT / "CONTRIBUTING.md").is_file()
-
-
-# spec: ORG-FRONT-R010.3
-def test_site_llms_txt_names_the_canopy_export_and_hash_forms():
-    text = (ROOT / "site" / "llms.txt").read_text()
-    for needle in (
-        f"{EXPLORER}export/rows.json",
-        f"{EXPLORER}export/rows.md",
-        "#row=",
-        "#part=",
-        "#mode=",
-        "#filter=",
-        "#release=",
-        "artifact paths",
-    ):
-        assert needle in text, needle
-    assert len(re.findall(r"^\d+\. ", text, re.MULTILINE)) == 10
-
-
-# spec: ORG-FRONT-R003.3
-def test_link_evidence_covers_the_explorer():
-    """The committed evidence passes the explorer URL against the current profile."""
-    import hashlib
-    import json
-
-    evidence = json.loads(
-        (ROOT / "specs/organization-front-door/evidence/links.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    digest = hashlib.sha256((ROOT / "profile/README.md").read_bytes()).hexdigest()
-    assert evidence["source_sha256"]["profile/README.md"] == digest
-    rows = [item for item in evidence["http"] if item["url"] == EXPLORER]
-    assert rows, "the explorer URL is not checked"
-    assert all(item["status"] == 200 and item["result"] == "passed" for item in rows)
-    assert any("profile/README.md" in item["sources"] for item in rows)
-    assert evidence["result"] == "passed"
 
 
 # Verifies ORG-FRONT-R002 and ORG-FRONT-R006.

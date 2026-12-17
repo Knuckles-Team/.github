@@ -32,9 +32,9 @@ File each part of a feature in its owner's `specs/`; never in a repository that 
 
 ## How to pick work
 
-1. Open the [specification status report](https://knuckles-team.github.io/.github/spec-status.html)
+1. Open the [specification status report](https://knuckles-team.github.io/status/)
    and expand a spec's open requirements. Pick a row in state `SPECIFIED`.
-2. Use the [architecture explorer](https://knuckles-team.github.io/.github/architecture/) to
+2. Use the [architecture explorer](https://knuckles-team.github.io/architecture/) to
    see which repository owns the area.
 3. The owner named on the row is the authority. Its `requirements.md` defines the ID.
 
@@ -43,7 +43,7 @@ File each part of a feature in its owner's `specs/`; never in a repository that 
 The path is spec-driven. Skills come from [universal-skills](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/).
 
 1. **Constitution.** Read the [constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md). Every plan checks against it.
-2. **Route.** Pick the owner repository with the [ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md) and [`arbora-development`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/arbora-development). Choose an open (`SPECIFIED`) row in [Canopy](https://knuckles-team.github.io/.github/architecture/).
+2. **Route.** Pick the owner repository with the [ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md) and [`arbora-development`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/arbora-development). Choose an open (`SPECIFIED`) row in [Canopy](https://knuckles-team.github.io/architecture/).
 3. **Specify.** [`speckit-specify`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/speckit-specify) and [`speckit-clarify`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/speckit-clarify) write `specs/<id>/spec.md`: user stories, Given/When/Then scenarios, and `FR-` and `SC-` labels mapped to row IDs.
 4. **Clarify.** Resolve every `[NEEDS CLARIFICATION]` marker in `spec.md` before you plan.
 5. **Plan.** [`speckit-plan`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/speckit-plan) writes `plan.md`. Add `contracts/` for cross-repository seams, `data-model.md`, `quickstart.md`, and `research.md` when unknowns remain.
@@ -53,7 +53,7 @@ The path is spec-driven. Skills come from [universal-skills](https://github.com/
 9. **Land.** Open a pull request whose commits carry a `Spec: <ROW-ID>` trailer and a bound test. Do not edit `status.json` by hand.
 10. **Release.** Landed rows ship in the next release bundle.
 
-Standards: [constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md), [spec standard](https://github.com/Knuckles-Team/pipelines/blob/main/reference/spec-standard.md), [spec templates](https://github.com/Knuckles-Team/pipelines/tree/main/.specify/templates), and [Canopy](https://knuckles-team.github.io/.github/architecture/). Install the skills with `pip install universal-skills`, then `install-skills --all-detected --symlink`.
+Standards: [constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md), [spec standard](https://github.com/Knuckles-Team/pipelines/blob/main/reference/spec-standard.md), [spec templates](https://github.com/Knuckles-Team/pipelines/tree/main/.specify/templates), and [Canopy](https://knuckles-team.github.io/architecture/). Install the skills with `pip install universal-skills`, then `install-skills --all-detected --symlink`.
 
 ## Smallest contribution
 
@@ -84,5 +84,5 @@ The [universal-skills](https://github.com/Knuckles-Team/universal-skills) spec-d
 ## Working in this repository
 
 `python -m pytest -q tests` and `python scripts/check_front_door.py` are the checks.
-`scripts/public_spec_report.py` generates `site/spec-status.html` in CI; do not hand-edit that file.
+The site moved to the `knuckles-team.github.io` repository; `scripts/build_redirects.py` publishes the redirects from the old addresses.
 Spec for this repository: `specs/organization-front-door/`.

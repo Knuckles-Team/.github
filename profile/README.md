@@ -9,21 +9,21 @@
 
 [![Platform documentation](https://img.shields.io/badge/platform-documentation-6d5dfc?style=for-the-badge)](https://knuckles-team.github.io/meristem/) [![Run Arbora](https://img.shields.io/badge/start-Arbora-18a999?style=for-the-badge)](https://knuckles-team.github.io/arbora/) [![GitHub repositories](https://img.shields.io/badge/explore-repositories-111827?style=for-the-badge&logo=github)](https://github.com/orgs/Knuckles-Team/repositories)
 
-**[Live architecture and spec status](https://knuckles-team.github.io/.github/architecture/)** · **[Cross-connector use cases](https://knuckles-team.github.io/.github/use-cases/)** · **[Repositories and skills](https://knuckles-team.github.io/.github/skills.html)** · **[Contribution guide](https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md)**
+**[Live architecture and spec status](https://knuckles-team.github.io/architecture/)** · **[Cross-connector use cases](https://knuckles-team.github.io/use-cases/)** · **[Repositories and skills](https://knuckles-team.github.io/contribute/)** · **[Contribution guide](https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md)**
 
 <!-- spec-delivery:begin -->
 Spec delivery: **[Medulla](https://knuckles-team.github.io/medulla/spec-delivery/)** · **[Scion SDK](https://knuckles-team.github.io/scion-sdk/spec-delivery/)** · **[Meristem](https://knuckles-team.github.io/meristem/spec-delivery/)** · **[arbora](https://knuckles-team.github.io/arbora/spec-delivery/)** · **[Overstory](https://knuckles-team.github.io/overstory/spec-delivery/)** · **[Tuig](https://knuckles-team.github.io/tuig/spec-delivery/)** · **[Axil](https://knuckles-team.github.io/axil/spec-delivery/)**
 <!-- spec-delivery:end -->
 
-<a href="https://knuckles-team.github.io/.github/architecture/"><img src="https://raw.githubusercontent.com/Knuckles-Team/medulla/main/docs/assets/runtime-architecture.svg" alt="Knuckles-Team platform runtime architecture" width="100%"></a>
+<a href="https://knuckles-team.github.io/architecture/"><img src="https://raw.githubusercontent.com/Knuckles-Team/medulla/main/docs/assets/runtime-architecture.svg" alt="Knuckles-Team platform runtime architecture" width="100%"></a>
 
-**[Explore the live architecture](https://knuckles-team.github.io/.github/architecture/)**
+**[Explore the live architecture](https://knuckles-team.github.io/architecture/)**
 
 </div>
 
 ## Questions no single system can answer
 
-Thirty cross-domain use cases — security incidents, margin analysis, land planning, robotics, quantum logistics and more — each traced hop by hop across the connectors and the engine's reasoning, with the checks it proves, the actions it takes under approval and the joins still to build. **[Explore the use cases](https://knuckles-team.github.io/.github/use-cases/)** · [the catalogue](https://github.com/Knuckles-Team/.github/blob/main/catalogue/questions.md)
+Thirty cross-domain use cases — security incidents, margin analysis, land planning, robotics, quantum logistics and more — each traced hop by hop across the connectors and the engine's reasoning, with the checks it proves, the actions it takes under approval and the joins still to build. **[Explore the use cases](https://knuckles-team.github.io/use-cases/)** · [the catalogue](https://github.com/Knuckles-Team/.github/blob/main/catalogue/questions.md)
 
 ## Core projects
 
@@ -130,7 +130,7 @@ Every repository documents its own contract and links back to this same runtime 
 
 Build and release evidence lives with the component that owns it. Use each repository's **Actions** page for current CI and its Pages **Status** or **Capabilities** section for shipped behavior. Public issues and pull requests are tracked in the owning repository so operational and design discussions retain their architectural context.
 
-The [Arbora Architecture Explorer](https://knuckles-team.github.io/.github/architecture/) shows every spec row of the core repositories, the connectors and the desktop client with its status, placed on the part of the architecture it builds, and is rebuilt on every merge to a core repository's main branch, and at least every 30 minutes. `SPECIFIED` rows are open work waiting to be built; delivery and acceptance are separate states. The [contribution guide](https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md) links the shared `arbora-development` and spec skills.
+The [Arbora Architecture Explorer](https://knuckles-team.github.io/architecture/) shows every spec row of the core repositories, the connectors and the desktop client with its status, placed on the part of the architecture it builds, and is rebuilt on every merge to a core repository's main branch, and at least every 30 minutes. `SPECIFIED` rows are open work waiting to be built; delivery and acceptance are separate states. The [contribution guide](https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md) links the shared `arbora-development` and spec skills.
 
 ## Delivery and development model
 
@@ -141,7 +141,7 @@ Concept-proof phases P1 to P5 shipped as release bundles. The architecture explo
 The path is spec-driven, from constitution to release. Each step names its skill and the files it writes:
 
 1. **Constitution.** Read the [constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md). Every plan checks against it.
-2. **Route.** Pick the owner repository with the [ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md) and [`arbora-development`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/arbora-development). Choose an open (`SPECIFIED`) row in [Canopy](https://knuckles-team.github.io/.github/architecture/).
+2. **Route.** Pick the owner repository with the [ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md) and [`arbora-development`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/arbora-development). Choose an open (`SPECIFIED`) row in [Canopy](https://knuckles-team.github.io/architecture/).
 3. **Specify.** [`speckit-specify`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/speckit-specify) and [`speckit-clarify`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/speckit-clarify) write `specs/<id>/spec.md`: user stories, Given/When/Then scenarios, and `FR-` and `SC-` labels mapped to row IDs.
 4. **Clarify.** Resolve every `[NEEDS CLARIFICATION]` marker in `spec.md` before you plan.
 5. **Plan.** [`speckit-plan`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/speckit-plan) writes `plan.md`. Add `contracts/` for cross-repository seams, `data-model.md`, `quickstart.md`, and `research.md` when unknowns remain.
@@ -151,6 +151,6 @@ The path is spec-driven, from constitution to release. Each step names its skill
 9. **Land.** Open a pull request whose commits carry a `Spec: <ROW-ID>` trailer and a bound test. Do not edit `status.json` by hand.
 10. **Release.** Landed rows ship in the next release bundle.
 
-Standards: [constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md), [spec standard](https://github.com/Knuckles-Team/pipelines/blob/main/reference/spec-standard.md), [spec templates](https://github.com/Knuckles-Team/pipelines/tree/main/.specify/templates), and [Canopy](https://knuckles-team.github.io/.github/architecture/). Install the skills with `pip install universal-skills`, then `install-skills --all-detected --symlink`. The [step-by-step guide](https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md) covers local setup, reuse, tests, and pull requests.
+Standards: [constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md), [spec standard](https://github.com/Knuckles-Team/pipelines/blob/main/reference/spec-standard.md), [spec templates](https://github.com/Knuckles-Team/pipelines/tree/main/.specify/templates), and [Canopy](https://knuckles-team.github.io/architecture/). Install the skills with `pip install universal-skills`, then `install-skills --all-detected --symlink`. The [step-by-step guide](https://github.com/Knuckles-Team/.github/blob/main/CONTRIBUTING.md) covers local setup, reuse, tests, and pull requests.
 
 All seven core projects are released under the [MIT License](https://opensource.org/license/mit).

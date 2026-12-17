@@ -13,7 +13,6 @@ from scripts.authority_register import (
     register_summary,
     validate_register,
 )
-from scripts.public_spec_report import render
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTER = ROOT / "specs/crossrepo-authority-governance/authority-register.json"
@@ -182,7 +181,3 @@ def test_proposed_entry_without_owner_is_accepted_and_shown_unresolved():
     assert "orphan obligation" in summary
     assert "unresolved" in summary
     assert "accepted" not in summary.lower()
-    page = render({}, [], register=[proposed])
-    assert "Authority register" in page
-    assert "orphan obligation" in page
-    assert "unresolved" in page

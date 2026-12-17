@@ -17,7 +17,7 @@ from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
 
 SELF_BLOB = "https://github.com/Knuckles-Team/.github/blob/main/"
-PAGES = ("profile/README.md", "site/index.html", "site/skills.html")
+PAGES = ("profile/README.md",)
 
 
 class HTMLLinks(HTMLParser):

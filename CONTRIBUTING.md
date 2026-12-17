@@ -7,14 +7,14 @@ you control. The normal spec, build, and pull request path requires no private
 service or live deployment. Start here even if you have
 never worked in this ecosystem.
 
-The [repositories and skills map](https://knuckles-team.github.io/.github/skills.html)
+The [repositories and skills map](https://knuckles-team.github.io/contribute/)
 shows which public repository owns each kind of work and which shared skill to
 use at each stage.
 
 The contribution path is spec-driven. Each step names its skill and the files it writes:
 
 1. **Constitution.** Read the [constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md). Every plan checks against it.
-2. **Route.** Pick the owner repository with the [ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md) and [`arbora-development`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/arbora-development). Choose an open (`SPECIFIED`) row in [Canopy](https://knuckles-team.github.io/.github/architecture/).
+2. **Route.** Pick the owner repository with the [ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md) and [`arbora-development`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/arbora-development). Choose an open (`SPECIFIED`) row in [Canopy](https://knuckles-team.github.io/architecture/).
 3. **Specify.** [`speckit-specify`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/speckit-specify) and [`speckit-clarify`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/speckit-clarify) write `specs/<id>/spec.md`: user stories, Given/When/Then scenarios, and `FR-` and `SC-` labels mapped to row IDs.
 4. **Clarify.** Resolve every `[NEEDS CLARIFICATION]` marker in `spec.md` before you plan.
 5. **Plan.** [`speckit-plan`](https://github.com/Knuckles-Team/universal-skills/tree/main/universal_skills/skills/speckit-plan) writes `plan.md`. Add `contracts/` for cross-repository seams, `data-model.md`, `quickstart.md`, and `research.md` when unknowns remain.
@@ -31,7 +31,7 @@ Writing rules for specs and commits:
 - Put the `Spec:` trailer directly above `Co-Authored-By`, with no blank line between them. A blank line leaves no trailer and the check fails.
 - A contract change ships with its consumers in the same release train. A producer does not tag until each consumer's tests pass against the candidate.
 
-Standards: [constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md), [spec standard](https://github.com/Knuckles-Team/pipelines/blob/main/reference/spec-standard.md), [spec templates](https://github.com/Knuckles-Team/pipelines/tree/main/.specify/templates), and [Canopy](https://knuckles-team.github.io/.github/architecture/). Install the skills with `pip install universal-skills`, then `install-skills --all-detected --symlink`.
+Standards: [constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md), [spec standard](https://github.com/Knuckles-Team/pipelines/blob/main/reference/spec-standard.md), [spec templates](https://github.com/Knuckles-Team/pipelines/tree/main/.specify/templates), and [Canopy](https://knuckles-team.github.io/architecture/). Install the skills with `pip install universal-skills`, then `install-skills --all-detected --symlink`.
 You may use [GitHub Spec Kit](https://github.com/github/spec-kit) for the same artifacts; review generated diffs before combining generators. Record any unavailable check as a gap; do not claim it passed.
 
 Use the public [universal-skills kit](https://github.com/Knuckles-Team/universal-skills)
