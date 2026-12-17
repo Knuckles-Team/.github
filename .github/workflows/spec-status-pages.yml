@@ -5,9 +5,7 @@ on:
     branches: [main]
     paths:
       - site/**
-      - catalogue/**
-      - scripts/build_usecase_explorer.py
-      - scripts/usecase_publish_gate.py
+      - use-cases/**
       - scripts/public_spec_report.py
       - scripts/requirement_progress.py
       - scripts/site_tokens.py
@@ -195,15 +193,18 @@ jobs:
           assert doc['rows']
           "
           test -s hub/site/architecture/export/rows.md
-      - name: Build the use-case explorer
-        run: python3 hub/scripts/build_usecase_explorer.py hub/catalogue/questions.md hub/site/use-cases/uc.json
+      - name: Build the use-case explorer (stops on any unverified claim)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 hub/use-cases/tools/fetch_sources.py --root use-case-sources
+          python3 hub/use-cases/tools/build.py --sources use-case-sources --out hub/site/use-cases
       - name: Verify and refresh the design-token blocks
         run: |
           set -euo pipefail
           python3 hub/scripts/site_tokens.py --root hub --check
           python3 hub/scripts/site_tokens.py --root hub
-      - name: Gate the use-case explorer publication
-        run: python3 hub/scripts/usecase_publish_gate.py
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - name: Upload Pages artifact

@@ -1,0 +1,82 @@
+"""The build is one self-contained file and refuses unverified claims (ORG-CATALOGUE-R006, R009)."""
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+USE_CASES = HERE.parent
+REPO = USE_CASES.parent
+sys.path.insert(0, str(HERE))
+
+from fixture import CASE, build_sources, doc_with, write_doc  # noqa: E402
+
+
+def build(tmp_path, doc):
+    sources = build_sources(tmp_path / "src")
+    data = write_doc(tmp_path / "data.json", doc)
+    out = tmp_path / "out"
+    run = subprocess.run(
+        [sys.executable, str(USE_CASES / "tools/build.py"), "--sources", str(sources),
+         "--out", str(out), "--data", str(data)],
+        capture_output=True, text=True,
+    )
+    return run, out / "index.html"
+
+
+def embedded(html: str) -> dict:
+    match = re.search(r'<script type="application/json" id="uc-data">(.*?)</script>', html, re.S)
+    return json.loads(match.group(1).replace("<\\/", "</"))
+
+
+def test_the_build_is_one_file_and_refuses_violations(tmp_path):
+    run, page = build(tmp_path, doc_with())
+    assert run.returncode == 0, run.stderr
+    html = page.read_text(encoding="utf-8")
+    assert not re.search(r'(?:src|href)="(?!#|\.\./|\./|https://github\.com/|https://knuckles-team\.github\.io/)', html.replace("</a>", ""))
+    assert "<link " not in html and "@import" not in html
+    case = embedded(html)["cases"][0]
+    assert case["avail"]["word"] == "works_today"
+    assert case["stages"] == [["a", "b"], ["c"], ["d"]]
+    assert case["agents"][0]["guardrails"], "the served prompt text is carried"
+    assert case["answer"]["statements"][0]["evidence"][0]["step"] == "a"
+    bad, page2 = build(tmp_path / "bad", doc_with(steps=[dict(CASE["steps"][0], tool="demo_get_unicorns")] + CASE["steps"][1:]))
+    assert bad.returncode == 1 and "TOOL_UNKNOWN" in bad.stderr
+    assert not page2.exists()
+
+
+def test_the_published_data_has_unique_ids_and_aliases():
+    doc = json.loads((USE_CASES / "data/usecases.json").read_text(encoding="utf-8"))
+    ids = [c["id"] for c in doc["use_cases"]]
+    aliases = [a for c in doc["use_cases"] for a in c["aliases"]]
+    assert len(ids) == len(set(ids))
+    assert len(aliases) == len(set(aliases))
+    assert all(re.fullmatch(r"uc-q\d+", a) for a in aliases)
+    assert not set(aliases) & set(ids)
+
+
+def test_the_design_tokens_equal_the_verified_block():
+    pattern = re.compile(r"/\*arbora-design-tokens:begin\*/.*?/\*arbora-design-tokens:end\*/", re.S)
+    verified = pattern.search((REPO / "site/index.html").read_text(encoding="utf-8")).group(0)
+    own = pattern.search((USE_CASES / "site/tokens.css").read_text(encoding="utf-8")).group(0)
+    assert own == verified
+
+
+def test_the_directory_does_not_reach_outside_itself():
+    for path in USE_CASES.rglob("*"):
+        if path.is_file() and path.suffix in {".py", ".js", ".css", ".html", ".json"} and "tests" not in path.parts:
+            text = path.read_text(encoding="utf-8")
+            assert "../scripts" not in text and "../catalogue" not in text, path.name
+
+
+def test_the_workflow_runs_the_build_before_publishing():
+    text = (REPO / ".github/workflows/spec-status-pages.yml").read_text(encoding="utf-8")
+    assert text.index("use-cases/tools/build.py") < text.index("actions/upload-pages-artifact")
+
+
+def test_the_styles_use_tokens_and_no_raw_colour():
+    css = (USE_CASES / "site/app.css").read_text(encoding="utf-8")
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(", css)
+    assert "prefers-reduced-motion" in css

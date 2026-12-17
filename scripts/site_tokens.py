@@ -40,7 +40,6 @@ PAGES = (
     "site/index.html",
     "site/skills.html",
     "site/build-first.html",
-    "site/use-cases/index.html",
 )
 
 BEGIN = "/*arbora-design-tokens:begin*/"

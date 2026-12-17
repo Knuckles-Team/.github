@@ -1,8 +1,8 @@
 """Verify every use case against the real repositories; fail on any violation.
 
-Spec: ORG-CATALOGUE-R009 (named things are real), R011 (the step graph is a
-true dependency graph), R016 (availability is computed, never written) and
-R017 (an action names a real operation and its real approval rule).
+Spec: ORG-CATALOGUE-R002 (named things are real), R001 (the step graph is a
+true dependency graph), R004 (availability is computed, never written) and
+R005 (an action names a real operation and its real approval rule).
 
 Usage: python3 verify.py --sources <root> [--data <usecases.json>] [--report <out.json>]
 
@@ -35,7 +35,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sources import Repo, Sources, squash  # noqa: E402
+from sources import SPEC_ROW, Repo, Sources, squash  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_DATA = HERE.parent / "data" / "usecases.json"
@@ -51,7 +51,7 @@ ACT_VERBS = frozenset(
     "enable disable assign cancel close open edit patch put write register "
     "deploy rename copy archive unarchive merge reopen reset sync mark pause "
     "resume ingest build submit refresh clear append insert upsert grant "
-    "invite join leave leave pin unpin reply react".split()
+    "invite join leave pin unpin reply react scale queue drain cordon uncordon rollback delete_secret".split()
 )
 
 AVAILABILITY_ORDER = {"planned": 0, "next_release": 1, "works_today": 2}
@@ -63,6 +63,17 @@ PRIVATE = re.compile(
     r"\bGB10\b|\bSL5\b|\bGR1080\b|homelab|PK-MED|knucklessg1@|\bQwen)",
     re.I,
 )
+
+
+def spec_rows(sources: Sources, name: str) -> frozenset[str]:
+    """Spec rows of a repository on main; "this" is the repository this
+    directory lives in (its ``specs/`` tree sits beside ``use-cases/``)."""
+    if name == "this":
+        found: set[str] = set()
+        for path in HERE.parent.parent.glob("specs/**/requirements.md"):
+            found.update(SPEC_ROW.findall(path.read_text(encoding="utf-8")))
+        return frozenset(found)
+    return sources.repo(name).main.spec_rows()
 
 
 class Report:
@@ -237,14 +248,12 @@ def check_join(case, join, steps, sources, medulla, note, report) -> None:
             if not bound:
                 report.fail(cid, "JOIN_TEST", f"{side['connector']} has no test bound to {contract}")
         planned = join["planned"]
-        row_repo = sources.repo(planned["repo"])
-        if planned["row"] not in row_repo.main.spec_rows():
+        if planned["row"] not in spec_rows(sources, planned["repo"]):
             report.fail(cid, "PLANNED_ROW", f"{planned['row']} is not a spec row on {planned['repo']} main")
         note("planned", f"Each connector already writes the shared {join['on']} key, but the engine does not yet answer across it ({planned['row']}).")
     elif kind == "approved-edge":
         row = join["row"]
-        row_repo = sources.repo(row["repo"])
-        if row["row"] not in row_repo.main.spec_rows():
+        if row["row"] not in spec_rows(sources, row["repo"]):
             report.fail(cid, "PLANNED_ROW", f"{row['row']} is not a spec row on {row['repo']} main")
         crate = join["engine"]
         state = release_state(medulla, "crate", crate)
@@ -293,10 +302,9 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
         planned = step.get("planned")
         conn = step.get("connector")
         if planned:
-            repo = sources.repo(planned["repo"])
-            if not repo.exists:
+            if planned["repo"] != "this" and not sources.repo(planned["repo"]).exists:
                 report.fail(cid, "PLANNED_REPO", f"{sid}: {planned['repo']} is not a repository")
-            elif planned["row"] not in repo.main.spec_rows():
+            elif planned["row"] not in spec_rows(sources, planned["repo"]):
                 report.fail(cid, "PLANNED_ROW", f"{sid}: {planned['row']} is not a spec row on {planned['repo']} main")
             note("planned", f"{step['label']} is specified in {planned['repo']} but not built yet.")
             continue
@@ -312,6 +320,8 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
             continue
         if not conn and step.get("agent"):
             # An agent-only step: arbora's own agent reads and reasons.
+            if step["agent"] not in case.get("agents", []):
+                report.fail(cid, "AGENT_UNKNOWN", f"{sid}: agent {step['agent']} is not listed among the use case's agents")
             if step["kind"] == "act":
                 report.fail(cid, "AGENT_ACT", f"{sid}: an agent alone cannot act; name the connector tool")
             continue
@@ -349,6 +359,8 @@ def check_case(case: dict, sources: Sources, report: Report) -> dict:
             owner, _, stem = agent.partition("/prompts/")
             if owner != conn:
                 report.fail(cid, "AGENT_OWNER", f"{sid}: agent {agent} is not served by {conn}")
+            if agent not in case.get("agents", []):
+                report.fail(cid, "AGENT_UNKNOWN", f"{sid}: agent {agent} is not listed among the use case's agents")
     for agent in case.get("agents", []):
         owner, _, stem = agent.partition("/prompts/")
         repo = sources.repo(owner)

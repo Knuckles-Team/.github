@@ -114,6 +114,7 @@ section+.uc-tech,.uc-tech:last-of-type{margin-top:var(--space-6)}
 .uc-agent{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-surface);padding:var(--space-4);display:grid;gap:var(--space-2)}
 .uc-agent h3{font-size:var(--text-title)}
 .uc-agent p{margin:0}
+.uc-prompt[hidden]{display:none}
 .uc-prompt{border-top:1px solid var(--border);padding-top:var(--space-3);display:grid;gap:var(--space-3);font-size:var(--text-ui);max-height:28rem;overflow:auto}
 .uc-prompt h4{font-size:var(--text-ui);margin-bottom:var(--space-1);color:var(--muted-foreground)}
 .uc-prompt ol,.uc-prompt ul{margin:0;padding-left:1.2rem}

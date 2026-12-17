@@ -16,5 +16,5 @@ rules and track owner-native receipts; it cannot declare a component accepted on
 - [`organization-front-door`](organization-front-door/spec.md) — ORG-FRONT:
   ORG-FRONT-R001, the organization README and site front door.
 - [`usecase-catalogue`](usecase-catalogue/spec.md) — ORG-CATALOGUE:
-  ORG-CATALOGUE-R001–ORG-CATALOGUE-R005, the cross-domain use-case catalogue
-  (universe, join states, question bands, coverage, proposed gap rows).
+  ORG-CATALOGUE-R001–ORG-CATALOGUE-R009, the verified use-case explorer
+  (checked use cases, computed availability, approval rules, the flow page).

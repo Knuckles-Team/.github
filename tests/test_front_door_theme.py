@@ -21,7 +21,6 @@ SOURCES = (
     "site/index.html",
     "site/skills.html",
     "site/build-first.html",
-    "site/use-cases/index.html",
 )
 
 MARKER_RE = re.compile(
@@ -132,20 +131,5 @@ def test_tables_become_cards_and_the_layout_grows_with_the_viewport():
     index_css = _page_css((ROOT / "site/index.html").read_text(encoding="utf-8"))
     assert "@media(min-width:1024px)" in index_css
     assert "@media(min-width:1500px)" in index_css
-    # The use-case explorer stacks its grids on a phone and widens at 1800.
-    uc = (ROOT / "site/use-cases/index.html").read_text(encoding="utf-8")
-    uc_css = _page_css(uc)
-    assert (
-        "@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}" in uc_css
-    )
-    assert (
-        "@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}" in uc_css
-    )
-    assert "@media(min-width:1800px){.wrap{max-width:1600px}}" in uc_css
-    assert "repeat(auto-fill,minmax(min(100%,340px),1fr))" in uc_css
-    # Phone controls reach the comfortable touch size.
-    assert "min-height:var(--target-comfortable)" in uc_css.replace(" ", "")
     nav = _page_css((ROOT / "site/index.html").read_text(encoding="utf-8"))
     assert "min-height:var(--target-comfortable)" in nav.replace(" ", "")
-    # The page never scrolls sideways on a narrow screen.
-    assert "overflow-x:clip" in uc_css

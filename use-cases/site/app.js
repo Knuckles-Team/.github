@@ -2,6 +2,7 @@
    the page carries its own data (built and verified at publication). */
 (function () {
   "use strict";
+  var NS = "http://www.w3.org/2000/svg";
   var D = JSON.parse(document.getElementById("uc-data").textContent);
   var root = document.getElementById("uc-app");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -70,7 +71,7 @@
   }
   function card(c, big) {
     var a = h("a", { class: "uc-card" + (big ? " uc-feature" : ""), href: "#" + c.id }, [
-      h("div", { class: "uc-card-top" }, [badge(c.avail.word, true), c.owner ? h("span", { class: "uc-tag", text: "Core idea" }) : null]),
+      h("div", { class: "uc-card-top" }, [badge(c.avail.word, true), null]),
       h("h3", { text: c.title }),
       h("p", { class: "uc-card-sum", text: c.summary }),
       h("div", { class: "uc-card-sys" }, c.systems.slice(0, 5).map(function (s) { return h("span", { class: "uc-chip", text: sys(s).name }); })
@@ -108,7 +109,8 @@
       bodyEl.appendChild(h("h2", { class: "uc-h2", text: "Start with these" }));
       bodyEl.appendChild(h("div", { class: "uc-grid uc-grid-feature" },
         cases.filter(function (c) { return c.featured; }).map(function (c) { return card(c, true); })));
-      bodyEl.appendChild(h("h2", { class: "uc-h2", text: "All " + cases.length + " use cases" }));
+      bodyEl.appendChild(h("h2", { class: "uc-h2", text: "More use cases" }));
+      list = list.filter(function (c) { return !c.featured; });
     } else {
       bodyEl.appendChild(h("h2", { class: "uc-h2", text: list.length + (list.length === 1 ? " use case" : " use cases") }));
     }
@@ -182,7 +184,7 @@
     clear(root);
     root.appendChild(h("nav", { class: "uc-crumb", "aria-label": "Breadcrumb" }, [link("\u2190 All use cases", "#")]));
     root.appendChild(h("header", { class: "uc-dhead" }, [
-      h("div", { class: "uc-dhead-badges" }, [badge(c.avail.word), c.owner ? h("span", { class: "uc-tag", text: "Core idea" }) : null,
+      h("div", { class: "uc-dhead-badges" }, [badge(c.avail.word), null,
         h("span", { class: "uc-tag", text: c.whoLabels.join(", ") })]),
       h("h1", { text: c.title }),
       h("p", { class: "uc-lede", text: c.summary })
@@ -232,7 +234,9 @@
         return h("li", null, [
           h("b", { text: a.label }),
           h("p", null, ["Approved by ", h("b", { text: a.who }), "."]),
-          h("blockquote", { class: "uc-rule" }, [h("p", { text: "\u201C" + a.quote + "\u201D" }), h("footer", null, ["The rule, as the agent is told it: ", link(a.source_label, a.source_url, true)])])
+          h("div", null, a.rules.map(function (r) {
+            return h("blockquote", { class: "uc-rule" }, [h("p", { text: "\u201C" + r.quote + "\u201D" }), h("footer", null, ["The rule, as written: ", link(r.source_label, r.source_url, true)])]);
+          }))
         ]);
       }))
     ] : [h("p", { class: "uc-sub", text: "This use case only reads; nothing is changed." })]));
@@ -318,12 +322,14 @@
       });
       cols.appendChild(col);
     });
-    wrap.appendChild(h("svg", { class: "uc-wires", "aria-hidden": "true" }));
+    var svgEl = document.createElementNS(NS, "svg");
+    svgEl.setAttribute("class", "uc-wires");
+    svgEl.setAttribute("aria-hidden", "true");
+    wrap.appendChild(svgEl);
     wrap.appendChild(cols);
     wrap.__c = c;
     return wrap;
   }
-  var NS = "http://www.w3.org/2000/svg";
   function drawWires() {
     var wrap = document.getElementById("uc-flow");
     if (!wrap) return;
@@ -351,10 +357,17 @@
         path.setAttribute("d", "M" + x1 + "," + y1 + " C" + (x1 + dx) + "," + y1 + " " + (x2 - dx) + "," + y2 + " " + x2 + "," + y2);
         path.setAttribute("class", "uc-wire" + (s.kind === "act" ? " uc-wire-act" : "") + (s.join ? " uc-wire-join" : ""));
         path.setAttribute("marker-end", "url(#uc-arrow)");
+        path.setAttribute("data-from", p);
         path.setAttribute("data-to", s.id);
+        path.style.setProperty("--stage", String(stageOf(c, s.id)));
+        path.style.setProperty("--len", String(Math.ceil(Math.abs(x2 - x1) + Math.abs(y2 - y1)) * 1.4 + 20));
         svg.appendChild(path);
       });
     });
+  }
+  function stageOf(c, id) {
+    for (var i = 0; i < c.stages.length; i++) if (c.stages[i].indexOf(id) >= 0) return i;
+    return 0;
   }
   function focusStep(id) {
     var el = document.getElementById("step-" + id);
@@ -374,6 +387,8 @@
     wrap.classList.remove("uc-play");
     void wrap.offsetWidth;
     wrap.classList.add("uc-play");
+    clearTimeout(wrap.__t);
+    wrap.__t = setTimeout(function () { wrap.classList.remove("uc-play"); }, 2600);
   }
   window.addEventListener("resize", function () { drawWires(); });
   if (window.ResizeObserver) new ResizeObserver(function () { drawWires(); }).observe(root);

@@ -2,7 +2,7 @@
 
 The test builds the rendered tree offline (the committed pages already carry
 the verified token block; the spec-status page is rendered from the fixture
-block; the use-case data is built from the committed catalogue), opens the
+block), opens the
 pages as local files with the network blocked in the browser, and drives
 headless Chrome at 1024x768, 2560x1440, 390x844 and 360x800 in both themes.
 Screenshots land under build/render-shots/ — a CI artifact directory, never
@@ -37,7 +37,6 @@ PAGES = (
     "index.html",
     "skills.html",
     "build-first.html",
-    "use-cases/index.html",
     "spec-status.html",
 )
 
@@ -130,24 +129,11 @@ _CHROME = _chrome()
 
 def _build_tree(tmp_path: Path) -> Path:
     """The rendered tree the browser opens: committed pages, the fixture-token
-    spec-status page, the built use-case data, and a dark copy of each."""
+    spec-status page, and a dark copy of each."""
     served = tmp_path / "site"
     served.mkdir()
     for name in ("index.html", "skills.html", "build-first.html"):
         shutil.copyfile(ROOT / "site" / name, served / name)
-    uc_dir = served / "use-cases"
-    uc_dir.mkdir()
-    shutil.copyfile(ROOT / "site/use-cases/index.html", uc_dir / "index.html")
-    subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "scripts/build_usecase_explorer.py"),
-            str(ROOT / "catalogue/questions.md"),
-            str(uc_dir / "uc.json"),
-        ],
-        check=True,
-        capture_output=True,
-    )
     page = render({"arbora": "a" * 40}, [], token_block=FIXTURE_TOKEN_BLOCK)
     (served / "spec-status.html").write_text(page, encoding="utf-8")
     for name in PAGES:
@@ -267,9 +253,6 @@ def test_pages_render_within_every_viewport(tmp_path):
                         assert payload["gridColumns"] >= 3, where
                     if page == "spec-status.html":
                         assert payload["bodyWidth"] >= 1400, where
-                # The use-case explorer really loaded its data.
-                if page == "use-cases/index.html":
-                    assert payload["cards"] > 0, where
         # The dark theme really resolves different tokens.
         light = _probe(served / page, (1024, 768))
         dark = _probe(served / page.replace(".html", ".dark.html"), (1024, 768))

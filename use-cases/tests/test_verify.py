@@ -1,0 +1,108 @@
+"""The verifier rejects what the sources do not contain (ORG-CATALOGUE-R001..R005)."""
+
+import copy
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "tools"))
+
+import pytest  # noqa: E402
+import verify  # noqa: E402
+from fixture import CASE, build_sources, doc_with, write_doc  # noqa: E402
+
+
+@pytest.fixture()
+def sources(tmp_path):
+    return build_sources(tmp_path / "src")
+
+
+def run(tmp_path, sources, doc):
+    report, results = verify.verify(write_doc(tmp_path / "d.json", doc), sources)
+    return {e["code"] for e in report.errors}, results
+
+
+def mutated(mutate):
+    case = copy.deepcopy(CASE)
+    mutate(case)
+    return doc_with(**case)
+
+
+def test_a_true_use_case_passes(tmp_path, sources):
+    codes, results = run(tmp_path, sources, doc_with())
+    assert codes == set()
+    assert results[0]["computed"] == "works_today"
+
+
+def test_graph_rules_reject_cycles_and_unapproved_acts(tmp_path, sources):
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c["steps"][0].update(after=["c"])))
+    assert "STEP_CYCLE" in codes
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c.update(approvals=[])))
+    assert "ACT_WITHOUT_APPROVAL" in codes
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c["steps"][2].update(after=["zzz"])))
+    assert "STEP_DEPENDENCY_UNKNOWN" in codes
+
+
+def test_invented_names_are_rejected(tmp_path, sources):
+    for field, value, code in (
+        ("tool", "demo_get_unicorns", "TOOL_UNKNOWN"),
+        ("records", "Unicorn", "RECORD_CLASS"),
+        ("agent", "demo-agent/prompts/made-up", None),
+    ):
+        codes, _ = run(tmp_path, sources, mutated(lambda c: c["steps"][0].update({field: value})))
+        assert codes, field
+        if code:
+            assert code in codes
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c["steps"][1]["engine"].update(crate="medulla-unicorn")))
+    assert "ENGINE_CRATE" in codes
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c["steps"][0].update(connector="no-such-agent")))
+    assert "CONNECTOR_MISSING" in codes
+
+
+def test_a_read_step_cannot_name_a_write_tool(tmp_path, sources):
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c["steps"][0].update(tool="demo_delete_thing")))
+    assert "TOOL_KIND" in codes
+
+
+def test_availability_is_the_weakest_step(tmp_path, sources):
+    _, results = run(tmp_path, sources, mutated(lambda c: c["steps"][0].update(tool="demo_get_newer_things")))
+    assert results[0]["computed"] == "next_release"
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c.update(availability={"claim": "works_today"}) or c["steps"][0].update(tool="demo_get_newer_things")))
+    assert "AVAILABILITY_MISMATCH" in codes
+
+
+def test_planned_needs_an_existing_row(tmp_path, sources):
+    planned = {"id": "p", "kind": "read", "label": "Later", "short": "later",
+               "planned": {"repo": "medulla", "row": "MEDULLA-NOPE-R001"}, "after": []}
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c["steps"].append(planned)))
+    assert "PLANNED_ROW" in codes
+
+
+def test_an_unquoted_approval_rule_is_rejected(tmp_path, sources):
+    def bad(c):
+        c["approvals"][0]["rules"][1]["quote"] = "Everything is allowed."
+    codes, _ = run(tmp_path, sources, mutated(bad))
+    assert "APPROVAL_QUOTE" in codes
+
+    def other_tool(c):
+        c["steps"][3]["tool"] = "demo_get_things"
+        c["steps"][3]["kind"] = "act"
+    codes, _ = run(tmp_path, sources, mutated(other_tool))
+    assert "APPROVAL_TOOL" in codes or "TOOL_KIND" in codes
+
+
+def test_an_answer_statement_needs_evidence(tmp_path, sources):
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c["answer"]["statements"][0].update({"from": ["nope"]})))
+    assert "ANSWER_EVIDENCE" in codes
+
+
+def test_private_wording_is_rejected(tmp_path, sources):
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c.update(summary="Runs on /home/apps/workspace")))
+    assert "PUBLIC_PRIVATE" in codes
+
+
+def test_joins_need_a_shared_core_class(tmp_path, sources):
+    join = {"kind": "shared-class", "between": ["a", "b"], "at": "c", "core_class": "Record", "on": "a record"}
+    codes, _ = run(tmp_path, sources, mutated(lambda c: c["joins"].append(join)))
+    assert codes, "a join over a class the engine does not have must fail"
