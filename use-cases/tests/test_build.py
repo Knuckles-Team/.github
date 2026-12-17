@@ -54,7 +54,7 @@ def test_the_published_data_has_unique_ids_and_aliases():
     import verify
     doc = verify.load_doc(USE_CASES / "data")
     ids = [c["id"] for c in doc["use_cases"]]
-    aliases = [a for c in doc["use_cases"] for a in c["aliases"]]
+    aliases = [a for c in doc["use_cases"] for a in c.get("aliases", [])]
     assert len(ids) == len(set(ids))
     assert len(aliases) == len(set(aliases))
     assert all(re.fullmatch(r"uc-q\d+", a) for a in aliases)

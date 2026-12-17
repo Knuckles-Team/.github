@@ -547,7 +547,7 @@ def verify(data_path: Path, sources_root: Path) -> tuple[Report, list[dict]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", required=True, type=Path)
-    parser.add_argument("--main-tree", action="append", default=[], metavar="REPO=DIR", help="read a repository's next-release tree from DIR (used for what the next release can link)")
+    parser.add_argument("--main-tree", action="append", default=[], metavar="REPO=DIR", help="read a repository's next-release tree from DIR instead of its main")
     parser.add_argument("--data", default=DEFAULT_DATA, type=Path)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
