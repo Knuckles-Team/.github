@@ -1,0 +1,223 @@
+{
+ "schema": 1,
+ "who": [],
+ "wants": [],
+ "systems": {
+  "repository-manager": {
+   "name": "Repository manager",
+   "what": "worktrees, branches, commits and the merge queue"
+  }
+ },
+ "use_cases": [
+  {
+   "id": "build-any-project-from-one-ide",
+   "title": "Build any project from one IDE, on any device",
+   "question": "Can I open any project, change it with my assistant, test it and commit it, from my browser, my desktop or my phone?",
+   "asked_by": "A developer who works on several devices",
+   "who": [
+    "dev",
+    "platform"
+   ],
+   "wants": [
+    "build",
+    "fix"
+   ],
+   "summary": "The same editor and the same workspace serve a project on every device. The code runs where the project lives, never on the phone. The assistant proposes changes as hunks, a person accepts each hunk, the checks the change touches run, and the change lands through the repository gates.",
+   "steps": [
+    {
+     "id": "branches",
+     "kind": "read",
+     "label": "List the branches of the project",
+     "short": "the branches",
+     "after": [],
+     "connector": "repository-manager",
+     "tool": "rm_workspace_list_branches",
+     "agent": "repository-manager/prompts/repository-manager-repository-maintainer"
+    },
+    {
+     "id": "open",
+     "kind": "read",
+     "label": "Open the project in a workspace where its code lives",
+     "short": "the workspace",
+     "after": [
+      "branches"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-OPS-R995.1"
+     }
+    },
+    {
+     "id": "browser",
+     "kind": "read",
+     "label": "Edit in the browser",
+     "short": "the browser editor",
+     "after": [
+      "open"
+     ],
+     "planned": {
+      "repo": "overstory",
+      "row": "OVERSTORY-IDE-R001.1"
+     }
+    },
+    {
+     "id": "desktop",
+     "kind": "read",
+     "label": "Edit in the desktop app",
+     "short": "the desktop editor",
+     "after": [
+      "open"
+     ],
+     "planned": {
+      "repo": "axil",
+      "row": "AXIL-CLIENT-R030.1"
+     }
+    },
+    {
+     "id": "phone",
+     "kind": "read",
+     "label": "Edit and review on a phone",
+     "short": "the phone editor",
+     "after": [
+      "open"
+     ],
+     "planned": {
+      "repo": "understory",
+      "row": "UNDERSTORY-SURFACES-R020.1"
+     }
+    },
+    {
+     "id": "propose",
+     "kind": "reason",
+     "label": "The assistant proposes the change as hunks",
+     "short": "the proposal",
+     "after": [
+      "open"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SCM-R020.1"
+     }
+    },
+    {
+     "id": "impact",
+     "kind": "read",
+     "label": "Show the callers, tests and specifications the change touches",
+     "short": "the impact",
+     "after": [
+      "propose"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SCM-R020.3"
+     }
+    },
+    {
+     "id": "accept",
+     "kind": "reason",
+     "label": "A person accepts or rejects each hunk",
+     "short": "the decision",
+     "after": [
+      "impact"
+     ],
+     "planned": {
+      "repo": "medulla",
+      "row": "MEDULLA-SCM-R020.2"
+     }
+    },
+    {
+     "id": "checks",
+     "kind": "read",
+     "label": "Run the checks the accepted hunks touch",
+     "short": "the checks",
+     "after": [
+      "accept"
+     ],
+     "planned": {
+      "repo": "arbora",
+      "row": "ARBORA-OPS-R995.8"
+     }
+    },
+    {
+     "id": "commit",
+     "kind": "act",
+     "label": "Queue the accepted change for landing through the repository gates",
+     "short": "the landing",
+     "after": [
+      "checks"
+     ],
+     "connector": "repository-manager",
+     "tool": "rm_merge_queue_enqueue",
+     "agent": "repository-manager/prompts/repository-manager-repository-maintainer"
+    }
+   ],
+   "agents": [
+    "repository-manager/prompts/repository-manager-repository-maintainer"
+   ],
+   "joins": [],
+   "approvals": [
+    {
+     "step": "commit",
+     "label": "Queue the accepted change for landing",
+     "who": "you, the person who asked",
+     "rules": [
+      {
+       "repo": "arbora",
+       "path": "arbora/skills/graph-runtime-and-governance/SKILL.md",
+       "quote": "preview first. Resubmit the returned `plan_ref` with `execute=true`.",
+       "label": "Arbora shows the call first",
+       "plain": "Arbora shows the call first and runs it only when your assistant sends the plan reference back. A person is asked only where a rule below says so."
+      },
+      {
+       "repo": "repository-manager",
+       "path": "repository_manager/prompts/repository-manager-repository-maintainer.json",
+       "quote": "You work on isolated worktrees, run pre-commit before committing, and confirm before any prune, reset or push."
+      }
+     ]
+    }
+   ],
+   "answer": {
+    "intro": "The change is open in the editor of your device, reviewed hunk by hunk and ready to commit.",
+    "statements": [
+     {
+      "text": "The project opened in a workspace at the location where its code and tools live.",
+      "from": [
+       "branches",
+       "open"
+      ]
+     },
+     {
+      "text": "The browser, the desktop app and the phone show the same workspace and the same files.",
+      "from": [
+       "browser",
+       "desktop",
+       "phone"
+      ]
+     },
+     {
+      "text": "The assistant's proposal arrived as hunks, with the callers, tests and specifications it touches.",
+      "from": [
+       "propose",
+       "impact"
+      ]
+     },
+     {
+      "text": "You accepted two hunks and rejected one, and the checks for the accepted hunks ran.",
+      "from": [
+       "accept",
+       "checks"
+      ]
+     },
+     {
+      "text": "The change entered the merge queue after the repository gates passed, and it carries its specification trailer.",
+      "from": [
+       "commit"
+      ]
+     }
+    ]
+   },
+   "run_note": "The editor, the workspace host, the hunk review and the affected checks are written down and not built. Only the branch list and the commit exist today, and the phone only ever shows a workspace that runs elsewhere.",
+   "aliases": []
+  }
+ ]
+}
