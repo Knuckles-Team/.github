@@ -20,11 +20,25 @@ def main() -> int:
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     sys.path.insert(0, str(args.tree))
-    from arbora.api.ops import get_registry
+    from arbora.api.ops import get_registry, registry_factory
 
+    # An operation whose scope the pinned engine does not know yet is served
+    # without that scope (and refuses until it is known); the declaration is the
+    # truth about which scope it needs, so read the scopes before that rebinding.
+    declared: dict[str, set[str]] = {}
+    original = registry_factory.apply_pending_scopes
+
+    def capture(curated, catalog_scopes, pending=None):
+        curated = list(curated)
+        for op in curated:
+            declared[op.id] = {str(s) for s in op.scopes}
+        return original(curated, catalog_scopes, pending)
+
+    registry_factory.apply_pending_scopes = capture
     ops = {}
     for op in get_registry():
-        ops[op.id] = {"effect": str(op.effect.value), "scopes": sorted(str(s) for s in op.scopes)}
+        scopes = declared.get(op.id) or {str(s) for s in op.scopes}
+        ops[op.id] = {"effect": str(op.effect.value), "scopes": sorted(scopes)}
     args.out.write_text(json.dumps(ops, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(f"{len(ops)} operations -> {args.out}")
     return 0
